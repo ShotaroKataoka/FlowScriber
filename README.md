@@ -23,24 +23,6 @@
 
 ## 📦 インストール
 
-### 方法1: デスクトップアプリとして使用（推奨）
-
-```bash
-# 1. リポジトリをクローン
-git clone https://github.com/ShotaroKataoka/FlowScriber.git
-cd FlowScriber
-
-# 2. アプリをビルド
-./build_app.sh
-
-# 3. アプリを起動
-open dist/FlowScriber.app
-```
-
-ビルドされた `FlowScriber.app` をアプリケーションフォルダにコピーすれば、通常のmacOSアプリとして使用できます。
-
-### 方法2: Pythonから直接実行
-
 ```bash
 # 1. リポジトリをクローン
 git clone https://github.com/ShotaroKataoka/FlowScriber.git
