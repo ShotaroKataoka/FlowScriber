@@ -17,6 +17,7 @@ COLORS = {
 
 FONTS = {
     'title': ('SF Pro Display', 32, 'bold'),
+    'heading': ('SF Pro Display', 20, 'bold'),
     'timer': ('SF Mono', 48, 'bold'),
     'body': ('SF Pro Text', 16),
     'small': ('SF Pro Text', 14),
