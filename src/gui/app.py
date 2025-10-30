@@ -41,6 +41,10 @@ class App(ctk.CTk):
         
         # 初期画面（Projects）
         self.show_workflow(Workflow.PROJECTS)
+        
+        # ウィンドウをフォーカス
+        self.lift()
+        self.focus_force()
     
     def on_workflow_change(self, workflow: Workflow):
         """ワークフロー変更"""
