@@ -139,6 +139,9 @@ class App(ctk.CTk):
         
         # 新しいビューを表示
         if workflow == Workflow.PROJECTS:
+            # Projectsタブではプロジェクトを閉じる
+            self.current_project = None
+            self.update_workflow_bar_state()
             self.current_view = ProjectsView(
                 self,
                 on_new_project=self.on_new_project,
