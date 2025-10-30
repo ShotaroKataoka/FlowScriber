@@ -16,6 +16,11 @@ output/
 # Config (user-specific settings)
 config.json
 
+# Build
+build/
+dist/
+*.app
+
 # IDE
 .vscode/
 .idea/

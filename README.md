@@ -23,13 +23,23 @@
 
 ## 📦 インストール
 
-### 必要要件
+### 方法1: デスクトップアプリとして使用（推奨）
 
-- **macOS 10.15以降**
-- **Python 3.12** （3.13は非対応）
-- **uv** （Pythonパッケージマネージャー）
+```bash
+# 1. リポジトリをクローン
+git clone https://github.com/ShotaroKataoka/FlowScriber.git
+cd FlowScriber
 
-### セットアップ
+# 2. アプリをビルド
+./build_app.sh
+
+# 3. アプリを起動
+open dist/FlowScriber.app
+```
+
+ビルドされた `FlowScriber.app` をアプリケーションフォルダにコピーすれば、通常のmacOSアプリとして使用できます。
+
+### 方法2: Pythonから直接実行
 
 ```bash
 # 1. リポジトリをクローン
@@ -45,6 +55,11 @@ uv sync
 # 4. アプリケーションを起動
 ./run.sh
 ```
+
+### 必要要件
+
+- **macOS 10.15以降**
+- **Python 3.12** （3.13は非対応）
 
 ### 権限設定
 

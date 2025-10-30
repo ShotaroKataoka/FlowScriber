@@ -1,0 +1,6 @@
+2025-10-30 21:46:05,261 - __main__ - INFO - Starting Outlook MCP Server (Clean Architecture)
+2025-10-30 21:46:05,263 - core.config - INFO - Loaded config from /Users/sktok/Documents/obsidian-vault/6_Specials/MCP/outlook-mcp-server/calendar_config.json
+2025-10-30 21:46:05,280 - mcp.server.lowlevel.server - INFO - Processing request of type ListToolsRequest
+2025-10-30 21:46:05,431 - __main__ - INFO - Starting Outlook MCP Server (Clean Architecture)
+2025-10-30 21:46:05,433 - core.config - INFO - Loaded config from /Users/sktok/Documents/obsidian-vault/6_Specials/MCP/outlook-mcp-server/calendar_config.json
+2025-10-30 21:46:05,447 - mcp.server.lowlevel.server - INFO - Processing request of type ListToolsRequest

@@ -15,8 +15,12 @@ OPTIONS = {
         'pynput',
         'PIL',
         'pptx',
+        'sounddevice',
+        'numpy',
+        'boto3',
+        'requests',
     ],
-    'iconfile': None,  # TODO: Add icon file
+    'iconfile': None,
     'plist': {
         'CFBundleName': 'FlowScriber',
         'CFBundleDisplayName': 'FlowScriber',
@@ -25,8 +29,9 @@ OPTIONS = {
         'CFBundleShortVersionString': '0.1.0',
         'NSHighResolutionCapable': True,
         'NSRequiresAquaSystemAppearance': False,
-        'NSCameraUsageDescription': 'This app requires screen recording permission to capture your screen.',
-        'NSScreenCaptureDescription': 'This app requires screen recording permission to capture your screen.',
+        'NSCameraUsageDescription': 'FlowScriber needs access to your microphone to record audio during screen recording.',
+        'NSMicrophoneUsageDescription': 'FlowScriber needs access to your microphone to record audio during screen recording.',
+        'NSScreenCaptureDescription': 'FlowScriber needs screen recording permission to capture your screen.',
     },
 }
 
