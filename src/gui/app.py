@@ -220,7 +220,8 @@ class App(ctk.CTk):
         if self.is_recording:
             self.workflow_bar.set_project_name(self.recording_project_name)
         elif self.current_project:
-            project_name = getattr(self.current_project, 'project_name', self.current_project.id)
+            # display_nameプロパティを使用（nameがあればname、なければid）
+            project_name = self.current_project.display_name
             self.workflow_bar.set_project_name(project_name)
         else:
             self.workflow_bar.set_project_name(None)
