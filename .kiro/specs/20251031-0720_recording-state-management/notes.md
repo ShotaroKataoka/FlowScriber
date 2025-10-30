@@ -26,3 +26,22 @@
 ## 次のステップ
 - 実際にアプリを起動してテスト
 - バグがあれば修正
+
+## テスト結果
+
+### 動作確認
+- ✅ 録画中にRecordタブをクリック → 録画画面に戻る
+- ✅ 録画中にSelect/Exportタブがグレーアウト
+- ✅ 録画未実施プロジェクトでSelect/Exportタブがグレーアウト
+- ✅ プロジェクト名が表示される（display_nameプロパティ使用）
+- ✅ Projectsタブでプロジェクトが閉じられる
+
+### 修正したバグ
+1. FONTSに'heading'がない → 追加
+2. Session.statusが存在しない → has_recordingプロパティを使用
+3. RecordViewインスタンスが破棄される → recording_viewで保持
+4. プロジェクト名が日時になる → display_nameプロパティを使用
+5. Projectsタブでプロジェクトが閉じられない → current_projectをクリア
+
+### その他
+- Dockerデータ189GBを削除してディスク容量を確保

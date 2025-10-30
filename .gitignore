@@ -29,5 +29,10 @@ dist/
 
 # macOS
 .DS_Store
+
+# Research/Test files
 research_pptx.py
 research_pptx_output.pptx
+test_core.py
+outlook_mcp.log
+PPTX_RESEARCH.md
