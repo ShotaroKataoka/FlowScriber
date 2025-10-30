@@ -232,7 +232,7 @@ class App(ctk.CTk):
         # プロジェクトが開いている場合
         if self.current_project:
             # 録画完了チェック
-            has_recording = self.current_project.status == 'recorded'
+            has_recording = self.current_project.has_recording
             self.workflow_bar.set_tab_enabled(Workflow.SELECT, has_recording)
             self.workflow_bar.set_tab_enabled(Workflow.EXPORT, has_recording)
             self.workflow_bar.set_tab_enabled(Workflow.AGENTIC_EXPORT, has_recording)
