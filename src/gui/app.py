@@ -29,6 +29,11 @@ class App(ctk.CTk):
         self.current_project = None
         self.current_view = None
         
+        # グローバル録画状態
+        self.is_recording = False
+        self.recording_session_id = None
+        self.recording_project_name = None
+        
         # WorkflowBar
         self.workflow_bar = WorkflowBar(self, on_workflow_change=self.on_workflow_change)
         self.workflow_bar.pack(fill='x')
@@ -38,8 +43,13 @@ class App(ctk.CTk):
     
     def on_workflow_change(self, workflow: Workflow):
         """ワークフロー変更"""
+        # 録画中の場合、Recordタブで録画画面に戻る
+        if self.is_recording and workflow == Workflow.RECORD:
+            self.show_recording_view()
+            return
+        
         # Recordに切り替える場合、プロジェクトが開いていれば確認
-        if workflow == Workflow.RECORD and self.current_project:
+        if workflow == Workflow.RECORD and self.current_project and not self.is_recording:
             self.confirm_new_recording(workflow)
         else:
             self.show_workflow(workflow)
@@ -168,9 +178,60 @@ class App(ctk.CTk):
     def on_open_project(self, project):
         """既存プロジェクトを開く"""
         self.current_project = project
+        self.update_workflow_bar_state()
         self.show_workflow(Workflow.SELECT)
     
     def on_recording_complete(self, session):
         """録画完了"""
         self.current_project = session
+        self.is_recording = False
+        self.recording_session_id = None
+        self.recording_project_name = None
+        self.update_workflow_bar_state()
         self.show_workflow(Workflow.SELECT)
+    
+    def show_recording_view(self):
+        """録画中の画面に戻る"""
+        if self.current_view:
+            self.current_view.destroy()
+        
+        self.current_view = RecordView(
+            self,
+            on_recording_complete=self.on_recording_complete,
+            session_id=self.recording_session_id,
+            project_name=self.recording_project_name
+        )
+        self.current_view.pack(fill='both', expand=True)
+        self.current_workflow = Workflow.RECORD
+        self.workflow_bar.set_workflow(Workflow.RECORD)
+    
+    def update_workflow_bar_state(self):
+        """ワークフローバーの状態を更新"""
+        # プロジェクト名を表示
+        if self.is_recording:
+            self.workflow_bar.set_project_name(self.recording_project_name)
+        elif self.current_project:
+            project_name = getattr(self.current_project, 'project_name', self.current_project.id)
+            self.workflow_bar.set_project_name(project_name)
+        else:
+            self.workflow_bar.set_project_name(None)
+        
+        # 録画中の場合
+        if self.is_recording:
+            self.workflow_bar.set_tab_enabled(Workflow.SELECT, False)
+            self.workflow_bar.set_tab_enabled(Workflow.EXPORT, False)
+            self.workflow_bar.set_tab_enabled(Workflow.AGENTIC_EXPORT, False)
+            return
+        
+        # プロジェクトが開いている場合
+        if self.current_project:
+            # 録画完了チェック
+            has_recording = self.current_project.status == 'recorded'
+            self.workflow_bar.set_tab_enabled(Workflow.SELECT, has_recording)
+            self.workflow_bar.set_tab_enabled(Workflow.EXPORT, has_recording)
+            self.workflow_bar.set_tab_enabled(Workflow.AGENTIC_EXPORT, has_recording)
+        else:
+            # プロジェクトが開いていない
+            self.workflow_bar.set_tab_enabled(Workflow.SELECT, False)
+            self.workflow_bar.set_tab_enabled(Workflow.EXPORT, False)
+            self.workflow_bar.set_tab_enabled(Workflow.AGENTIC_EXPORT, False)

@@ -21,12 +21,14 @@ from config.config_manager import ConfigManager
 
 
 class RecordView(ctk.CTkFrame):
-    def __init__(self, parent, on_recording_complete=None, project_name=None):
+    def __init__(self, parent, on_recording_complete=None, project_name=None, session_id=None):
         super().__init__(parent, fg_color=COLORS['bg_primary'])
         
         self.parent = parent
+        self.app = parent  # Appインスタンスへの参照
         self.on_recording_complete = on_recording_complete
         self.project_name = project_name
+        self.session_id = session_id  # 既存セッションID（録画再開用）
         self.is_recording = False
         self.start_time = 0
         self.click_count = 0
@@ -140,6 +142,12 @@ class RecordView(ctk.CTkFrame):
             self.session.name = self.project_name
             self.session_manager.save_session(self.session)
         
+        # アプリの録画状態を更新
+        self.app.is_recording = True
+        self.app.recording_session_id = self.session.id
+        self.app.recording_project_name = self.project_name or self.session.id
+        self.app.update_workflow_bar_state()
+        
         # 録画開始
         self.recorder.start_recording(self.session.video_path)
         self.event_capture.start_capture()
@@ -242,6 +250,11 @@ class RecordView(ctk.CTkFrame):
         
         # セッション保存
         self.session_manager.save_session(self.session)
+        
+        # アプリの録画状態をクリア
+        self.app.is_recording = False
+        self.app.recording_session_id = None
+        self.app.recording_project_name = None
         
         # UI更新
         self.after(0, lambda: self.record_audio_checkbox.configure(state='normal'))
