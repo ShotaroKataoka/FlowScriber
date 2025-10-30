@@ -33,6 +33,7 @@ class App(ctk.CTk):
         self.is_recording = False
         self.recording_session_id = None
         self.recording_project_name = None
+        self.recording_view = None  # 録画中のRecordViewインスタンスを保持
         
         # WorkflowBar
         self.workflow_bar = WorkflowBar(self, on_workflow_change=self.on_workflow_change)
@@ -128,9 +129,12 @@ class App(ctk.CTk):
     
     def show_workflow(self, workflow: Workflow):
         """ワークフローを表示"""
-        # 現在のビューを削除
+        # 現在のビューを削除（録画中のビューは保持）
         if self.current_view:
-            self.current_view.destroy()
+            if self.current_view != self.recording_view:
+                self.current_view.destroy()
+            else:
+                self.current_view.pack_forget()
             self.current_view = None
         
         # 新しいビューを表示
@@ -146,6 +150,8 @@ class App(ctk.CTk):
                 on_recording_complete=self.on_recording_complete,
                 project_name=getattr(self, 'pending_project_name', None)
             )
+            # 録画ビューを保持
+            self.recording_view = self.current_view
             # pending_project_nameをクリア
             if hasattr(self, 'pending_project_name'):
                 delattr(self, 'pending_project_name')
@@ -187,21 +193,21 @@ class App(ctk.CTk):
         self.is_recording = False
         self.recording_session_id = None
         self.recording_project_name = None
+        self.recording_view = None  # 録画ビューをクリア
         self.update_workflow_bar_state()
         self.show_workflow(Workflow.SELECT)
     
     def show_recording_view(self):
         """録画中の画面に戻る"""
-        if self.current_view:
+        # 現在のビューを削除
+        if self.current_view and self.current_view != self.recording_view:
             self.current_view.destroy()
         
-        self.current_view = RecordView(
-            self,
-            on_recording_complete=self.on_recording_complete,
-            session_id=self.recording_session_id,
-            project_name=self.recording_project_name
-        )
-        self.current_view.pack(fill='both', expand=True)
+        # 録画中のビューを再表示
+        if self.recording_view:
+            self.current_view = self.recording_view
+            self.recording_view.pack(fill='both', expand=True)
+        
         self.current_workflow = Workflow.RECORD
         self.workflow_bar.set_workflow(Workflow.RECORD)
     
