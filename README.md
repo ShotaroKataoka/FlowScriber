@@ -38,6 +38,22 @@ uv sync
 ./run.sh
 ```
 
+### エイリアス登録（オプション）
+
+どこからでも`flowscriber`コマンドで起動できるようにエイリアスを登録できます：
+
+```bash
+# エイリアスを登録
+./install_alias.sh
+
+# 新しいターミナルを開くか、設定を再読み込み
+source ~/.zshrc  # zshの場合
+source ~/.bashrc # bashの場合
+
+# どこからでも起動可能
+flowscriber
+```
+
 ### 必要要件
 
 - **macOS 10.15以降**
