@@ -115,8 +115,8 @@ class SelectView(ctk.CTkFrame):
         # MouseWheelは既にCTkScrollableFrameがバインドしているので、
         # Configureイベントだけで十分
         
-        # 初期表示
-        self.after(100, self.on_scroll)
+        # 初期表示（scroll_regionが設定されるまで待つ）
+        self.after(500, self.on_scroll)
         
         # 定期的にスクロール位置をチェック
         self.check_scroll_position()
@@ -135,8 +135,10 @@ class SelectView(ctk.CTkFrame):
             
             # 全体の高さ
             scroll_region = canvas.cget('scrollregion')
-            if not scroll_region:
-                return 0, len(self.screenshot_items)
+            if not scroll_region or scroll_region == '0 0 0 0':
+                # scroll_regionが未設定の場合は最初の10アイテムのみ
+                print("WARNING: scroll_region not set, loading first 10 items only")
+                return 0, min(10, len(self.screenshot_items))
             
             total_height = float(scroll_region.split()[3])
             
@@ -167,7 +169,7 @@ class SelectView(ctk.CTkFrame):
             return start_index, end_index
         except Exception as e:
             print(f"get_visible_range error: {e}")
-            return 0, len(self.screenshot_items)
+            return 0, min(10, len(self.screenshot_items))
     
     def check_scroll_position(self):
         """定期的にスクロール位置をチェック"""
