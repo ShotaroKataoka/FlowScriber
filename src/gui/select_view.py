@@ -497,41 +497,11 @@ class ScreenshotItem(ctk.CTkFrame):
     def reload_thumbnail(self):
         """サムネイル再読み込み"""
         # 既存の画像ラベルを削除
-        for child in self.content_frame.winfo_children():
+        for child in self.thumbnail_frame.winfo_children():
             if isinstance(child, ctk.CTkLabel) and hasattr(child, 'image'):
                 child.destroy()
                 break
         
-        # 新しいサムネイルを読み込み（time_frameの前に挿入）
-        try:
-            # 絶対パスに変換
-            if not os.path.isabs(self.screenshot.path):
-                abs_path = os.path.abspath(self.screenshot.path)
-            else:
-                abs_path = self.screenshot.path
-            
-            img = Image.open(abs_path)
-            
-            # RGBモードに変換
-            if img.mode != 'RGB':
-                img = img.convert('RGB')
-            
-            # リサイズ
-            img.thumbnail((300, 80), Image.Resampling.LANCZOS)
-            
-            # CTkImageで表示
-            photo = ctk.CTkImage(
-                light_image=img,
-                dark_image=img,
-                size=img.size
-            )
-            
-            img_label = ctk.CTkLabel(self.content_frame, image=photo, text="")
-            img_label.image = photo
-            img_label.pack(pady=(10, 0), before=self.content_frame.winfo_children()[0])
-            
-            # クリックイベント
-            img_label.bind("<Button-1>", lambda e: self.on_click())
-        except Exception as e:
-            print(f"Failed to reload thumbnail: {e}")
+        # 新しいサムネイルを読み込み
+        self.load_thumbnail(self.thumbnail_frame)
     
