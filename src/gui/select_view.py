@@ -525,6 +525,10 @@ class ScreenshotItem(ctk.CTkFrame):
         if not self.is_loaded:
             return
         
+        # 138番目以降のみデバッグ出力
+        if int(self.screenshot.id) >= 138:
+            print(f"unload_thumbnail called: {self.screenshot.id}, is_loaded={self.is_loaded}")
+        
         # 画像を削除
         if self.img_label:
             self.img_label.destroy()
@@ -533,6 +537,9 @@ class ScreenshotItem(ctk.CTkFrame):
         # プレースホルダーを表示
         self.show_placeholder()
         self.is_loaded = False
+        
+        if int(self.screenshot.id) >= 138:
+            print(f"unload_thumbnail done: {self.screenshot.id}, is_loaded={self.is_loaded}")
     
     def load_thumbnail(self, parent):
         """サムネイル読み込み"""
