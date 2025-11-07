@@ -307,22 +307,9 @@ class ScreenshotItem(ctk.CTkFrame):
         control_frame = ctk.CTkFrame(self, fg_color='transparent')
         control_frame.pack(side='left', fill='both', expand=True, padx=(0, 5), pady=5)
         
-        # 1行目：チェックボックス + タイムスタンプ
+        # 1行目：タイムスタンプのみ
         row1_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
         row1_frame.pack(anchor='w', pady=(0, 5))
-        
-        self.checkbox = ctk.CTkCheckBox(
-            row1_frame,
-            text="",
-            width=24,
-            fg_color=COLORS['accent_green'],
-            hover_color='#28a745',
-            command=self.toggle
-        )
-        self.checkbox.pack(side='left', padx=(0, 8))
-        
-        if screenshot.selected:
-            self.checkbox.select()
         
         self.time_label = ctk.CTkLabel(
             row1_frame,
@@ -332,7 +319,7 @@ class ScreenshotItem(ctk.CTkFrame):
         )
         self.time_label.pack(side='left')
         
-        # 2行目：調整ボタン
+        # 2行目：調整ボタン + チェックボックス
         row2_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
         row2_frame.pack(anchor='w')
         
@@ -383,6 +370,23 @@ class ScreenshotItem(ctk.CTkFrame):
         )
         next_button.pack(side='left', padx=2)
         
+        # チェックボックス（▶の右側）
+        self.checkbox = ctk.CTkCheckBox(
+            row2_frame,
+            text="",
+            width=24,
+            fg_color=COLORS['accent_green'],
+            hover_color='#28a745',
+            command=self.toggle
+        )
+        self.checkbox.pack(side='left', padx=(8, 0))
+        
+        if screenshot.selected:
+            self.checkbox.select()
+        else:
+            # 初期状態では透明
+            self.checkbox.configure(fg_color='transparent', border_color='transparent')
+        
         # クリックイベント
         self.bind("<Button-1>", lambda e: self.on_click())
         self.thumbnail_frame.bind("<Button-1>", lambda e: self.on_click())
@@ -424,6 +428,12 @@ class ScreenshotItem(ctk.CTkFrame):
     def toggle(self):
         """選択切り替え"""
         self.on_toggle_callback(self.screenshot.id)
+        
+        # チェックボックスの表示を更新
+        if self.screenshot.selected:
+            self.checkbox.configure(fg_color=COLORS['accent_green'], border_color='')
+        else:
+            self.checkbox.configure(fg_color='transparent', border_color='transparent')
     
     def set_selected(self, selected):
         """選択状態を設定"""
