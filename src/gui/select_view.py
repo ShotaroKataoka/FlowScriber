@@ -493,8 +493,8 @@ class ScreenshotItem(ctk.CTkFrame):
     
     def load_thumbnail_lazy(self):
         """遅延読み込み"""
-        # 170番台のデバッグ
-        if int(self.screenshot.id) >= 170:
+        # 145番台以降のデバッグ
+        if int(self.screenshot.id) >= 145:
             print(f"load_thumbnail_lazy: {self.screenshot.id}, is_loaded={self.is_loaded}, has_placeholder={self.placeholder_label is not None}, has_img={self.img_label is not None}")
         
         # プレースホルダーがあれば削除（is_loadedに関わらず）
@@ -509,7 +509,7 @@ class ScreenshotItem(ctk.CTkFrame):
             # 画像を読み込み
             self.load_thumbnail(self.thumbnail_frame)
             self.is_loaded = True
-            if int(self.screenshot.id) >= 170:
+            if int(self.screenshot.id) >= 145:
                 print(f"  -> Loaded: {self.screenshot.id}")
         except Exception as e:
             print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
