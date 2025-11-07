@@ -307,25 +307,42 @@ class ScreenshotItem(ctk.CTkFrame):
         control_frame = ctk.CTkFrame(self, fg_color='transparent')
         control_frame.pack(side='left', fill='both', expand=True, padx=(0, 5), pady=5)
         
-        # 1行目：タイムスタンプのみ
+        # 1行目：チェックボックス（Export選択用）
         row1_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
         row1_frame.pack(anchor='w', pady=(0, 5))
         
-        self.time_label = ctk.CTkLabel(
+        self.checkbox = ctk.CTkCheckBox(
             row1_frame,
+            text="",
+            width=24,
+            fg_color=COLORS['accent_green'],
+            hover_color='#28a745',
+            command=self.toggle
+        )
+        self.checkbox.pack(side='left')
+        
+        if screenshot.selected:
+            self.checkbox.select()
+        
+        # 2行目：タイムスタンプ
+        row2_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
+        row2_frame.pack(anchor='w', pady=(0, 5))
+        
+        self.time_label = ctk.CTkLabel(
+            row2_frame,
             text=self.format_timestamp(),
             font=('SF Pro Display', 13),
             text_color=COLORS['text_secondary']
         )
         self.time_label.pack(side='left')
         
-        # 2行目：調整ボタン + チェックボックス
-        row2_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
-        row2_frame.pack(anchor='w')
+        # 3行目：調整ボタン
+        row3_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
+        row3_frame.pack(anchor='w')
         
         # ◀ボタン
         prev_button = ctk.CTkButton(
-            row2_frame,
+            row3_frame,
             text="◀",
             width=32,
             height=26,
@@ -338,7 +355,7 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # Applyボタン
         self.apply_button = ctk.CTkButton(
-            row2_frame,
+            row3_frame,
             text="✓",
             width=32,
             height=26,
@@ -359,7 +376,7 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # ▶ボタン
         next_button = ctk.CTkButton(
-            row2_frame,
+            row3_frame,
             text="▶",
             width=32,
             height=26,
@@ -369,21 +386,6 @@ class ScreenshotItem(ctk.CTkFrame):
             command=lambda: self.adjust(0.1)
         )
         next_button.pack(side='left', padx=2)
-        
-        # チェックボックス（▶の右側）
-        self.checkbox = ctk.CTkCheckBox(
-            row2_frame,
-            text="",
-            width=24,
-            fg_color=COLORS['accent_green'],
-            hover_color='#28a745',
-            command=self.toggle
-        )
-        
-        if screenshot.selected:
-            self.checkbox.pack(side='left', padx=(8, 0))
-            self.checkbox.select()
-        # 非選択時はpackしない（完全に非表示）
         
         # クリックイベント
         self.bind("<Button-1>", lambda e: self.on_click())
@@ -424,16 +426,8 @@ class ScreenshotItem(ctk.CTkFrame):
             print(f"Failed to load thumbnail: {e}")
     
     def toggle(self):
-        """選択切り替え"""
+        """選択切り替え（Export選択用）"""
         self.on_toggle_callback(self.screenshot.id)
-        
-        # チェックボックスの表示を更新
-        if self.screenshot.selected:
-            self.checkbox.pack(side='left', padx=(8, 0))
-            self.checkbox.select()
-        else:
-            self.checkbox.pack_forget()
-            self.checkbox.deselect()
     
     def set_selected(self, selected):
         """選択状態を設定"""
