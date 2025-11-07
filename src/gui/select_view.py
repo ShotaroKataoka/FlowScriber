@@ -28,37 +28,39 @@ class SelectView(ctk.CTkFrame):
     
     def create_widgets(self):
         """ウィジェット作成"""
-        # 左右分割フレーム
-        main_frame = ctk.CTkFrame(self, fg_color='transparent')
-        main_frame.pack(fill='both', expand=True)
+        # 上下分割フレーム
+        # 上部：動画プレーヤー（70%）
+        top_frame = ctk.CTkFrame(self, fg_color='transparent')
+        top_frame.pack(fill='both', expand=True, padx=20, pady=(20, 10))
         
-        # 左側：動画プレーヤー（60%）
-        left_frame = ctk.CTkFrame(main_frame, fg_color='transparent')
-        left_frame.pack(side='left', fill='both', expand=True, padx=(20, 10))
+        # 上部を左右分割
+        # 左側：動画プレーヤー
+        video_frame = ctk.CTkFrame(top_frame, fg_color='transparent')
+        video_frame.pack(side='left', fill='both', expand=True, padx=(0, 10))
         
         try:
             self.video_player = VideoPlayer(
-                left_frame, 
+                video_frame, 
                 self.session.video_path,
                 on_add_screenshot=self.add_screenshot
             )
             self.video_player.pack(fill='both', expand=True)
         except Exception as e:
             error_label = ctk.CTkLabel(
-                left_frame,
+                video_frame,
                 text=f"動画を読み込めませんでした\n{e}",
                 font=FONTS['body'],
                 text_color=COLORS['text_secondary']
             )
             error_label.pack(expand=True)
         
-        # 右側：スクリーンショットリスト（40%）
-        right_frame = ctk.CTkFrame(main_frame, fg_color='transparent', width=400)
-        right_frame.pack(side='right', fill='both', padx=(10, 20))
-        right_frame.pack_propagate(False)
+        # 右側：情報パネル
+        info_frame = ctk.CTkFrame(top_frame, fg_color='transparent', width=300)
+        info_frame.pack(side='right', fill='y')
+        info_frame.pack_propagate(False)
         
         # 統計バー
-        stats_frame = ctk.CTkFrame(right_frame, fg_color=COLORS['bg_secondary'], height=60)
+        stats_frame = ctk.CTkFrame(info_frame, fg_color=COLORS['bg_secondary'], height=60)
         stats_frame.pack(fill='x', pady=(0, 10))
         stats_frame.pack_propagate(False)
         
@@ -70,14 +72,22 @@ class SelectView(ctk.CTkFrame):
         )
         self.stats_label.pack(pady=15)
         
-        # スクロール可能なスクリーンショットリスト
+        # 下部：サムネイル横スクロール（30%）
+        bottom_frame = ctk.CTkFrame(self, fg_color=COLORS['bg_secondary'], height=400)
+        bottom_frame.pack(fill='x', padx=20, pady=(10, 20))
+        bottom_frame.pack_propagate(False)
+        
+        # サムネイル横スクロール
         self.screenshot_frame = ctk.CTkScrollableFrame(
-            right_frame,
-            fg_color='transparent'
+            bottom_frame,
+            orientation='horizontal',
+            fg_color='transparent',
+            height=380
         )
-        self.screenshot_frame.pack(fill='both', expand=True, pady=(0, 10))
+        self.screenshot_frame.pack(fill='both', expand=True, padx=10, pady=10)
         
         # スクリーンショットアイテム
+        self.selected_item = None
         self.screenshot_items = []
         for screenshot in self.session.screenshots:
             item = ScreenshotItem(
@@ -87,13 +97,24 @@ class SelectView(ctk.CTkFrame):
                 on_toggle_callback=self.on_toggle,
                 on_adjust_callback=self.on_adjust
             )
-            item.pack(fill='x', pady=5)
+            item.pack(side='left', padx=5)
             self.screenshot_items.append(item)
     
-    def on_screenshot_click(self, timestamp):
+    def on_screenshot_click(self, timestamp, item):
         """スクリーンショットクリック→動画ジャンプ"""
+        # 選択状態を更新
+        if self.selected_item:
+            self.selected_item.set_selected(False)
+        
+        self.selected_item = item
+        item.set_selected(True)
+        
+        # 動画をシーク
         if hasattr(self, 'video_player'):
             self.video_player.seek_to_time(timestamp)
+        
+        # 自動スクロール
+        self.scroll_to_center(item)
     
     def on_toggle(self, screenshot_id):
         """選択切り替え"""
@@ -212,13 +233,39 @@ class SelectView(ctk.CTkFrame):
                 on_toggle_callback=self.on_toggle,
                 on_adjust_callback=self.on_adjust
             )
-            item.pack(fill='x', pady=5)
+            item.pack(side='left', padx=5)
             self.screenshot_items.append(item)
         
         # 統計更新
         self.stats_label.configure(
             text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
         )
+    
+    def scroll_to_center(self, item):
+        """選択中のアイテムを中央にスクロール"""
+        try:
+            # アイテムの位置を取得
+            self.screenshot_frame.update_idletasks()
+            item_x = item.winfo_x()
+            item_width = item.winfo_width()
+            
+            # スクロールエリアの幅
+            scroll_width = self.screenshot_frame.winfo_width()
+            
+            # 中央に表示するためのスクロール位置
+            target_x = item_x - (scroll_width - item_width) / 2
+            
+            # スクロール（0.0-1.0の範囲に正規化）
+            canvas = self.screenshot_frame._parent_canvas
+            canvas_width = canvas.winfo_width()
+            scroll_region = canvas.cget('scrollregion').split()
+            if scroll_region:
+                total_width = float(scroll_region[2])
+                if total_width > 0:
+                    scroll_pos = max(0, min(1, target_x / total_width))
+                    canvas.xview_moveto(scroll_pos)
+        except Exception as e:
+            print(f"Scroll error: {e}")
     
     def _extract_and_add(self, timestamp):
         """フレーム抽出と追加"""
@@ -275,42 +322,46 @@ class ScreenshotItem(ctk.CTkFrame):
             parent,
             fg_color=COLORS['bg_secondary'],
             corner_radius=8,
-            height=120
+            width=500,
+            height=380,
+            border_width=2,
+            border_color='#333333'
         )
         
         self.screenshot = screenshot
         self.on_click_callback = on_click_callback
         self.on_toggle_callback = on_toggle_callback
         self.on_adjust_callback = on_adjust_callback
+        self.is_selected = False
         
         self.pack_propagate(False)
         
-        # 横並びレイアウト
+        # 縦並びレイアウト
+        # サムネイル
+        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent')
+        self.thumbnail_frame.pack(fill='x', padx=10, pady=(10, 5))
+        self.load_thumbnail(self.thumbnail_frame)
+        
         # チェックボックス
+        checkbox_frame = ctk.CTkFrame(self, fg_color='transparent')
+        checkbox_frame.pack(fill='x', padx=10, pady=5)
+        
         self.checkbox = ctk.CTkCheckBox(
-            self,
-            text="",
-            width=30,
-            height=30,
+            checkbox_frame,
+            text="選択",
+            font=FONTS['small'],
             fg_color=COLORS['accent_green'],
             hover_color='#28a745',
             command=self.toggle
         )
-        self.checkbox.pack(side='left', padx=10)
+        self.checkbox.pack(anchor='w')
         
         if screenshot.selected:
             self.checkbox.select()
         
-        # サムネイルとタイムスタンプのフレーム
-        self.content_frame = ctk.CTkFrame(self, fg_color='transparent')
-        self.content_frame.pack(side='left', fill='both', expand=True, padx=(0, 10))
-        
-        # サムネイル
-        self.load_thumbnail(self.content_frame)
-        
         # タイムスタンプと調整ボタン
-        time_frame = ctk.CTkFrame(self.content_frame, fg_color='transparent')
-        time_frame.pack(pady=(5, 10))
+        time_frame = ctk.CTkFrame(self, fg_color='transparent')
+        time_frame.pack(fill='x', padx=10, pady=(5, 10))
         
         # ◀ボタン
         prev_button = ctk.CTkButton(
@@ -371,7 +422,7 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # クリックイベント
         self.bind("<Button-1>", lambda e: self.on_click())
-        self.content_frame.bind("<Button-1>", lambda e: self.on_click())
+        self.thumbnail_frame.bind("<Button-1>", lambda e: self.on_click())
     
     def load_thumbnail(self, parent):
         """サムネイル読み込み"""
@@ -388,8 +439,8 @@ class ScreenshotItem(ctk.CTkFrame):
             if img.mode != 'RGB':
                 img = img.convert('RGB')
             
-            # リサイズ
-            img.thumbnail((300, 80), Image.Resampling.LANCZOS)
+            # リサイズ（480×270px）
+            img.thumbnail((480, 270), Image.Resampling.LANCZOS)
             
             # CTkImageで表示
             photo = ctk.CTkImage(
@@ -398,12 +449,12 @@ class ScreenshotItem(ctk.CTkFrame):
                 size=img.size
             )
             
-            img_label = ctk.CTkLabel(parent, image=photo, text="")
-            img_label.image = photo
-            img_label.pack(pady=(10, 0))
+            self.img_label = ctk.CTkLabel(parent, image=photo, text="")
+            self.img_label.image = photo
+            self.img_label.pack()
             
             # クリックイベント
-            img_label.bind("<Button-1>", lambda e: self.on_click())
+            self.img_label.bind("<Button-1>", lambda e: self.on_click())
         except Exception as e:
             print(f"Failed to load thumbnail: {e}")
     
@@ -411,9 +462,17 @@ class ScreenshotItem(ctk.CTkFrame):
         """選択切り替え"""
         self.on_toggle_callback(self.screenshot.id)
     
+    def set_selected(self, selected):
+        """選択状態を設定"""
+        self.is_selected = selected
+        if selected:
+            self.configure(border_width=4, border_color='#1e90ff', fg_color='#1e3a5f')
+        else:
+            self.configure(border_width=2, border_color='#333333', fg_color=COLORS['bg_secondary'])
+    
     def on_click(self):
         """クリック時"""
-        self.on_click_callback(self.screenshot.timestamp)
+        self.on_click_callback(self.screenshot.timestamp, self)
     
     def adjust(self, delta):
         """タイムスタンプ調整（プレビュー）"""
