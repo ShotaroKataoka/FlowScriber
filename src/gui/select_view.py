@@ -162,6 +162,11 @@ class SelectView(ctk.CTkFrame):
             start_index = max(0, int(start_y / item_height) - 3)
             end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
             
+            # 範囲が変わった時だけ出力
+            if not hasattr(self, '_last_range') or self._last_range != (start_index, end_index):
+                print(f"Range: {start_index}-{end_index}, scroll_y={scroll_y:.2f}, total={total_height}, item_h={item_height}")
+                self._last_range = (start_index, end_index)
+            
             return start_index, end_index
         except Exception as e:
             print(f"get_visible_range error: {e}")
@@ -170,7 +175,7 @@ class SelectView(ctk.CTkFrame):
     def check_scroll_position(self):
         """定期的にスクロール位置をチェック"""
         self.on_scroll()
-        self.after(100, self.check_scroll_position)  # 100msごとにチェック
+        self.after(300, self.check_scroll_position)  # 300msごとにチェック
     
     def on_scroll(self, event=None):
         """スクロール時の処理"""
