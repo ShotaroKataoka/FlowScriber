@@ -379,13 +379,11 @@ class ScreenshotItem(ctk.CTkFrame):
             hover_color='#28a745',
             command=self.toggle
         )
-        self.checkbox.pack(side='left', padx=(8, 0))
         
         if screenshot.selected:
+            self.checkbox.pack(side='left', padx=(8, 0))
             self.checkbox.select()
-        else:
-            # 初期状態では透明
-            self.checkbox.configure(fg_color='transparent', border_color='transparent')
+        # 非選択時はpackしない（完全に非表示）
         
         # クリックイベント
         self.bind("<Button-1>", lambda e: self.on_click())
@@ -431,9 +429,11 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # チェックボックスの表示を更新
         if self.screenshot.selected:
-            self.checkbox.configure(fg_color=COLORS['accent_green'], border_color='')
+            self.checkbox.pack(side='left', padx=(8, 0))
+            self.checkbox.select()
         else:
-            self.checkbox.configure(fg_color='transparent', border_color='transparent')
+            self.checkbox.pack_forget()
+            self.checkbox.deselect()
     
     def set_selected(self, selected):
         """選択状態を設定"""
@@ -466,7 +466,7 @@ class ScreenshotItem(ctk.CTkFrame):
         self.time_label.configure(text=self.format_timestamp())
         
         # 動画の再生位置を変更（プレビュー）
-        self.on_click_callback(new_timestamp)
+        self.on_click_callback(new_timestamp, self)
         
         # Applyボタンを表示
         self.apply_button.configure(
