@@ -303,40 +303,42 @@ class ScreenshotItem(ctk.CTkFrame):
         self.thumbnail_frame.pack(side='left', padx=5, pady=5)
         self.load_thumbnail(self.thumbnail_frame)
         
-        # 右側：コントロール（コンパクト）
+        # 右側：コントロール（2行レイアウト）
         control_frame = ctk.CTkFrame(self, fg_color='transparent')
         control_frame.pack(side='left', fill='both', expand=True, padx=(0, 5), pady=5)
         
-        # チェックボックス
+        # 1行目：チェックボックス + タイムスタンプ
+        row1_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
+        row1_frame.pack(anchor='w', pady=(0, 3))
+        
         self.checkbox = ctk.CTkCheckBox(
-            control_frame,
+            row1_frame,
             text="",
             width=20,
             fg_color=COLORS['accent_green'],
             hover_color='#28a745',
             command=self.toggle
         )
-        self.checkbox.pack(anchor='w', pady=(0, 5))
+        self.checkbox.pack(side='left', padx=(0, 5))
         
         if screenshot.selected:
             self.checkbox.select()
         
-        # タイムスタンプ
         self.time_label = ctk.CTkLabel(
-            control_frame,
+            row1_frame,
             text=self.format_timestamp(),
             font=('SF Pro Display', 11),
             text_color=COLORS['text_secondary']
         )
-        self.time_label.pack(anchor='w', pady=(0, 5))
+        self.time_label.pack(side='left')
         
-        # 調整ボタン（コンパクト）
-        time_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
-        time_frame.pack(anchor='w')
+        # 2行目：調整ボタン
+        row2_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
+        row2_frame.pack(anchor='w')
         
         # ◀ボタン
         prev_button = ctk.CTkButton(
-            time_frame,
+            row2_frame,
             text="◀",
             width=25,
             height=20,
@@ -349,7 +351,7 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # Applyボタン
         self.apply_button = ctk.CTkButton(
-            time_frame,
+            row2_frame,
             text="✓",
             width=25,
             height=20,
@@ -370,7 +372,7 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # ▶ボタン
         next_button = ctk.CTkButton(
-            time_frame,
+            row2_frame,
             text="▶",
             width=25,
             height=20,
@@ -400,8 +402,8 @@ class ScreenshotItem(ctk.CTkFrame):
             if img.mode != 'RGB':
                 img = img.convert('RGB')
             
-            # リサイズ（320×180px - コントロールをコンパクトにした分拡大）
-            img.thumbnail((320, 180), Image.Resampling.LANCZOS)
+            # リサイズ（340×190px - コントロールを2行にした分拡大）
+            img.thumbnail((340, 190), Image.Resampling.LANCZOS)
             
             # CTkImageで表示
             photo = ctk.CTkImage(
