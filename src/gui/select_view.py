@@ -137,7 +137,6 @@ class SelectView(ctk.CTkFrame):
             scroll_region = canvas.cget('scrollregion')
             if not scroll_region or scroll_region == '0 0 0 0':
                 # scroll_regionが未設定の場合は最初の10アイテムのみ
-                print("WARNING: scroll_region not set, loading first 10 items only")
                 return 0, min(10, len(self.screenshot_items))
             
             total_height = float(scroll_region.split()[3])
@@ -154,7 +153,6 @@ class SelectView(ctk.CTkFrame):
             # scroll_regionが古い場合、アイテム数から計算
             expected_height = len(self.screenshot_items) * item_height
             if total_height < expected_height * 0.9:  # 10%以上の誤差
-                print(f"WARNING: scroll_region outdated. Total: {total_height}, Expected: {expected_height}")
                 total_height = expected_height
             
             # 表示範囲のインデックス
@@ -163,8 +161,6 @@ class SelectView(ctk.CTkFrame):
             
             start_index = max(0, int(start_y / item_height) - 3)
             end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
-            
-            print(f"Scroll: {scroll_y:.2f}, Range: {start_index}-{end_index}, Item height: {item_height}, Total: {total_height}, Items: {len(self.screenshot_items)}, Session screenshots: {len(self.session.screenshots)}")
             
             return start_index, end_index
         except Exception as e:
@@ -180,19 +176,11 @@ class SelectView(ctk.CTkFrame):
         """スクロール時の処理"""
         start_index, end_index = self.get_visible_range()
         
-        loaded_count = 0
-        unloaded_count = 0
-        
         for i, item in enumerate(self.screenshot_items):
             if start_index <= i < end_index:
                 item.load_thumbnail_lazy()
-                loaded_count += 1
             else:
                 item.unload_thumbnail()
-                unloaded_count += 1
-        
-        if loaded_count > 0 or unloaded_count > 0:
-            print(f"on_scroll: loaded={loaded_count}, unloaded={unloaded_count}")
     
     def on_toggle(self, screenshot_id):
         """選択切り替え"""
@@ -491,26 +479,19 @@ class ScreenshotItem(ctk.CTkFrame):
         if self.placeholder_label is None:
             self.placeholder_label = ctk.CTkLabel(
                 self.thumbnail_frame,
-                text="Loading...",
+                text="",
                 width=380,
                 height=210,
-                fg_color='#ff0000',  # 赤色で目立たせる
-                text_color='#ffffff'
+                fg_color='#2b2b2b'
             )
             self.placeholder_label.pack()
     
     def load_thumbnail_lazy(self):
         """遅延読み込み"""
-        # 138番目以降のみデバッグ出力
-        if int(self.screenshot.id) >= 138:
-            print(f"load_thumbnail_lazy called: {self.screenshot.id}, is_loaded={self.is_loaded}, placeholder={self.placeholder_label is not None}, img_label={self.img_label is not None}")
-        
         # プレースホルダーがあれば削除（is_loadedに関わらず）
         if self.placeholder_label:
             self.placeholder_label.destroy()
             self.placeholder_label = None
-            if int(self.screenshot.id) >= 138:
-                print(f"Placeholder destroyed: {self.screenshot.id}")
         
         if self.is_loaded:
             return
@@ -519,8 +500,6 @@ class ScreenshotItem(ctk.CTkFrame):
             # 画像を読み込み
             self.load_thumbnail(self.thumbnail_frame)
             self.is_loaded = True
-            if int(self.screenshot.id) >= 138:
-                print(f"Loaded thumbnail: {self.screenshot.id}, img_label={self.img_label is not None}")
         except Exception as e:
             print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
             self.is_loaded = False
@@ -530,10 +509,6 @@ class ScreenshotItem(ctk.CTkFrame):
         if not self.is_loaded:
             return
         
-        # 138番目以降のみデバッグ出力
-        if int(self.screenshot.id) >= 138:
-            print(f"unload_thumbnail called: {self.screenshot.id}, is_loaded={self.is_loaded}")
-        
         # 画像を削除
         if self.img_label:
             self.img_label.destroy()
@@ -542,9 +517,6 @@ class ScreenshotItem(ctk.CTkFrame):
         # プレースホルダーを表示
         self.show_placeholder()
         self.is_loaded = False
-        
-        if int(self.screenshot.id) >= 138:
-            print(f"unload_thumbnail done: {self.screenshot.id}, is_loaded={self.is_loaded}")
     
     def load_thumbnail(self, parent):
         """サムネイル読み込み"""
@@ -554,11 +526,6 @@ class ScreenshotItem(ctk.CTkFrame):
                 abs_path = os.path.abspath(self.screenshot.path)
             else:
                 abs_path = self.screenshot.path
-            
-            if int(self.screenshot.id) >= 170:
-                print(f"load_thumbnail: {self.screenshot.id}, children before: {len(parent.winfo_children())}")
-                print(f"  thumbnail_frame size: {parent.winfo_width()}x{parent.winfo_height()}")
-                print(f"  thumbnail_frame visible: {parent.winfo_viewable()}")
             
             img = Image.open(abs_path)
             
@@ -580,14 +547,10 @@ class ScreenshotItem(ctk.CTkFrame):
             self.img_label.image = photo
             self.img_label.pack()
             
-            if int(self.screenshot.id) >= 170:
-                print(f"load_thumbnail: {self.screenshot.id}, children after: {len(parent.winfo_children())}, img_label packed")
-                print(f"  img_label size: {self.img_label.winfo_width()}x{self.img_label.winfo_height()}")
-            
             # クリックイベント
             self.img_label.bind("<Button-1>", lambda e: self.on_click())
         except Exception as e:
-            print(f"Failed to load thumbnail: {e}")
+            print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
     
     def toggle(self):
         """選択切り替え（Export選択用）"""
