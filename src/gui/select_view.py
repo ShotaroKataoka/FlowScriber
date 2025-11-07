@@ -284,7 +284,7 @@ class ScreenshotItem(ctk.CTkFrame):
             parent,
             fg_color=COLORS['bg_secondary'],
             corner_radius=8,
-            height=180,
+            height=150,
             border_width=2,
             border_color='#333333'
         )
@@ -298,30 +298,39 @@ class ScreenshotItem(ctk.CTkFrame):
         self.pack_propagate(False)
         
         # 横並びレイアウト
-        # 左側：サムネイル
+        # 左側：サムネイル（大きく）
         self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent')
-        self.thumbnail_frame.pack(side='left', padx=10, pady=10)
+        self.thumbnail_frame.pack(side='left', padx=5, pady=5)
         self.load_thumbnail(self.thumbnail_frame)
         
-        # 右側：コントロール
+        # 右側：コントロール（コンパクト）
         control_frame = ctk.CTkFrame(self, fg_color='transparent')
-        control_frame.pack(side='left', fill='both', expand=True, padx=(0, 10), pady=10)
+        control_frame.pack(side='left', fill='both', expand=True, padx=(0, 5), pady=5)
         
         # チェックボックス
         self.checkbox = ctk.CTkCheckBox(
             control_frame,
-            text="選択",
-            font=FONTS['small'],
+            text="",
+            width=20,
             fg_color=COLORS['accent_green'],
             hover_color='#28a745',
             command=self.toggle
         )
-        self.checkbox.pack(anchor='w', pady=(0, 10))
+        self.checkbox.pack(anchor='w', pady=(0, 5))
         
         if screenshot.selected:
             self.checkbox.select()
         
-        # タイムスタンプと調整ボタン
+        # タイムスタンプ
+        self.time_label = ctk.CTkLabel(
+            control_frame,
+            text=self.format_timestamp(),
+            font=('SF Pro Display', 11),
+            text_color=COLORS['text_secondary']
+        )
+        self.time_label.pack(anchor='w', pady=(0, 5))
+        
+        # 調整ボタン（コンパクト）
         time_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
         time_frame.pack(anchor='w')
         
@@ -329,37 +338,27 @@ class ScreenshotItem(ctk.CTkFrame):
         prev_button = ctk.CTkButton(
             time_frame,
             text="◀",
-            width=30,
-            height=25,
-            font=('SF Pro Display', 12),
+            width=25,
+            height=20,
+            font=('SF Pro Display', 10),
             fg_color=COLORS['bg_tertiary'],
             hover_color=COLORS['border'],
             command=lambda: self.adjust(-0.1)
         )
-        prev_button.pack(side='left', padx=2)
-        
-        # タイムスタンプ
-        self.time_label = ctk.CTkLabel(
-            time_frame,
-            text=self.format_timestamp(),
-            font=FONTS['small'],
-            text_color=COLORS['text_secondary'],
-            width=200
-        )
-        self.time_label.pack(side='left', padx=5)
+        prev_button.pack(side='left', padx=1)
         
         # Applyボタン
         self.apply_button = ctk.CTkButton(
             time_frame,
             text="✓",
-            width=30,
-            height=25,
-            font=('SF Pro Display', 14),
+            width=25,
+            height=20,
+            font=('SF Pro Display', 12),
             fg_color=COLORS['accent_green'],
             hover_color='#28a745',
             command=self.apply_adjustment
         )
-        self.apply_button.pack(side='left', padx=2)
+        self.apply_button.pack(side='left', padx=1)
         
         # 初期状態では非表示（スペースは確保）
         if self.screenshot.original_timestamp is None:
@@ -373,14 +372,14 @@ class ScreenshotItem(ctk.CTkFrame):
         next_button = ctk.CTkButton(
             time_frame,
             text="▶",
-            width=30,
-            height=25,
-            font=('SF Pro Display', 12),
+            width=25,
+            height=20,
+            font=('SF Pro Display', 10),
             fg_color=COLORS['bg_tertiary'],
             hover_color=COLORS['border'],
             command=lambda: self.adjust(0.1)
         )
-        next_button.pack(side='left', padx=2)
+        next_button.pack(side='left', padx=1)
         
         # クリックイベント
         self.bind("<Button-1>", lambda e: self.on_click())
@@ -401,8 +400,8 @@ class ScreenshotItem(ctk.CTkFrame):
             if img.mode != 'RGB':
                 img = img.convert('RGB')
             
-            # リサイズ（280×160px - 右側の幅に合わせて）
-            img.thumbnail((280, 160), Image.Resampling.LANCZOS)
+            # リサイズ（320×180px - コントロールをコンパクトにした分拡大）
+            img.thumbnail((320, 180), Image.Resampling.LANCZOS)
             
             # CTkImageで表示
             photo = ctk.CTkImage(
