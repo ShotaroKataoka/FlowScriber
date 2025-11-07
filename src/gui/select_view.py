@@ -142,8 +142,14 @@ class SelectView(ctk.CTkFrame):
             
             total_height = float(scroll_region.split()[3])
             
-            # アイテムの高さ（カード220px + パディング10px）
-            item_height = 230
+            # アイテムの実際の高さを取得
+            if self.screenshot_items:
+                first_item = self.screenshot_items[0]
+                item_height = first_item.winfo_height() + 10  # パディング含む
+                if item_height <= 10:  # まだレンダリングされていない
+                    item_height = 230  # デフォルト値
+            else:
+                item_height = 230
             
             # 表示範囲のインデックス
             start_y = scroll_y * total_height
@@ -152,8 +158,11 @@ class SelectView(ctk.CTkFrame):
             start_index = max(0, int(start_y / item_height) - 3)
             end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
             
+            print(f"Scroll: {scroll_y:.2f}, Range: {start_index}-{end_index}, Item height: {item_height}, Total: {total_height}")
+            
             return start_index, end_index
-        except:
+        except Exception as e:
+            print(f"get_visible_range error: {e}")
             return 0, len(self.screenshot_items)
     
     def on_scroll(self, event=None):
