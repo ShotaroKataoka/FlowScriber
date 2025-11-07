@@ -558,6 +558,9 @@ class ScreenshotItem(ctk.CTkFrame):
             self.img_label.image = photo
             self.img_label.pack()
             
+            # 強制的にレンダリング
+            parent.update_idletasks()
+            
             # クリックイベント
             self.img_label.bind("<Button-1>", lambda e: self.on_click())
         except Exception as e:
