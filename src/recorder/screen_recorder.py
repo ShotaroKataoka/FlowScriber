@@ -18,12 +18,14 @@ class ScreenRecorder:
         self.recording_thread = None
         self.video_writer = None
         self.config_manager = ConfigManager()
+        self.frame_timestamps = []
 
     def start_recording(self, output_path: str) -> None:
         """録画を開始"""
         self.output_path = output_path
         self.start_time = time.time()
         self.is_recording_flag = True
+        self.frame_timestamps = []
         
         print(f'[DEBUG] ScreenRecorder: start_recording called at {self.start_time}')
 
@@ -75,6 +77,9 @@ class ScreenRecorder:
 
                 # BGRAからBGRに変換（mssはBGRA形式）
                 frame = cv2.cvtColor(frame, cv2.COLOR_BGRA2BGR)
+                
+                # タイムスタンプ記録
+                self.frame_timestamps.append(frame_start)
 
                 # フレームを書き込み
                 self.video_writer.write(frame)
@@ -117,3 +122,7 @@ class ScreenRecorder:
         if not self.is_recording_flag:
             return 0
         return time.time() - self.start_time
+    
+    def get_frame_timestamps(self) -> list:
+        """フレームタイムスタンプを取得"""
+        return self.frame_timestamps

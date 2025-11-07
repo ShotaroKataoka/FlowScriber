@@ -162,3 +162,18 @@ class SessionManager:
         except Exception as e:
             print(f'Failed to delete session {session_id}: {e}')
             return False
+    
+    def save_frame_timestamps(self, session_dir: str, timestamps: list) -> None:
+        """フレームタイムスタンプを保存"""
+        path = os.path.join(session_dir, 'frame_timestamps.json')
+        with open(path, 'w') as f:
+            json.dump(timestamps, f)
+        print(f'Frame timestamps saved: {len(timestamps)} frames')
+    
+    def load_frame_timestamps(self, session_dir: str) -> list:
+        """フレームタイムスタンプを読み込み"""
+        path = os.path.join(session_dir, 'frame_timestamps.json')
+        if not os.path.exists(path):
+            return None
+        with open(path, 'r') as f:
+            return json.load(f)

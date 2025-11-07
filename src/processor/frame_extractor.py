@@ -9,7 +9,8 @@ class FrameExtractor:
         video_path: str,
         timestamps: List[float],
         output_dir: str,
-        click_positions: List[tuple] = None
+        click_positions: List[tuple] = None,
+        frame_timestamps: List[float] = None
     ) -> List[dict]:
         """動画から指定タイムスタンプのフレームを抽出
         
@@ -30,12 +31,22 @@ class FrameExtractor:
         print(f'[DEBUG] FrameExtractor: Video info - Duration: {video_duration:.2f}s, FPS: {fps}, Total frames: {total_frames}')
         print(f'[DEBUG] FrameExtractor: Extracting {len(timestamps)} frames')
         
+        # フレームタイムスタンプの使用判定
+        use_frame_timestamps = frame_timestamps is not None and len(frame_timestamps) > 0
+        if use_frame_timestamps:
+            print(f'[DEBUG] FrameExtractor: Using frame timestamps ({len(frame_timestamps)} frames)')
+        else:
+            print(f'[DEBUG] FrameExtractor: Using legacy FPS-based calculation')
+        
         extracted_frames = []
         failed_count = 0
 
         for idx, timestamp in enumerate(timestamps):
             # フレーム番号を計算
-            frame_number = int(timestamp * fps)
+            if use_frame_timestamps:
+                frame_number = self._find_nearest_frame(timestamp, frame_timestamps)
+            else:
+                frame_number = int(timestamp * fps)
 
             # フレーム範囲チェック
             if frame_number >= total_frames:
@@ -92,6 +103,19 @@ class FrameExtractor:
 
         print(f'Frame extraction completed: {len(extracted_paths)} frames')
         return extracted_paths
+    
+    def _find_nearest_frame(self, click_timestamp: float, frame_timestamps: List[float]) -> int:
+        """クリックタイムスタンプに最も近いフレームを検索"""
+        min_diff = float('inf')
+        nearest_idx = 0
+        
+        for idx, frame_ts in enumerate(frame_timestamps):
+            diff = abs(frame_ts - click_timestamp)
+            if diff < min_diff:
+                min_diff = diff
+                nearest_idx = idx
+        
+        return nearest_idx
     
     def extract_frame(self, video_path: str, timestamp: float, output_path: str) -> bool:
         """指定タイムスタンプの単一フレームを抽出"""

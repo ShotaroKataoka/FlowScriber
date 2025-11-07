@@ -226,6 +226,11 @@ class RecordView(ctk.CTkFrame):
         self.session.click_count = len(events)
         self.session.duration = time.time() - self.start_time
         
+        # フレームタイムスタンプ保存
+        frame_timestamps = self.recorder.get_frame_timestamps()
+        session_dir = os.path.dirname(video_path)
+        self.session_manager.save_frame_timestamps(session_dir, frame_timestamps)
+        
         # イベント保存
         self.session_manager.save_events(self.session.events_path, events)
         
@@ -254,11 +259,15 @@ class RecordView(ctk.CTkFrame):
             # クリック位置を取得
             click_positions = [(e.x, e.y) for e in events]
             
+            # フレームタイムスタンプ読み込み
+            frame_timestamps_data = self.session_manager.load_frame_timestamps(session_dir)
+            
             extracted_frames = extractor.extract_frames(
                 video_path,
                 adjusted_timestamps,
                 screenshots_dir,
-                click_positions
+                click_positions,
+                frame_timestamps_data
             )
             
             # スクリーンショット情報追加
