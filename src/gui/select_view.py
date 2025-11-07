@@ -554,6 +554,9 @@ class ScreenshotItem(ctk.CTkFrame):
             else:
                 abs_path = self.screenshot.path
             
+            if int(self.screenshot.id) >= 170:
+                print(f"load_thumbnail: {self.screenshot.id}, children before: {len(parent.winfo_children())}")
+            
             img = Image.open(abs_path)
             
             # RGBモードに変換
@@ -573,6 +576,9 @@ class ScreenshotItem(ctk.CTkFrame):
             self.img_label = ctk.CTkLabel(parent, image=photo, text="")
             self.img_label.image = photo
             self.img_label.pack()
+            
+            if int(self.screenshot.id) >= 170:
+                print(f"load_thumbnail: {self.screenshot.id}, children after: {len(parent.winfo_children())}, img_label packed")
             
             # クリックイベント
             self.img_label.bind("<Button-1>", lambda e: self.on_click())
