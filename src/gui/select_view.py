@@ -501,11 +501,17 @@ class ScreenshotItem(ctk.CTkFrame):
         if self.placeholder_label:
             self.placeholder_label.destroy()
             self.placeholder_label = None
+            if int(self.screenshot.id) >= 145:
+                print(f"  Placeholder destroyed: {self.screenshot.id}")
         
         if self.is_loaded:
+            if int(self.screenshot.id) >= 145:
+                print(f"  Already loaded, skipping: {self.screenshot.id}")
             return
         
         try:
+            if int(self.screenshot.id) >= 145:
+                print(f"  Loading thumbnail: {self.screenshot.id}")
             # 画像を読み込み
             self.load_thumbnail(self.thumbnail_frame)
             self.is_loaded = True
@@ -558,13 +564,12 @@ class ScreenshotItem(ctk.CTkFrame):
             self.img_label.image = photo
             self.img_label.pack()
             
-            # 強制的にレンダリング
-            parent.update_idletasks()
-            
             # クリックイベント
             self.img_label.bind("<Button-1>", lambda e: self.on_click())
         except Exception as e:
             print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
+            import traceback
+            traceback.print_exc()
     
     def toggle(self):
         """選択切り替え（Export選択用）"""
