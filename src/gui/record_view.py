@@ -279,11 +279,11 @@ class RecordView(ctk.CTkFrame):
             )
             
             # スクリーンショット情報追加
-            for idx, (frame_data, event, adjusted_ts) in enumerate(zip(extracted_frames, events, adjusted_timestamps)):
+            for idx, (frame_data, event) in enumerate(zip(extracted_frames, events)):
                 screenshot = Screenshot(
                     id=f'{idx + 1:04d}',
                     path=frame_data['path'],
-                    timestamp=adjusted_ts,
+                    timestamp=frame_data['video_timestamp'],  # 動画内のタイムスタンプを使用
                     selected=True,
                     click_position=frame_data['click_position']
                 )

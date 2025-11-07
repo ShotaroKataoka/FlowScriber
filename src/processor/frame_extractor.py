@@ -83,9 +83,14 @@ class FrameExtractor:
             # クリック位置を取得
             click_position = click_positions[idx] if click_positions and idx < len(click_positions) else None
             
+            # 動画内のタイムスタンプを計算
+            video_timestamp = frame_number / fps if fps > 0 else 0
+            
             extracted_frames.append({
                 'path': output_path,
-                'click_position': click_position
+                'click_position': click_position,
+                'frame_number': frame_number,
+                'video_timestamp': video_timestamp
             })
 
             if (idx + 1) % 10 == 0 or idx == len(timestamps) - 1:
