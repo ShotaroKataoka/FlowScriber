@@ -178,11 +178,19 @@ class SelectView(ctk.CTkFrame):
         """スクロール時の処理"""
         start_index, end_index = self.get_visible_range()
         
+        loaded_count = 0
+        unloaded_count = 0
+        
         for i, item in enumerate(self.screenshot_items):
             if start_index <= i < end_index:
                 item.load_thumbnail_lazy()
+                loaded_count += 1
             else:
                 item.unload_thumbnail()
+                unloaded_count += 1
+        
+        if loaded_count > 0 or unloaded_count > 0:
+            print(f"on_scroll: loaded={loaded_count}, unloaded={unloaded_count}")
     
     def on_toggle(self, screenshot_id):
         """選択切り替え"""
@@ -493,14 +501,19 @@ class ScreenshotItem(ctk.CTkFrame):
         if self.is_loaded:
             return
         
-        # プレースホルダーを削除
-        if self.placeholder_label:
-            self.placeholder_label.destroy()
-            self.placeholder_label = None
-        
-        # 画像を読み込み
-        self.load_thumbnail(self.thumbnail_frame)
-        self.is_loaded = True
+        try:
+            # プレースホルダーを削除
+            if self.placeholder_label:
+                self.placeholder_label.destroy()
+                self.placeholder_label = None
+            
+            # 画像を読み込み
+            self.load_thumbnail(self.thumbnail_frame)
+            self.is_loaded = True
+            print(f"Loaded thumbnail: {self.screenshot.id}")
+        except Exception as e:
+            print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
+            self.is_loaded = False
     
     def unload_thumbnail(self):
         """画像解放"""
