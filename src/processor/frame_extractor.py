@@ -24,19 +24,42 @@ class FrameExtractor:
             raise Exception(f'Failed to open video: {video_path}')
 
         fps = cap.get(cv2.CAP_PROP_FPS)
+        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        video_duration = total_frames / fps if fps > 0 else 0
+        
+        print(f'[DEBUG] FrameExtractor: Video info - Duration: {video_duration:.2f}s, FPS: {fps}, Total frames: {total_frames}')
+        print(f'[DEBUG] FrameExtractor: Extracting {len(timestamps)} frames')
+        
         extracted_frames = []
+        failed_count = 0
 
         for idx, timestamp in enumerate(timestamps):
             # フレーム番号を計算
             frame_number = int(timestamp * fps)
 
+            # フレーム範囲チェック
+            if frame_number >= total_frames:
+                print(f'[DEBUG] Frame {idx+1}/{len(timestamps)}: FAILED - timestamp {timestamp:.2f}s (frame {frame_number}) exceeds video duration {video_duration:.2f}s (frame {total_frames})')
+                failed_count += 1
+                continue
+
             # フレームをシーク
-            cap.set(cv2.CAP_PROP_POS_FRAMES, frame_number)
+            seek_success = cap.set(cv2.CAP_PROP_POS_FRAMES, frame_number)
+            if not seek_success:
+                print(f'[DEBUG] Frame {idx+1}/{len(timestamps)}: FAILED - seek failed for frame {frame_number} at {timestamp:.2f}s')
+                failed_count += 1
+                continue
+            
+            # 実際にシークされた位置を確認
+            actual_frame = int(cap.get(cv2.CAP_PROP_POS_FRAMES))
+            if actual_frame != frame_number:
+                print(f'[DEBUG] Frame {idx+1}/{len(timestamps)}: WARNING - seek mismatch: requested {frame_number}, got {actual_frame}')
 
             # フレームを読み込み
             ret, frame = cap.read()
             if not ret:
-                print(f'Failed to extract frame at {timestamp}s')
+                print(f'[DEBUG] Frame {idx+1}/{len(timestamps)}: FAILED - read failed at {timestamp:.2f}s (frame {frame_number})')
+                failed_count += 1
                 continue
 
             # ファイル名を生成（4桁のゼロパディング）
@@ -54,9 +77,17 @@ class FrameExtractor:
                 'click_position': click_position
             })
 
-            print(f'Extracted frame {idx + 1}/{len(timestamps)}: {output_path}')
+            if (idx + 1) % 10 == 0 or idx == len(timestamps) - 1:
+                print(f'Extracted frame {idx + 1}/{len(timestamps)}: {output_path}')
 
         cap.release()
+        
+        success_count = len(extracted_frames)
+        print(f'[DEBUG] FrameExtractor: Summary - Success: {success_count}/{len(timestamps)}, Failed: {failed_count}')
+        if failed_count > 0:
+            success_rate = (success_count / len(timestamps)) * 100
+            print(f'[DEBUG] FrameExtractor: Success rate: {success_rate:.1f}%')
+        
         return extracted_frames
 
         print(f'Frame extraction completed: {len(extracted_paths)} frames')

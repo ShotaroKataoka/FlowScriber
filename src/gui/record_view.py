@@ -149,8 +149,12 @@ class RecordView(ctk.CTkFrame):
         self.app.update_workflow_bar_state()
         
         # 録画開始
+        print(f'[DEBUG] RecordView: Starting recording and event capture...')
+        recording_start = time.time()
         self.recorder.start_recording(self.session.video_path)
         self.event_capture.start_capture()
+        capture_start = time.time()
+        print(f'[DEBUG] RecordView: Start time difference: {(capture_start - recording_start)*1000:.2f}ms')
         
         # 音声録音開始（チェックボックスの値を使用）
         self.audio_recorder = None
@@ -170,6 +174,7 @@ class RecordView(ctk.CTkFrame):
     
     def stop_recording(self):
         """録画停止"""
+        print(f"[DEBUG] stop_recording called at {time.time() - self.start_time:.2f}s")
         self.is_recording = False
         
         # UI更新
@@ -181,9 +186,17 @@ class RecordView(ctk.CTkFrame):
     
     def process_recording(self):
         """録画処理"""
+        print(f"[DEBUG] process_recording started")
+        
         # 録画停止
         video_path = self.recorder.stop_recording()
+        print(f"[DEBUG] Video recording stopped: {video_path}")
+        
         events = self.event_capture.stop_capture()
+        print(f"[DEBUG] Event capture stopped: {len(events)} events")
+        if events:
+            print(f"[DEBUG] First event: {events[0].timestamp:.2f}s")
+            print(f"[DEBUG] Last event: {events[-1].timestamp:.2f}s")
         
         # 音声録音停止
         audio_path = None
@@ -221,9 +234,20 @@ class RecordView(ctk.CTkFrame):
             extractor = FrameExtractor()
             timestamps = [e.timestamp for e in events]
             
+            # 動画の長さを確認
+            import cv2
+            cap = cv2.VideoCapture(video_path)
+            fps = cap.get(cv2.CAP_PROP_FPS)
+            frame_count = cap.get(cv2.CAP_PROP_FRAME_COUNT)
+            video_duration = frame_count / fps if fps > 0 else 0
+            cap.release()
+            print(f"[DEBUG] Video duration: {video_duration:.2f}s, FPS: {fps}, Frames: {int(frame_count)}")
+            
             # グローバルオフセット適用
             offset = self.config_manager.get_click_offset()
             adjusted_timestamps = [max(0, ts + offset) for ts in timestamps]
+            print(f"[DEBUG] Offset: {offset}s")
+            print(f"[DEBUG] Adjusted timestamps range: {min(adjusted_timestamps):.2f}s - {max(adjusted_timestamps):.2f}s")
             
             screenshots_dir = os.path.join(os.path.dirname(video_path), 'screenshots')
             

@@ -24,6 +24,8 @@ class ScreenRecorder:
         self.output_path = output_path
         self.start_time = time.time()
         self.is_recording_flag = True
+        
+        print(f'[DEBUG] ScreenRecorder: start_recording called at {self.start_time}')
 
         # 別スレッドで録画開始
         self.recording_thread = threading.Thread(target=self._record)
@@ -91,12 +93,18 @@ class ScreenRecorder:
 
     def stop_recording(self) -> str:
         """録画を停止"""
+        stop_time = time.time()
+        elapsed = stop_time - self.start_time
+        print(f'[DEBUG] ScreenRecorder: stop_recording called at {stop_time}, elapsed: {elapsed:.2f}s')
+        
         self.is_recording_flag = False
 
         # スレッドの終了を待つ
         if self.recording_thread:
+            print(f'[DEBUG] ScreenRecorder: waiting for recording thread to finish...')
             self.recording_thread.join()
             self.recording_thread = None
+            print(f'[DEBUG] ScreenRecorder: recording thread finished')
 
         return self.output_path
 
