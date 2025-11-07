@@ -557,6 +557,8 @@ class ScreenshotItem(ctk.CTkFrame):
             
             if int(self.screenshot.id) >= 170:
                 print(f"load_thumbnail: {self.screenshot.id}, children before: {len(parent.winfo_children())}")
+                print(f"  thumbnail_frame size: {parent.winfo_width()}x{parent.winfo_height()}")
+                print(f"  thumbnail_frame visible: {parent.winfo_viewable()}")
             
             img = Image.open(abs_path)
             
@@ -580,6 +582,7 @@ class ScreenshotItem(ctk.CTkFrame):
             
             if int(self.screenshot.id) >= 170:
                 print(f"load_thumbnail: {self.screenshot.id}, children after: {len(parent.winfo_children())}, img_label packed")
+                print(f"  img_label size: {self.img_label.winfo_width()}x{self.img_label.winfo_height()}")
             
             # クリックイベント
             self.img_label.bind("<Button-1>", lambda e: self.on_click())
