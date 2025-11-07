@@ -262,9 +262,17 @@ class RecordView(ctk.CTkFrame):
             # フレームタイムスタンプ読み込み
             frame_timestamps_data = self.session_manager.load_frame_timestamps(session_dir)
             
+            # フレームタイムスタンプがある場合は絶対時刻に変換
+            if frame_timestamps_data:
+                start_time = self.recorder.start_time
+                absolute_timestamps = [start_time + ts for ts in adjusted_timestamps]
+                print(f"[DEBUG] Converting to absolute timestamps (start: {start_time:.2f})")
+            else:
+                absolute_timestamps = adjusted_timestamps
+            
             extracted_frames = extractor.extract_frames(
                 video_path,
-                adjusted_timestamps,
+                absolute_timestamps,
                 screenshots_dir,
                 click_positions,
                 frame_timestamps_data
