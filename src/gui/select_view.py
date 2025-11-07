@@ -597,14 +597,17 @@ class ScreenshotItem(ctk.CTkFrame):
     
     def reload_thumbnail(self):
         """サムネイル再読み込み"""
-        # 既存の画像ラベルを削除
-        for child in self.thumbnail_frame.winfo_children():
-            child.destroy()
+        # 画像ラベルのみ削除
+        if self.img_label:
+            self.img_label.destroy()
+            self.img_label = None
+        
+        if self.placeholder_label:
+            self.placeholder_label.destroy()
+            self.placeholder_label = None
         
         # フラグをリセット
         self.is_loaded = False
-        self.img_label = None
-        self.placeholder_label = None
         
         # プレースホルダーを表示
         self.show_placeholder()
