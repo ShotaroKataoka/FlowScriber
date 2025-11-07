@@ -90,6 +90,9 @@ class SelectView(ctk.CTkFrame):
             )
             item.pack(fill='x', pady=5)
             self.screenshot_items.append(item)
+        
+        # 遅延読み込みのセットアップ
+        self.setup_lazy_loading()
     
     def on_screenshot_click(self, timestamp, item):
         """スクリーンショットクリック→動画ジャンプ"""
@@ -103,6 +106,58 @@ class SelectView(ctk.CTkFrame):
         # 動画をシーク
         if hasattr(self, 'video_player'):
             self.video_player.seek_to_time(timestamp)
+    
+    def setup_lazy_loading(self):
+        """遅延読み込みのセットアップ"""
+        canvas = self.screenshot_frame._parent_canvas
+        canvas.bind('<Configure>', self.on_scroll)
+        canvas.bind('<MouseWheel>', self.on_scroll)
+        
+        # 初期表示
+        self.after(100, self.on_scroll)
+    
+    def get_visible_range(self):
+        """表示範囲のアイテムインデックスを取得"""
+        try:
+            canvas = self.screenshot_frame._parent_canvas
+            
+            # スクロール位置
+            yview = canvas.yview()
+            scroll_y = yview[0]
+            
+            # 表示領域の高さ
+            canvas_height = canvas.winfo_height()
+            
+            # 全体の高さ
+            scroll_region = canvas.cget('scrollregion')
+            if not scroll_region:
+                return 0, len(self.screenshot_items)
+            
+            total_height = float(scroll_region.split()[3])
+            
+            # アイテムの高さ（カード220px + パディング10px）
+            item_height = 230
+            
+            # 表示範囲のインデックス
+            start_y = scroll_y * total_height
+            end_y = start_y + canvas_height
+            
+            start_index = max(0, int(start_y / item_height) - 3)
+            end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
+            
+            return start_index, end_index
+        except:
+            return 0, len(self.screenshot_items)
+    
+    def on_scroll(self, event=None):
+        """スクロール時の処理"""
+        start_index, end_index = self.get_visible_range()
+        
+        for i, item in enumerate(self.screenshot_items):
+            if start_index <= i < end_index:
+                item.load_thumbnail_lazy()
+            else:
+                item.unload_thumbnail()
     
     def on_toggle(self, screenshot_id):
         """選択切り替え"""
@@ -228,6 +283,9 @@ class SelectView(ctk.CTkFrame):
         self.stats_label.configure(
             text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
         )
+        
+        # 遅延読み込みを再実行
+        self.after(100, self.on_scroll)
     
     def _extract_and_add(self, timestamp):
         """フレーム抽出と追加"""
@@ -294,6 +352,9 @@ class ScreenshotItem(ctk.CTkFrame):
         self.on_toggle_callback = on_toggle_callback
         self.on_adjust_callback = on_adjust_callback
         self.is_selected = False
+        self.is_loaded = False  # 遅延読み込み用フラグ
+        self.placeholder_label = None
+        self.img_label = None
         
         self.pack_propagate(False)
         
@@ -301,7 +362,7 @@ class ScreenshotItem(ctk.CTkFrame):
         # 左側：サムネイル（大きく）
         self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent')
         self.thumbnail_frame.pack(side='left', padx=5, pady=5)
-        self.load_thumbnail(self.thumbnail_frame)
+        self.show_placeholder()  # 初期はプレースホルダー
         
         # 右側：コントロール（2行レイアウト）
         control_frame = ctk.CTkFrame(self, fg_color='transparent')
@@ -390,6 +451,46 @@ class ScreenshotItem(ctk.CTkFrame):
         # クリックイベント
         self.bind("<Button-1>", lambda e: self.on_click())
         self.thumbnail_frame.bind("<Button-1>", lambda e: self.on_click())
+    
+    def show_placeholder(self):
+        """プレースホルダー表示"""
+        if self.placeholder_label is None:
+            self.placeholder_label = ctk.CTkLabel(
+                self.thumbnail_frame,
+                text="",
+                width=380,
+                height=210,
+                fg_color='#2b2b2b'
+            )
+            self.placeholder_label.pack()
+    
+    def load_thumbnail_lazy(self):
+        """遅延読み込み"""
+        if self.is_loaded:
+            return
+        
+        # プレースホルダーを削除
+        if self.placeholder_label:
+            self.placeholder_label.destroy()
+            self.placeholder_label = None
+        
+        # 画像を読み込み
+        self.load_thumbnail(self.thumbnail_frame)
+        self.is_loaded = True
+    
+    def unload_thumbnail(self):
+        """画像解放"""
+        if not self.is_loaded:
+            return
+        
+        # 画像を削除
+        if self.img_label:
+            self.img_label.destroy()
+            self.img_label = None
+        
+        # プレースホルダーを表示
+        self.show_placeholder()
+        self.is_loaded = False
     
     def load_thumbnail(self, parent):
         """サムネイル読み込み"""
@@ -498,10 +599,16 @@ class ScreenshotItem(ctk.CTkFrame):
         """サムネイル再読み込み"""
         # 既存の画像ラベルを削除
         for child in self.thumbnail_frame.winfo_children():
-            if isinstance(child, ctk.CTkLabel) and hasattr(child, 'image'):
-                child.destroy()
-                break
+            child.destroy()
         
-        # 新しいサムネイルを読み込み
-        self.load_thumbnail(self.thumbnail_frame)
+        # フラグをリセット
+        self.is_loaded = False
+        self.img_label = None
+        self.placeholder_label = None
+        
+        # プレースホルダーを表示
+        self.show_placeholder()
+        
+        # 遅延読み込み（表示範囲内なら即座に読み込まれる）
+        self.load_thumbnail_lazy()
     
