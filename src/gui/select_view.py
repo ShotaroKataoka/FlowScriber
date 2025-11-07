@@ -491,10 +491,11 @@ class ScreenshotItem(ctk.CTkFrame):
         if self.placeholder_label is None:
             self.placeholder_label = ctk.CTkLabel(
                 self.thumbnail_frame,
-                text="",
+                text="Loading...",
                 width=380,
                 height=210,
-                fg_color='#2b2b2b'
+                fg_color='#ff0000',  # 赤色で目立たせる
+                text_color='#ffffff'
             )
             self.placeholder_label.pack()
     
