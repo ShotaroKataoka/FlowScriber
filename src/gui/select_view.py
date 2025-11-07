@@ -114,9 +114,12 @@ class SelectView(ctk.CTkFrame):
         
         # 全てのウィジェットでスクロールを検知
         def bind_mousewheel(widget):
-            widget.bind('<MouseWheel>', self.on_scroll)
-            for child in widget.winfo_children():
-                bind_mousewheel(child)
+            try:
+                widget.bind('<MouseWheel>', self.on_scroll)
+                for child in widget.winfo_children():
+                    bind_mousewheel(child)
+            except:
+                pass  # ウィジェットでない場合はスキップ
         
         bind_mousewheel(self.screenshot_frame)
         
@@ -147,9 +150,14 @@ class SelectView(ctk.CTkFrame):
                 first_item = self.screenshot_items[0]
                 item_height = first_item.winfo_height() + 10  # パディング含む
                 if item_height <= 10:  # まだレンダリングされていない
-                    item_height = 230  # デフォルト値
+                    item_height = 240  # デフォルト値
             else:
-                item_height = 230
+                item_height = 240
+            
+            # scroll_regionが古い場合、アイテム数から計算
+            expected_height = len(self.screenshot_items) * item_height
+            if total_height < expected_height * 0.9:  # 10%以上の誤差
+                total_height = expected_height
             
             # 表示範囲のインデックス
             start_y = scroll_y * total_height
@@ -158,7 +166,7 @@ class SelectView(ctk.CTkFrame):
             start_index = max(0, int(start_y / item_height) - 3)
             end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
             
-            print(f"Scroll: {scroll_y:.2f}, Range: {start_index}-{end_index}, Item height: {item_height}, Total: {total_height}")
+            print(f"Scroll: {scroll_y:.2f}, Range: {start_index}-{end_index}, Item height: {item_height}, Total: {total_height}, Items: {len(self.screenshot_items)}")
             
             return start_index, end_index
         except Exception as e:
@@ -302,9 +310,12 @@ class SelectView(ctk.CTkFrame):
         
         # スクロールイベントを再バインド
         def bind_mousewheel(widget):
-            widget.bind('<MouseWheel>', self.on_scroll)
-            for child in widget.winfo_children():
-                bind_mousewheel(child)
+            try:
+                widget.bind('<MouseWheel>', self.on_scroll)
+                for child in widget.winfo_children():
+                    bind_mousewheel(child)
+            except:
+                pass
         
         bind_mousewheel(self.screenshot_frame)
         
