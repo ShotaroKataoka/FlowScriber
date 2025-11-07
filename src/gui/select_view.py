@@ -53,7 +53,7 @@ class SelectView(ctk.CTkFrame):
             error_label.pack(expand=True)
         
         # 右側：サムネイルリスト（40%）
-        right_frame = ctk.CTkFrame(main_frame, fg_color='transparent', width=500)
+        right_frame = ctk.CTkFrame(main_frame, fg_color='transparent', width=550)
         right_frame.pack(side='right', fill='both', padx=(10, 20))
         right_frame.pack_propagate(False)
         
@@ -284,7 +284,7 @@ class ScreenshotItem(ctk.CTkFrame):
             parent,
             fg_color=COLORS['bg_secondary'],
             corner_radius=8,
-            height=150,
+            height=220,
             border_width=2,
             border_color='#333333'
         )
@@ -402,8 +402,8 @@ class ScreenshotItem(ctk.CTkFrame):
             if img.mode != 'RGB':
                 img = img.convert('RGB')
             
-            # リサイズ（340×190px - コントロールを2行にした分拡大）
-            img.thumbnail((340, 190), Image.Resampling.LANCZOS)
+            # リサイズ（380×210px - 右側の幅を広げた分拡大）
+            img.thumbnail((380, 210), Image.Resampling.LANCZOS)
             
             # CTkImageで表示
             photo = ctk.CTkImage(
