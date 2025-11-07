@@ -111,7 +111,14 @@ class SelectView(ctk.CTkFrame):
         """遅延読み込みのセットアップ"""
         canvas = self.screenshot_frame._parent_canvas
         canvas.bind('<Configure>', self.on_scroll)
-        canvas.bind('<MouseWheel>', self.on_scroll)
+        
+        # 全てのウィジェットでスクロールを検知
+        def bind_mousewheel(widget):
+            widget.bind('<MouseWheel>', self.on_scroll)
+            for child in widget.winfo_children():
+                bind_mousewheel(child)
+        
+        bind_mousewheel(self.screenshot_frame)
         
         # 初期表示
         self.after(100, self.on_scroll)
@@ -284,6 +291,14 @@ class SelectView(ctk.CTkFrame):
             text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
         )
         
+        # スクロールイベントを再バインド
+        def bind_mousewheel(widget):
+            widget.bind('<MouseWheel>', self.on_scroll)
+            for child in widget.winfo_children():
+                bind_mousewheel(child)
+        
+        bind_mousewheel(self.screenshot_frame)
+        
         # 遅延読み込みを再実行
         self.after(100, self.on_scroll)
     
@@ -355,8 +370,6 @@ class ScreenshotItem(ctk.CTkFrame):
         self.is_loaded = False  # 遅延読み込み用フラグ
         self.placeholder_label = None
         self.img_label = None
-        
-        self.pack_propagate(False)
         
         # 横並びレイアウト
         # 左側：サムネイル（大きく）
