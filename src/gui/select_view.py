@@ -360,8 +360,9 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # 横並びレイアウト
         # 左側：サムネイル（大きく）
-        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent')
+        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent', width=390, height=220)
         self.thumbnail_frame.pack(side='left', padx=5, pady=5)
+        self.thumbnail_frame.pack_propagate(False)  # サイズ固定
         self.show_placeholder()  # 初期はプレースホルダー
         
         # 右側：コントロール（2行レイアウト）
