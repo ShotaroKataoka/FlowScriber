@@ -309,17 +309,17 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # 1行目：チェックボックス + タイムスタンプ
         row1_frame = ctk.CTkFrame(control_frame, fg_color='transparent')
-        row1_frame.pack(anchor='w', pady=(0, 3))
+        row1_frame.pack(anchor='w', pady=(0, 5))
         
         self.checkbox = ctk.CTkCheckBox(
             row1_frame,
             text="",
-            width=20,
+            width=24,
             fg_color=COLORS['accent_green'],
             hover_color='#28a745',
             command=self.toggle
         )
-        self.checkbox.pack(side='left', padx=(0, 5))
+        self.checkbox.pack(side='left', padx=(0, 8))
         
         if screenshot.selected:
             self.checkbox.select()
@@ -327,7 +327,7 @@ class ScreenshotItem(ctk.CTkFrame):
         self.time_label = ctk.CTkLabel(
             row1_frame,
             text=self.format_timestamp(),
-            font=('SF Pro Display', 11),
+            font=('SF Pro Display', 13),
             text_color=COLORS['text_secondary']
         )
         self.time_label.pack(side='left')
@@ -340,27 +340,27 @@ class ScreenshotItem(ctk.CTkFrame):
         prev_button = ctk.CTkButton(
             row2_frame,
             text="◀",
-            width=25,
-            height=20,
-            font=('SF Pro Display', 10),
+            width=32,
+            height=26,
+            font=('SF Pro Display', 12),
             fg_color=COLORS['bg_tertiary'],
             hover_color=COLORS['border'],
             command=lambda: self.adjust(-0.1)
         )
-        prev_button.pack(side='left', padx=1)
+        prev_button.pack(side='left', padx=2)
         
         # Applyボタン
         self.apply_button = ctk.CTkButton(
             row2_frame,
             text="✓",
-            width=25,
-            height=20,
-            font=('SF Pro Display', 12),
+            width=32,
+            height=26,
+            font=('SF Pro Display', 14),
             fg_color=COLORS['accent_green'],
             hover_color='#28a745',
             command=self.apply_adjustment
         )
-        self.apply_button.pack(side='left', padx=1)
+        self.apply_button.pack(side='left', padx=2)
         
         # 初期状態では非表示（スペースは確保）
         if self.screenshot.original_timestamp is None:
@@ -374,14 +374,14 @@ class ScreenshotItem(ctk.CTkFrame):
         next_button = ctk.CTkButton(
             row2_frame,
             text="▶",
-            width=25,
-            height=20,
-            font=('SF Pro Display', 10),
+            width=32,
+            height=26,
+            font=('SF Pro Display', 12),
             fg_color=COLORS['bg_tertiary'],
             hover_color=COLORS['border'],
             command=lambda: self.adjust(0.1)
         )
-        next_button.pack(side='left', padx=1)
+        next_button.pack(side='left', padx=2)
         
         # クリックイベント
         self.bind("<Button-1>", lambda e: self.on_click())
