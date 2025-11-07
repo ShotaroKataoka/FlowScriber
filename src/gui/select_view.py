@@ -505,17 +505,17 @@ class ScreenshotItem(ctk.CTkFrame):
         if int(self.screenshot.id) >= 138:
             print(f"load_thumbnail_lazy called: {self.screenshot.id}, is_loaded={self.is_loaded}, placeholder={self.placeholder_label is not None}, img_label={self.img_label is not None}")
         
+        # プレースホルダーがあれば削除（is_loadedに関わらず）
+        if self.placeholder_label:
+            self.placeholder_label.destroy()
+            self.placeholder_label = None
+            if int(self.screenshot.id) >= 138:
+                print(f"Placeholder destroyed: {self.screenshot.id}")
+        
         if self.is_loaded:
             return
         
         try:
-            # プレースホルダーを削除
-            if self.placeholder_label:
-                self.placeholder_label.destroy()
-                self.placeholder_label = None
-                if int(self.screenshot.id) >= 138:
-                    print(f"Placeholder destroyed: {self.screenshot.id}")
-            
             # 画像を読み込み
             self.load_thumbnail(self.thumbnail_frame)
             self.is_loaded = True
