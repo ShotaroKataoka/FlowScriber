@@ -152,6 +152,7 @@ class SelectView(ctk.CTkFrame):
             # scroll_regionが古い場合、アイテム数から計算
             expected_height = len(self.screenshot_items) * item_height
             if total_height < expected_height * 0.9:  # 10%以上の誤差
+                print(f"WARNING: scroll_region outdated. Total: {total_height}, Expected: {expected_height}")
                 total_height = expected_height
             
             # 表示範囲のインデックス
@@ -161,7 +162,7 @@ class SelectView(ctk.CTkFrame):
             start_index = max(0, int(start_y / item_height) - 3)
             end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
             
-            print(f"Scroll: {scroll_y:.2f}, Range: {start_index}-{end_index}, Item height: {item_height}, Total: {total_height}, Items: {len(self.screenshot_items)}")
+            print(f"Scroll: {scroll_y:.2f}, Range: {start_index}-{end_index}, Item height: {item_height}, Total: {total_height}, Items: {len(self.screenshot_items)}, Session screenshots: {len(self.session.screenshots)}")
             
             return start_index, end_index
         except Exception as e:
