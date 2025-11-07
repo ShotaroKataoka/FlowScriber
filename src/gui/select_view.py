@@ -112,19 +112,14 @@ class SelectView(ctk.CTkFrame):
         canvas = self.screenshot_frame._parent_canvas
         canvas.bind('<Configure>', self.on_scroll)
         
-        # 全てのウィジェットでスクロールを検知
-        def bind_mousewheel(widget):
-            try:
-                widget.bind('<MouseWheel>', self.on_scroll)
-                for child in widget.winfo_children():
-                    bind_mousewheel(child)
-            except:
-                pass  # ウィジェットでない場合はスキップ
-        
-        bind_mousewheel(self.screenshot_frame)
+        # MouseWheelは既にCTkScrollableFrameがバインドしているので、
+        # Configureイベントだけで十分
         
         # 初期表示
         self.after(100, self.on_scroll)
+        
+        # 定期的にスクロール位置をチェック
+        self.check_scroll_position()
     
     def get_visible_range(self):
         """表示範囲のアイテムインデックスを取得"""
@@ -172,6 +167,11 @@ class SelectView(ctk.CTkFrame):
         except Exception as e:
             print(f"get_visible_range error: {e}")
             return 0, len(self.screenshot_items)
+    
+    def check_scroll_position(self):
+        """定期的にスクロール位置をチェック"""
+        self.on_scroll()
+        self.after(100, self.check_scroll_position)  # 100msごとにチェック
     
     def on_scroll(self, event=None):
         """スクロール時の処理"""
@@ -307,17 +307,6 @@ class SelectView(ctk.CTkFrame):
         self.stats_label.configure(
             text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
         )
-        
-        # スクロールイベントを再バインド
-        def bind_mousewheel(widget):
-            try:
-                widget.bind('<MouseWheel>', self.on_scroll)
-                for child in widget.winfo_children():
-                    bind_mousewheel(child)
-            except:
-                pass
-        
-        bind_mousewheel(self.screenshot_frame)
         
         # 遅延読み込みを再実行
         self.after(100, self.on_scroll)
