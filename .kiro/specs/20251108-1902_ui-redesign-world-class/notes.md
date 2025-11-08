@@ -288,3 +288,13 @@ const closestFrame = selectedFrames.reduce((prev, curr) => {
 **結果**: シークバーを動かすと、対応するフレームが自動的にビューに入る
 
 **Related commit**: `b48b1fd` - "✨ feat(ui-redesign-world-class): auto-scroll frame list when seeking"
+
+
+### [2025-11-08 21:06] ダミーデータ追加
+
+**追加内容**:
+- 16フレーム（0〜110秒、不均一な間隔）
+- すべてのフレームをデフォルトで選択状態に
+- 自動スクロール動作のテストに最適
+
+**Related commit**: `45cedb9` - "🎨 feat(ui-redesign-world-class): add more dummy frames for testing"

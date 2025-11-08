@@ -215,13 +215,23 @@ export default function TimelineCanvas({
         <Card className="w-80 p-6">
           <h2 className="text-lg font-semibold mb-4">Selected ({selectedFrames.length})</h2>
           <div className="space-y-3 mb-6 max-h-[600px] overflow-y-auto">
-            {selectedFrames.map((frame, index) => (
-              <div
-                key={frame.id}
-                ref={(el) => (frameRefs.current[frame.id] = el)}
-                className="group bg-white/5 hover:bg-white/10 rounded-lg p-3 transition-all duration-300 relative hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2),0_0_20px_rgba(255,255,255,0.05)] animate-fade-in"
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
+            {selectedFrames.map((frame, index) => {
+              // Check if this is the closest frame to current time
+              const isClosest = selectedFrames.reduce((prev, curr) => {
+                return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;
+              }).id === frame.id;
+
+              return (
+                <div
+                  key={frame.id}
+                  ref={(el) => (frameRefs.current[frame.id] = el)}
+                  className={`group rounded-lg p-3 transition-all duration-300 relative hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2),0_0_20px_rgba(255,255,255,0.05)] animate-fade-in ${
+                    isClosest 
+                      ? 'bg-accent/20 border-2 border-accent shadow-[0_0_20px_rgba(255,153,0,0.3)]' 
+                      : 'bg-white/5 hover:bg-white/10 border-2 border-transparent'
+                  }`}
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
                 <button
                   onClick={() => handleFrameClick(frame)}
                   className="w-full"
@@ -244,7 +254,8 @@ export default function TimelineCanvas({
                   <X className="w-4 h-4 text-white" />
                 </button>
               </div>
-            ))}
+              );
+            })}
           </div>
           
           <Button className="w-full" disabled={selectedFrames.length === 0}>
