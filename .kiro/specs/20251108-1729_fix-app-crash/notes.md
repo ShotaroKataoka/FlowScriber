@@ -238,3 +238,69 @@ mouse.hook(Box::new(|event| {
 - PR #147の修正により、macOSでのクラッシュが解決される
 - キーボード入力があってもクラッシュしない
 - `TISGetInputSourceProperty`が正しいスレッドコンテキストで実行される
+
+
+### [2025-11-08 17:43] rdev 0.5.3でもクラッシュ発生
+
+**テスト結果**:
+- rdev 0.5.3にアップデート後、キーボード入力でクラッシュ
+- PR #147の修正は含まれているが、問題は解決せず
+
+**クラッシュログ分析**:
+```
+Thread 13507519 (faulting):
+rdev::macos::keyboard::Keyboard::string_from_code
+TSMGetInputSourceProperty
+islGetInputSourceListWithAdditions
+_dispatch_assert_queue_fail  ← クラッシュ
+```
+
+**原因**:
+- rdev 0.5.3でも`TSMGetInputSourceProperty`が呼び出されている
+- PR #147の`set_is_main_thread()`だけでは不十分
+- キーボードイベント処理時に依然としてメインスレッド専用APIを別スレッドから呼び出している
+
+**結論**:
+- rdev 0.5.3へのアップデートでは問題は解決しない
+- Fallback Planに移行: キーボードイベントをフィルタリング
+
+**次のステップ**:
+- Option B: キーボードイベントをフィルタリングして、クリックイベントのみを処理
+- `detector.rs`でキーボードイベントを無視する実装
+
+
+### [2025-11-08 17:44] Fallback Plan実装: キーボードイベントのフィルタリング
+
+**実装内容**:
+- `click_detector.rs`でキーボードイベント（`KeyPress`, `KeyRelease`）を明示的に無視
+- クリックイベントとマウス移動イベントのみを処理
+
+**変更箇所**:
+```rust
+// Filter out keyboard events to prevent macOS crash
+match event.event_type {
+    EventType::KeyPress(_) | EventType::KeyRelease(_) => {
+        // Ignore keyboard events
+        return;
+    }
+    _ => {}
+}
+```
+
+**理由**:
+- rdevのキーボードイベント処理が`TSMGetInputSourceProperty`を呼び出す
+- このAPIはメインスレッド専用だが、rdevは別スレッドから呼び出している
+- キーボードイベントを処理しなければ、このAPIは呼び出されない
+
+**影響**:
+- クリック検知機能には影響なし（マウスイベントのみを使用）
+- キーボードイベントは検知されなくなる（現在の要件では不要）
+
+**ビルド結果**:
+- ビルド成功
+- 警告: `unused import: std::path::PathBuf`（既存の問題）
+
+**次のステップ**:
+- アプリを起動してテスト
+- キーボード入力中の動作確認
+- クラッシュしないことを確認

@@ -50,6 +50,17 @@ impl ClickDetector {
                     return;
                 }
 
+                // Filter out keyboard events to prevent macOS crash
+                // rdev's keyboard event handling causes TSMGetInputSourceProperty
+                // to be called from non-main thread, which crashes on macOS
+                match event.event_type {
+                    EventType::KeyPress(_) | EventType::KeyRelease(_) => {
+                        // Ignore keyboard events
+                        return;
+                    }
+                    _ => {}
+                }
+
                 match event.event_type {
                     EventType::MouseMove { x, y } => {
                         *last_position.lock().unwrap() = (x, y);
