@@ -161,14 +161,28 @@
 
 **達成レベル**: 世界トップクラス（Linear/Notion/Stripe級） 🚀
 
-### 小SPEC-9: PowerPoint生成
-- [ ] SPEC作成
-- [ ] Rustライブラリ選定
-- [ ] PowerPoint生成実装
-- [ ] エクスポート機能
+### 小SPEC-9: PowerPoint生成 🔄 IN PROGRESS
+- [x] SPEC作成（20251109-0009_powerpoint-generation）
+- [x] 実装方法調査（PanicPoint、python-pptx参考）
+- [x] PoC完了（poc-pptx/）
+  - テンプレートPPTX展開
+  - 複数画像から複数スライド生成
+  - ダークテーマ対応
+  - 動作確認完了
+- [ ] 本実装（Tauri統合）
+  - PowerPointGenerator実装
+  - Tauriコマンド実装
+  - UI統合（Export機能）
+- [ ] テスト・動作確認
+- [ ] report.md作成
 - [ ] SPECクローズ
 
-**想定期間**: 3-4日
+**技術スタック**:
+- `zip` 0.6: ZIP展開・圧縮
+- `walkdir` 2.3: ディレクトリ走査
+- テンプレート: powerpoint-agentのダークテーマ
+
+**想定期間**: 3-4日 → **実績**: PoC 1日（完了）、本実装 残り
 
 ### 小SPEC-10: 統合・テスト・最適化
 - [ ] SPEC作成
