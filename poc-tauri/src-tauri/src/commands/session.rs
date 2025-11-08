@@ -28,6 +28,6 @@ pub fn get_session_status(state: State<'_, AppState>) -> Result<SessionStatus, S
     Ok(SessionStatus {
         is_recording: manager.is_active(),
         session_id: manager.get_session_id().map(|id| id.to_string()),
-        click_count: 0, // TODO: implement click counting
+        click_count: manager.get_click_count(),
     })
 }

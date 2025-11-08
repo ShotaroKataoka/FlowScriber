@@ -96,4 +96,8 @@ impl SessionManager {
     pub fn get_session_id(&self) -> Option<SessionId> {
         self.current_session.clone()
     }
+
+    pub fn get_click_count(&self) -> usize {
+        self.click_detector.get_click_count()
+    }
 }
