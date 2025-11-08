@@ -65,6 +65,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_log::Builder::new().build())
         .plugin(tauri_plugin_mic_recorder::init())
+        .plugin(tauri_plugin_dialog::init())
         .manage(AppState {
             session_manager: Mutex::new(SessionManager::new(output_dir.clone())),
             recorder: Mutex::new(ScreenRecorder::new(output_dir.clone())),

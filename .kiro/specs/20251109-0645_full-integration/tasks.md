@@ -36,24 +36,24 @@
 ## Phase 2: Hooks作成（30分）
 
 ### 2.1 useSession実装
-- [ ] `poc-tauri/src/hooks/useSession.ts` 作成
-- [ ] `startSession` 実装
-- [ ] `stopSession` 実装
-- [ ] `getStatus` 実装
-- [ ] エラーハンドリング
+- [x] `poc-tauri/src/hooks/useSession.ts` 作成
+- [x] `startSession` 実装
+- [x] `stopSession` 実装
+- [x] `getStatus` 実装
+- [x] エラーハンドリング
 
 ### 2.2 useFrames実装
-- [ ] `poc-tauri/src/hooks/useFrames.ts` 作成
-- [ ] `loadFrames` 実装
-- [ ] フレームデータ型定義
-- [ ] ローディング状態管理
+- [x] `poc-tauri/src/hooks/useFrames.ts` 作成
+- [x] `loadFrames` 実装
+- [x] フレームデータ型定義
+- [x] ローディング状態管理
 
 ### 2.3 useExport実装
-- [ ] `poc-tauri/src/hooks/useExport.ts` 作成
-- [ ] `exportToPowerPoint` 実装
-- [ ] ファイル保存ダイアログ統合
-- [ ] 進行状況管理
-- [ ] エラーハンドリング
+- [x] `poc-tauri/src/hooks/useExport.ts` 作成
+- [x] `exportToPowerPoint` 実装
+- [x] ファイル保存ダイアログ統合
+- [x] 進行状況管理
+- [x] エラーハンドリング
 
 ---
 
