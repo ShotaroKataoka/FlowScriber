@@ -376,3 +376,18 @@ const closestFrame = selectedFrames.reduce((prev, curr) => {
 **結果**: 「ただの黒い背景」から「深みと個性のある背景」へ
 
 **Related commit**: `0806096` - "✨ feat(ui-redesign-world-class): implement mesh gradient background"
+
+
+### [2025-11-08 21:25] 背景が表示されない問題の解決
+
+**問題**: メッシュグラデーション背景が黒いまま
+
+**原因**: Backgroundコンポーネントを作成したが、App.tsxでインポート・レンダリングしていなかった
+
+**解決策**:
+1. `import Background from './components/common/Background'`を追加
+2. `<Background />`をレンダリング
+
+**教訓**: コンポーネントを作成したら、必ず使用箇所を確認する
+
+**Related commit**: `c4e2c18` - "🐛 fix(ui-redesign-world-class): actually render Background component"

@@ -10,40 +10,40 @@ export default function Background() {
       <div className="fixed inset-0 -z-10 overflow-hidden">
         {/* Purple-Blue orb - top left */}
         <div 
-          className="absolute -top-[20%] -left-[10%] w-[600px] h-[600px] rounded-full opacity-40"
+          className="absolute -top-[20%] -left-[10%] w-[700px] h-[700px] rounded-full opacity-50"
           style={{
-            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.6) 0%, rgba(59, 130, 246, 0.4) 40%, transparent 70%)',
-            filter: 'blur(100px)',
+            background: 'radial-gradient(circle, rgba(139, 92, 246, 0.8) 0%, rgba(59, 130, 246, 0.6) 40%, transparent 70%)',
+            filter: 'blur(80px)',
             animation: 'float 20s ease-in-out infinite',
           }}
         />
         
         {/* Orange-Red orb - right */}
         <div 
-          className="absolute top-[20%] -right-[5%] w-[500px] h-[500px] rounded-full opacity-35"
+          className="absolute top-[20%] -right-[5%] w-[600px] h-[600px] rounded-full opacity-45"
           style={{
-            background: 'radial-gradient(circle, rgba(255, 106, 60, 0.5) 0%, rgba(251, 146, 60, 0.35) 50%, transparent 70%)',
-            filter: 'blur(90px)',
+            background: 'radial-gradient(circle, rgba(255, 106, 60, 0.7) 0%, rgba(251, 146, 60, 0.5) 50%, transparent 70%)',
+            filter: 'blur(75px)',
             animation: 'float 25s ease-in-out infinite reverse',
           }}
         />
         
         {/* Cyan-Teal orb - bottom left */}
         <div 
-          className="absolute -bottom-[10%] left-[15%] w-[550px] h-[550px] rounded-full opacity-30"
+          className="absolute -bottom-[10%] left-[15%] w-[650px] h-[650px] rounded-full opacity-40"
           style={{
-            background: 'radial-gradient(circle, rgba(34, 211, 238, 0.45) 0%, rgba(20, 184, 166, 0.3) 50%, transparent 70%)',
-            filter: 'blur(95px)',
+            background: 'radial-gradient(circle, rgba(34, 211, 238, 0.65) 0%, rgba(20, 184, 166, 0.45) 50%, transparent 70%)',
+            filter: 'blur(85px)',
             animation: 'float 30s ease-in-out infinite',
           }}
         />
         
         {/* Pink-Purple orb - bottom right */}
         <div 
-          className="absolute bottom-[10%] right-[20%] w-[450px] h-[450px] rounded-full opacity-35"
+          className="absolute bottom-[10%] right-[20%] w-[550px] h-[550px] rounded-full opacity-45"
           style={{
-            background: 'radial-gradient(circle, rgba(236, 72, 153, 0.45) 0%, rgba(168, 85, 247, 0.35) 50%, transparent 70%)',
-            filter: 'blur(90px)',
+            background: 'radial-gradient(circle, rgba(236, 72, 153, 0.65) 0%, rgba(168, 85, 247, 0.5) 50%, transparent 70%)',
+            filter: 'blur(80px)',
             animation: 'float 22s ease-in-out infinite reverse',
           }}
         />
