@@ -70,15 +70,18 @@
 **完了日**: 2025-11-08
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1633_click-detection-implementation/`
 
-### 小SPEC-6: 録画・検知・録音の統合
-- [ ] SPEC作成
-- [ ] 3つの機能を同時実行
-- [ ] タイムスタンプの同期
-- [ ] セッション管理の基本実装
-- [ ] データ保存構造の実装
-- [ ] SPECクローズ
+### 小SPEC-6: 録画・検知・録音の統合 ✅ CLOSED
+- [x] SPEC作成
+- [x] SessionManager実装（疎結合設計）
+- [x] セッションコマンド実装
+- [x] UI更新
+- [x] 動作確認完了
+- [x] report.md作成
+- [x] SPECクローズ
 
-**想定期間**: 2-3日
+**想定期間**: 2-3日 → **実績**: 約20分
+**完了日**: 2025-11-08
+**SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1647_session-integration/`
 
 ### 小SPEC-7: 動画処理実装
 - [ ] SPEC作成
