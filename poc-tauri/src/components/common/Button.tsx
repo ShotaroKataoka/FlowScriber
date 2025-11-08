@@ -11,7 +11,7 @@ export default function Button({
   className = '',
   ...props 
 }: ButtonProps) {
-  const baseStyles = 'group relative overflow-hidden px-6 py-3 rounded-lg font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-bg-base';
+  const baseStyles = 'group relative overflow-hidden px-6 py-3 rounded-lg font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-bg-base';
   
   if (variant === 'primary') {
     return (

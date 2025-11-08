@@ -264,8 +264,11 @@ export default function TimelineCanvas({
             <Button 
               onClick={handleCaptureFrame} 
               variant="secondary" 
-              className={`flex-shrink-0 transition-all ${isCapturing ? 'animate-pulse scale-110' : ''}`}
+              className={`flex-shrink-0 transition-all relative ${isCapturing ? 'animate-pulse scale-110' : ''}`}
             >
+              {isCapturing && (
+                <span className="absolute inset-0 bg-status-success/30 animate-[ripple_500ms_ease-out] rounded-lg" />
+              )}
               <Plus className="w-4 h-4 inline mr-2" />
               Capture
             </Button>
@@ -286,12 +289,12 @@ export default function TimelineCanvas({
                 <div
                   key={frame.id}
                   ref={(el) => (frameRefs.current[frame.id] = el)}
-                  className={`group rounded-lg p-3 transition-all duration-300 relative hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2),0_0_20px_rgba(255,255,255,0.05)] animate-fade-in ${
+                  className={`group rounded-lg p-3 transition-all duration-200 relative hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_30px_rgba(255,255,255,0.08)] animate-fade-in ${
                     frame.id === lastCapturedId
                       ? 'bg-status-success/20 border-2 border-status-success shadow-[0_0_30px_rgba(0,217,163,0.4)] scale-105'
                       : isClosest 
                         ? 'bg-accent/20 border-2 border-accent shadow-[0_0_20px_rgba(255,153,0,0.3)]' 
-                        : 'bg-white/5 hover:bg-white/10 border-2 border-transparent'
+                        : 'bg-white/5 hover:bg-white/10 border-2 border-transparent hover:border-white/20'
                   }`}
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
