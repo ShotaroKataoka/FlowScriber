@@ -200,29 +200,35 @@ export default function TimelineCanvas({
           
           {/* Timeline Seekbar */}
           <div className="mb-4">
-            <div className="flex justify-between text-xs text-text-tertiary mb-2">
-              <span>{formatTime(currentTime)}</span>
+            <div className="flex justify-between text-sm text-text-tertiary mb-3 font-mono">
+              <span className="font-semibold text-text-secondary">{formatTime(currentTime)}</span>
               <span>{formatTime(videoDuration)}</span>
             </div>
             
-            {/* Simple seekbar */}
-            <div className="relative h-2 bg-white/10 rounded-full">
-              {/* Progress */}
+            {/* Enhanced seekbar */}
+            <div className="group relative h-3 bg-white/5 rounded-full overflow-hidden hover:h-4 transition-all duration-200">
+              {/* Background glow */}
+              <div className="absolute inset-0 bg-gradient-to-r from-accent/20 via-accent/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              
+              {/* Progress with gradient */}
               <div 
-                className="absolute top-0 left-0 h-full bg-accent rounded-full"
+                className="absolute top-0 left-0 h-full bg-gradient-to-r from-accent via-accent-hover to-accent rounded-full shadow-[0_0_10px_rgba(255,153,0,0.5)] transition-all duration-150"
                 style={{ width: `${(currentTime / videoDuration) * 100}%` }}
               />
               
               {/* Scrubber */}
               <div
-                className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg cursor-pointer hover:scale-125 transition-transform hover:shadow-[0_0_15px_rgba(255,255,255,0.6)]"
-                style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 8px)` }}
-              />
+                className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_3px_rgba(255,153,0,0.3)] cursor-pointer hover:scale-125 active:scale-110 transition-all duration-150 will-change-transform group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_4px_rgba(255,153,0,0.5),0_0_20px_rgba(255,153,0,0.3)]"
+                style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 10px)` }}
+              >
+                {/* Inner dot */}
+                <div className="absolute inset-0 m-auto w-2 h-2 bg-accent rounded-full" />
+              </div>
               
               {/* Draggable overlay */}
               <div
                 className="absolute inset-0 cursor-pointer"
-                style={{ margin: '-8px 0', padding: '8px 0' }}
+                style={{ margin: '-12px 0', padding: '12px 0' }}
                 onMouseDown={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   

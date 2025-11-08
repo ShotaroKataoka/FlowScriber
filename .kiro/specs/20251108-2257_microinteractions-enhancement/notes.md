@@ -82,3 +82,51 @@
 **結果**: バターのように滑らかな60fpsアニメーション
 
 **Related commit**: `ff4617b` - "✨ feat(microinteractions-enhancement): improve animation smoothness"
+
+
+### [2025-11-08 23:10] Typography & Depth改善
+
+**背景**: 2025年のベストプラクティスに基づいてTypographyとDepthを強化
+
+**Typography改善**:
+1. **完全なフォントスケール**:
+   - xs: 12px, sm: 14px, base: 16px (WCAG最小)
+   - lg: 18px, xl: 20px, 2xl: 24px, 3xl: 30px, 4xl: 36px
+
+2. **フォントウェイト**:
+   - normal: 400, medium: 500, semibold: 600, bold: 700
+
+3. **行間（WCAG 2.1準拠）**:
+   - tight: 1.25, normal: 1.5, relaxed: 1.75
+
+4. **レタースペーシング**:
+   - tight: -0.025em (見出し用)
+   - normal: 0
+   - wide: 0.025em
+
+5. **実装**:
+   - H1: 36px, bold, tight
+   - H2: 24px, semibold, tight
+   - H3: 20px, semibold, normal
+   - Body: 16px, normal, normal
+   - Caption: 14px, normal, normal
+   - タイムスタンプ: monospace
+
+**Depth & Shadow改善**:
+1. **多層シャドウ**:
+   ```css
+   box-shadow: 
+     0 4px 6px rgba(0, 0, 0, 0.1),    /* 近い影 */
+     0 8px 16px rgba(0, 0, 0, 0.15),  /* 中間の影 */
+     0 16px 32px rgba(0, 0, 0, 0.2),  /* 遠い影 */
+     inset 0 1px 0 rgba(255, 255, 255, 0.1); /* ハイライト */
+   ```
+
+2. **ホバー時の強化**:
+   - より強い影
+   - より明るいハイライト
+   - 浮き上がる感覚
+
+**結果**: プロフェッショナルで、アクセシブルで、世界トップクラスのタイポグラフィ
+
+**Related commit**: `04a5591` - "✨ feat(ui-redesign-world-class): add typography scale and depth"
