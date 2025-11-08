@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import CommandPalette from './components/common/CommandPalette';
 import TimelineCanvas from './components/pages/TimelineCanvas';
+import RecordingPrep from './components/pages/RecordingPrep';
 import RecordingScreen from './components/pages/RecordingScreen';
 import Modal from './components/common/Modal';
 import Button from './components/common/Button';
 import type { Project } from './hooks/useProject';
 
-type View = 'timeline' | 'recording';
+type View = 'timeline' | 'prep' | 'recording';
 
 function App() {
   const [currentView, setCurrentView] = useState<View>('timeline');
@@ -19,8 +20,32 @@ function App() {
   const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
 
+  // Keyboard shortcuts for RecordingPrep
+  useEffect(() => {
+    if (currentView !== 'prep') return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        handleStartRecording();
+      } else if (e.key === 'Escape') {
+        handleCancelRecording();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [currentView]);
+
+  const handlePrepareRecording = () => {
+    setCurrentView('prep');
+  };
+
   const handleStartRecording = () => {
     setCurrentView('recording');
+  };
+
+  const handleCancelRecording = () => {
+    setCurrentView('timeline');
   };
 
   const handleStopRecording = () => {
@@ -55,14 +80,20 @@ function App() {
     <CommandPalette
       projects={projects}
       currentProject={selectedProject}
-      onNewRecording={handleStartRecording}
+      onNewRecording={handlePrepareRecording}
       onNewProject={() => setIsNewProjectModalOpen(true)}
       onProjectSelect={setSelectedProject}
       onCaptureFrame={handleCaptureFrame}
       onExport={handleExport}
     >
       <div className="h-screen">
-        {currentView === 'recording' ? (
+        {currentView === 'prep' ? (
+          <RecordingPrep
+            projectName={selectedProject?.name || 'Untitled'}
+            onStart={handleStartRecording}
+            onCancel={handleCancelRecording}
+          />
+        ) : currentView === 'recording' ? (
           <RecordingScreen onStop={handleStopRecording} />
         ) : (
           <TimelineCanvas 
@@ -70,7 +101,7 @@ function App() {
             projects={projects}
             onProjectSelect={setSelectedProject}
             onNewProject={() => setIsNewProjectModalOpen(true)}
-            onStartRecording={handleStartRecording}
+            onStartRecording={handlePrepareRecording}
           />
         )}
         
