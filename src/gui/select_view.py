@@ -162,11 +162,6 @@ class SelectView(ctk.CTkFrame):
             start_index = max(0, int(start_y / item_height) - 3)
             end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
             
-            # 範囲が変わった時だけ出力
-            if not hasattr(self, '_last_range') or self._last_range != (start_index, end_index):
-                print(f"Range: {start_index}-{end_index}, scroll_y={scroll_y:.2f}, total={total_height}, item_h={item_height}")
-                self._last_range = (start_index, end_index)
-            
             return start_index, end_index
         except Exception as e:
             print(f"get_visible_range error: {e}")
@@ -494,30 +489,18 @@ class ScreenshotItem(ctk.CTkFrame):
     
     def load_thumbnail_lazy(self):
         """遅延読み込み"""
-        # 160番台以降のデバッグ
-        if int(self.screenshot.id) >= 160:
-            print(f"load_thumbnail_lazy: {self.screenshot.id}, is_loaded={self.is_loaded}, has_placeholder={self.placeholder_label is not None}, has_img={self.img_label is not None}")
-        
         # プレースホルダーがあれば削除（is_loadedに関わらず）
         if self.placeholder_label:
             self.placeholder_label.destroy()
             self.placeholder_label = None
-            if int(self.screenshot.id) >= 160:
-                print(f"  Placeholder destroyed: {self.screenshot.id}")
         
         if self.is_loaded:
-            if int(self.screenshot.id) >= 160:
-                print(f"  Already loaded, skipping: {self.screenshot.id}")
             return
         
         try:
-            if int(self.screenshot.id) >= 160:
-                print(f"  Loading thumbnail: {self.screenshot.id}")
             # 画像を読み込み
             self.load_thumbnail(self.thumbnail_frame)
             self.is_loaded = True
-            if int(self.screenshot.id) >= 160:
-                print(f"  -> Loaded: {self.screenshot.id}")
         except Exception as e:
             print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
             self.is_loaded = False
@@ -550,9 +533,6 @@ class ScreenshotItem(ctk.CTkFrame):
             else:
                 abs_path = self.screenshot.path
             
-            if int(self.screenshot.id) >= 160:
-                print(f"  load_thumbnail start: {self.screenshot.id}, parent size: {parent.winfo_width()}x{parent.winfo_height()}")
-            
             img = Image.open(abs_path)
             
             # RGBモードに変換
@@ -569,11 +549,15 @@ class ScreenshotItem(ctk.CTkFrame):
                 size=img.size
             )
             
-            self.img_label = ctk.CTkLabel(parent, image=self.ctk_image, text="")
+            # CTkLabelに明示的にサイズを指定
+            self.img_label = ctk.CTkLabel(
+                parent, 
+                image=self.ctk_image, 
+                text="",
+                width=img.size[0],
+                height=img.size[1]
+            )
             self.img_label.pack()
-            
-            if int(self.screenshot.id) >= 160:
-                print(f"  load_thumbnail end: {self.screenshot.id}, parent size: {parent.winfo_width()}x{parent.winfo_height()}, img_label size: {self.img_label.winfo_width()}x{self.img_label.winfo_height()}")
             
             # クリックイベント
             self.img_label.bind("<Button-1>", lambda e: self.on_click())
