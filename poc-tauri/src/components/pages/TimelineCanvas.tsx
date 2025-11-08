@@ -50,6 +50,7 @@ export default function TimelineCanvas({
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedFrames, setSelectedFrames] = useState<Frame[]>(frames);
   const [isCapturing, setIsCapturing] = useState(false);
+  const [lastCapturedId, setLastCapturedId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const videoDuration = 120; // 2 minutes
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
@@ -90,6 +91,22 @@ export default function TimelineCanvas({
     setFrames(updatedFrames);
     setSelectedFrames([...selectedFrames, newFrame].sort((a, b) => a.timestamp - b.timestamp));
     setToast({ message: 'Frame captured!', type: 'success' });
+    
+    // Set as last captured for highlight
+    setLastCapturedId(newFrame.id);
+    
+    // Scroll to new frame
+    setTimeout(() => {
+      const frameElement = frameRefs.current[newFrame.id];
+      if (frameElement) {
+        frameElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 100);
+    
+    // Clear highlight after animation
+    setTimeout(() => {
+      setLastCapturedId(null);
+    }, 2000);
     
     setTimeout(() => setIsCapturing(false), 300);
   };
@@ -146,11 +163,6 @@ export default function TimelineCanvas({
 
   return (
     <div className="h-full flex flex-col p-8 animate-fade-in">
-      {/* Capture flash effect */}
-      {isCapturing && (
-        <div className="fixed inset-0 bg-white/30 pointer-events-none z-50 animate-[flash_0.2s_ease-out]" />
-      )}
-      
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-4">
@@ -249,7 +261,11 @@ export default function TimelineCanvas({
             
             <div className="flex-1" />
             
-            <Button onClick={handleCaptureFrame} variant="secondary" className="flex-shrink-0">
+            <Button 
+              onClick={handleCaptureFrame} 
+              variant="secondary" 
+              className={`flex-shrink-0 transition-all ${isCapturing ? 'animate-pulse scale-110' : ''}`}
+            >
               <Plus className="w-4 h-4 inline mr-2" />
               Capture
             </Button>
@@ -271,9 +287,11 @@ export default function TimelineCanvas({
                   key={frame.id}
                   ref={(el) => (frameRefs.current[frame.id] = el)}
                   className={`group rounded-lg p-3 transition-all duration-300 relative hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2),0_0_20px_rgba(255,255,255,0.05)] animate-fade-in ${
-                    isClosest 
-                      ? 'bg-accent/20 border-2 border-accent shadow-[0_0_20px_rgba(255,153,0,0.3)]' 
-                      : 'bg-white/5 hover:bg-white/10 border-2 border-transparent'
+                    frame.id === lastCapturedId
+                      ? 'bg-status-success/20 border-2 border-status-success shadow-[0_0_30px_rgba(0,217,163,0.4)] scale-105'
+                      : isClosest 
+                        ? 'bg-accent/20 border-2 border-accent shadow-[0_0_20px_rgba(255,153,0,0.3)]' 
+                        : 'bg-white/5 hover:bg-white/10 border-2 border-transparent'
                   }`}
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
