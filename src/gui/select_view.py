@@ -91,9 +91,6 @@ class SelectView(ctk.CTkFrame):
             item.pack(fill='x', pady=5)
             self.screenshot_items.append(item)
         
-        # スクロール監視のセットアップ
-        self.setup_scroll_monitor()
-        
         # 統計表示
         self.stats_label.configure(
             text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
@@ -111,51 +108,6 @@ class SelectView(ctk.CTkFrame):
         # 動画をシーク
         if hasattr(self, 'video_player'):
             self.video_player.seek_to_time(timestamp)
-    
-    def setup_scroll_monitor(self):
-        """スクロール監視のセットアップ"""
-        canvas = self.screenshot_frame._parent_canvas
-        canvas.bind('<Configure>', lambda e: self.on_scroll())
-        self.after(500, self.on_scroll)
-        self.after(600, self.check_scroll)
-    
-    def check_scroll(self):
-        """定期的にスクロール位置をチェック"""
-        self.on_scroll()
-        self.after(200, self.check_scroll)
-    
-    def on_scroll(self):
-        """スクロール時の処理"""
-        try:
-            canvas = self.screenshot_frame._parent_canvas
-            yview = canvas.yview()
-            canvas_height = canvas.winfo_height()
-            
-            scroll_region = canvas.cget('scrollregion')
-            
-            if not scroll_region or scroll_region == '0 0 0 0':
-                # 初期状態: 最初の15アイテムのみ
-                for i, item in enumerate(self.screenshot_items):
-                    if i < 15:
-                        item.load_thumbnail_lazy()
-                return
-            
-            total_height = float(scroll_region.split()[3])
-            item_height = 240
-            
-            start_y = yview[0] * total_height
-            end_y = start_y + canvas_height
-            
-            start_index = max(0, int(start_y / item_height) - 5)
-            end_index = min(len(self.screenshot_items), int(end_y / item_height) + 6)
-            
-            for i, item in enumerate(self.screenshot_items):
-                if start_index <= i < end_index:
-                    item.load_thumbnail_lazy()
-                else:
-                    item.unload_thumbnail()
-        except Exception as e:
-            print(f"on_scroll error: {e}")
     
     def on_toggle(self, screenshot_id):
         """選択切り替え"""
@@ -277,16 +229,10 @@ class SelectView(ctk.CTkFrame):
             item.pack(fill='x', pady=5)
             self.screenshot_items.append(item)
         
-        # スクロール監視
-        self.setup_scroll_monitor()
-        
         # 統計更新
         self.stats_label.configure(
             text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
         )
-        
-        # 遅延読み込みを再実行
-        self.after(100, self.on_scroll)
     
     def _extract_and_add(self, timestamp):
         """フレーム抽出と追加"""
@@ -353,25 +299,15 @@ class ScreenshotItem(ctk.CTkFrame):
         self.on_toggle_callback = on_toggle_callback
         self.on_adjust_callback = on_adjust_callback
         self.is_selected = False
-        self.is_loaded = False
-        self.photo = None
         
         # 横並びレイアウト
         # 左側：サムネイル（大きく）
-        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent', width=390, height=220)
+        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent', width=310, height=180)
         self.thumbnail_frame.pack(side='left', padx=5, pady=5)
         self.thumbnail_frame.pack_propagate(False)
         
-        # 空のラベルを作成（プレースホルダー）
-        self.img_label = ctk.CTkLabel(
-            self.thumbnail_frame,
-            text="",
-            width=380,
-            height=210,
-            fg_color='#2b2b2b'
-        )
-        self.img_label.pack()
-        self.img_label.bind("<Button-1>", lambda e: self.on_click())
+        # 画像を読み込み
+        self.load_thumbnail()
         
         # 右側：コントロール（2行レイアウト）
         control_frame = ctk.CTkFrame(self, fg_color='transparent')
@@ -461,51 +397,27 @@ class ScreenshotItem(ctk.CTkFrame):
         self.bind("<Button-1>", lambda e: self.on_click())
         self.thumbnail_frame.bind("<Button-1>", lambda e: self.on_click())
     
-    def load_thumbnail_lazy(self):
-        """遅延読み込み"""
-        if self.is_loaded:
-            return
-        
+    def load_thumbnail(self):
+        """サムネイル読み込み"""
         try:
             abs_path = os.path.abspath(self.screenshot.path) if not os.path.isabs(self.screenshot.path) else self.screenshot.path
             img = Image.open(abs_path)
             if img.mode != 'RGB':
                 img = img.convert('RGB')
-            img.thumbnail((380, 210), Image.Resampling.LANCZOS)
+            img.thumbnail((300, 170), Image.Resampling.LANCZOS)
             
-            self.photo = ctk.CTkImage(light_image=img, dark_image=img, size=img.size)
-            self.img_label.configure(image=self.photo, fg_color='transparent')
-            self.is_loaded = True
+            photo = ctk.CTkImage(light_image=img, dark_image=img, size=img.size)
+            self.img_label = ctk.CTkLabel(self.thumbnail_frame, image=photo, text="")
+            self.img_label.image = photo  # 参照を保持
+            self.img_label.pack()
+            self.img_label.bind("<Button-1>", lambda e: self.on_click())
         except Exception as e:
             print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
     
-    def unload_thumbnail(self):
-        """画像解放"""
-        if not self.is_loaded:
-            return
-        
-        # CTkLabelの内部画像参照を完全にクリア
-        self.img_label.configure(image='')
-        self.img_label._image = None  # CustomTkinterの内部参照
-        
-        # 画像参照を削除
-        if self.photo:
-            del self.photo
-        self.photo = None
-        
-        # プレースホルダー状態に戻す
-        self.img_label.configure(text="", fg_color='#2b2b2b')
-        
-        self.is_loaded = False
-    
-    def load_thumbnail(self):
-        """即座に読み込み（reload用）"""
-        self.is_loaded = False
-        self.load_thumbnail_lazy()
-    
     def reload_thumbnail(self):
         """サムネイル再読み込み"""
-        self.unload_thumbnail()
+        if hasattr(self, 'img_label') and self.img_label:
+            self.img_label.destroy()
         self.load_thumbnail()
     
     def toggle(self):
