@@ -81,40 +81,6 @@ export default function TimelineCanvas({
     return `${mins.toString().padStart(2, '0')}:${secs.toFixed(1).padStart(4, '0')}`;
   };
 
-  const handleCaptureFrame = () => {
-    setIsCapturing(true);
-    
-    const newFrame: Frame = {
-      id: Date.now().toString(),
-      timestamp: currentTime,
-      thumbnail: '',
-    };
-    
-    // Update both frames and selectedFrames
-    const updatedFrames = [...frames, newFrame].sort((a, b) => a.timestamp - b.timestamp);
-    setFrames(updatedFrames);
-    setSelectedFrames([...selectedFrames, newFrame].sort((a, b) => a.timestamp - b.timestamp));
-    setToast({ message: 'Frame captured!', type: 'success' });
-    
-    // Set as last captured for highlight
-    setLastCapturedId(newFrame.id);
-    
-    // Scroll to new frame
-    setTimeout(() => {
-      const frameElement = frameRefs.current[newFrame.id];
-      if (frameElement) {
-        frameElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    }, 100);
-    
-    // Clear highlight after animation
-    setTimeout(() => {
-      setLastCapturedId(null);
-    }, 2000);
-    
-    setTimeout(() => setIsCapturing(false), 300);
-  };
-
   const handleFrameClick = (frame: Frame) => {
     setCurrentTime(frame.timestamp);
   };
@@ -285,20 +251,6 @@ export default function TimelineCanvas({
             >
               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
             </button>
-            
-            <div className="flex-1" />
-            
-            <Button 
-              onClick={handleCaptureFrame} 
-              variant="secondary" 
-              className={`flex-shrink-0 transition-all relative ${isCapturing ? 'animate-pulse scale-110' : ''}`}
-            >
-              {isCapturing && (
-                <span className="absolute inset-0 bg-status-success/30 animate-[ripple_500ms_ease-out] rounded-lg" />
-              )}
-              <Plus className="w-4 h-4 inline mr-2" />
-              Capture
-            </Button>
           </div>
         </Card>
 
