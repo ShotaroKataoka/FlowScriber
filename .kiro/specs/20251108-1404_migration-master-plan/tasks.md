@@ -83,14 +83,21 @@
 **完了日**: 2025-11-08
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1647_session-integration/`
 
-### 小SPEC-7: 動画処理実装
-- [ ] SPEC作成
-- [ ] フレーム抽出（クリックタイミング）
-- [ ] 動画プレビュー
+### 小SPEC-7: 動画処理実装 🔄 IN PROGRESS
+- [x] SPEC作成（Python実装の知見を含む）
+- [ ] フレームタイムスタンプ記録（ScreenRecorder更新）
+- [ ] frame_timestamps.json保存（SessionManager更新）
+- [ ] VideoProcessor実装（最近傍フレーム検索）
+- [ ] フレーム抽出（ffmpeg）
 - [ ] サムネイル生成
 - [ ] SPECクローズ
 
+**Python実装の知見**:
+- フレームドロップ問題の解決策を最初から実装
+- 最近傍フレーム検索で100%正確なマッピング
+
 **想定期間**: 3-4日
+**SPEC**: `.kiro/specs/20251108-1655_video-processing-implementation/`
 
 ### 小SPEC-8: UI実装
 - [ ] SPEC作成
