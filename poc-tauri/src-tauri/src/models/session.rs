@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::fmt;
 use std::path::PathBuf;
 
 /// セッションID
@@ -10,6 +11,12 @@ impl SessionId {
     pub fn new() -> Self {
         let timestamp = chrono::Local::now().format("%Y%m%d_%H%M%S");
         Self(format!("session_{}", timestamp))
+    }
+}
+
+impl fmt::Display for SessionId {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.0)
     }
 }
 
