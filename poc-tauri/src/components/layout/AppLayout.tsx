@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import TabNavigation from './TabNavigation';
-import { Page } from '../../hooks/useNavigation';
+import type { Page } from '../../hooks/useNavigation';
 
 interface AppLayoutProps {
   children: ReactNode;

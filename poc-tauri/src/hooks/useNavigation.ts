@@ -1,6 +1,8 @@
 import { useState } from 'react';
 
-export type Page = 'projects' | 'record' | 'select' | 'export';
+type Page = 'projects' | 'record' | 'select' | 'export';
+
+export type { Page };
 
 export function useNavigation() {
   const [currentPage, setCurrentPage] = useState<Page>('projects');

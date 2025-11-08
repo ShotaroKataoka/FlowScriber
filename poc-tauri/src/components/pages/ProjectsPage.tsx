@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import Modal from '../common/Modal';
-import { Project } from '../../hooks/useProject';
+import type { Project } from '../../hooks/useProject';
 
 interface ProjectsPageProps {
   onProjectSelect: (project: Project) => void;

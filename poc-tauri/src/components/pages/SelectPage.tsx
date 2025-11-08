@@ -41,12 +41,16 @@ export default function SelectPage({ videoPath }: SelectPageProps) {
     <div className="h-full flex">
       <div className="flex-1 p-8 flex flex-col">
         <div className="flex-1 bg-bg-tertiary rounded-lg mb-4 flex items-center justify-center">
-          <video 
-            src={videoPath}
-            controls
-            className="max-w-full max-h-full"
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-          />
+          {videoPath ? (
+            <video 
+              src={videoPath}
+              controls
+              className="max-w-full max-h-full"
+              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            />
+          ) : (
+            <p className="text-text-secondary">動画が選択されていません</p>
+          )}
         </div>
         <Button onClick={handleAddFrame}>
           + 現在位置を追加

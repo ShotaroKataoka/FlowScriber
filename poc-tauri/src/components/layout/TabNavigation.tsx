@@ -1,4 +1,4 @@
-import { Page } from '../../hooks/useNavigation';
+import type { Page } from '../../hooks/useNavigation';
 
 interface TabNavigationProps {
   currentPage: Page;
