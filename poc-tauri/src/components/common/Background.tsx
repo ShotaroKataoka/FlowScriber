@@ -14,7 +14,7 @@ export default function Background() {
           style={{
             background: 'radial-gradient(circle, rgba(139, 92, 246, 0.8) 0%, rgba(59, 130, 246, 0.6) 40%, transparent 70%)',
             filter: 'blur(80px)',
-            animation: 'float 20s ease-in-out infinite',
+            animation: 'float 40s ease-in-out infinite',
           }}
         />
         
@@ -24,7 +24,7 @@ export default function Background() {
           style={{
             background: 'radial-gradient(circle, rgba(255, 106, 60, 0.7) 0%, rgba(251, 146, 60, 0.5) 50%, transparent 70%)',
             filter: 'blur(75px)',
-            animation: 'float 25s ease-in-out infinite reverse',
+            animation: 'float 50s ease-in-out infinite reverse',
           }}
         />
         
@@ -34,7 +34,7 @@ export default function Background() {
           style={{
             background: 'radial-gradient(circle, rgba(34, 211, 238, 0.65) 0%, rgba(20, 184, 166, 0.45) 50%, transparent 70%)',
             filter: 'blur(85px)',
-            animation: 'float 30s ease-in-out infinite',
+            animation: 'float 60s ease-in-out infinite',
           }}
         />
         
@@ -44,7 +44,7 @@ export default function Background() {
           style={{
             background: 'radial-gradient(circle, rgba(236, 72, 153, 0.65) 0%, rgba(168, 85, 247, 0.5) 50%, transparent 70%)',
             filter: 'blur(80px)',
-            animation: 'float 22s ease-in-out infinite reverse',
+            animation: 'float 45s ease-in-out infinite reverse',
           }}
         />
       </div>
