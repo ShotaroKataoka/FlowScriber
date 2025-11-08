@@ -39,12 +39,29 @@
 
 ---
 
+## 番外SPEC: 既知の問題解決
+
+### 番外SPEC-1: アプリクラッシュ問題の修正 🔄 IN PROGRESS
+- [x] SPEC作成（20251108-1729_fix-app-crash）
+- [x] クラッシュレポート確認
+- [x] 原因特定（rdevのバグ）
+- [ ] 回避策の実装
+- [ ] 動作確認
+- [ ] SPECクローズ
+
+**原因**: rdevがキーボードイベント処理時にメインスレッド以外から`TSMGetInputSourceProperty`を呼び出し、macOSのディスパッチキューのアサーションに違反
+
+**想定期間**: 未定
+**SPEC**: `.kiro/specs/20251108-1729_fix-app-crash/`
+
+---
+
 ## Phase 2: 移行実装（段階的実装アプローチ）
 
 **想定期間**: 3-4週間
 
 ### 小SPEC-4: 画面録画完全実装 ✅ CLOSED
-- [x] SPEC作成
+- [x] SPEC作成（20251108-1604_screen-recording-implementation）
 - [x] ~~Xcodeインストール~~ (不要: ffmpegコマンド方式採用)
 - [x] ~~scap crateで録画実装~~ (変更: ffmpegコマンド使用)
 - [x] 動画ファイル保存（MP4）
@@ -58,7 +75,7 @@
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1604_screen-recording-implementation/`
 
 ### 小SPEC-5: クリック検知完全実装 ✅ CLOSED
-- [x] SPEC作成
+- [x] SPEC作成（20251108-1633_click-detection-implementation）
 - [x] rdev crateで実装（MouseMove + ButtonPress）
 - [x] クリック検知実装
 - [x] JSON保存
@@ -71,7 +88,7 @@
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1633_click-detection-implementation/`
 
 ### 小SPEC-6: 録画・検知・録音の統合 ✅ CLOSED
-- [x] SPEC作成
+- [x] SPEC作成（20251108-1647_session-integration）
 - [x] SessionManager実装（疎結合設計）
 - [x] セッションコマンド実装
 - [x] UI更新
@@ -84,7 +101,7 @@
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1647_session-integration/`
 
 ### 小SPEC-7: 動画処理実装 ✅ CLOSED
-- [x] SPEC作成（Python実装の知見を含む）
+- [x] SPEC作成（20251108-1655_video-processing-implementation）（Python実装の知見を含む）
 - [x] 相対時刻記録（SessionManager/ClickDetector更新）
 - [x] VideoProcessor実装（フレーム抽出、サムネイル生成）
 - [x] 動画長さ超過対応（clamp処理）

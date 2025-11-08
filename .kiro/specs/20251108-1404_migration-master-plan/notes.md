@@ -258,3 +258,43 @@ recordings/
 - 小SPEC-6: 20分（想定2-3日）
 - 小SPEC-7: 1時間（想定3-4日）
 - 実装速度が想定の約1/10
+
+
+### [2025-11-08 17:32] 番外SPEC-1開始（アプリクラッシュ問題）
+
+**番外SPEC-1作成**:
+- ✅ SPEC作成（20251108-1729_fix-app-crash）
+- ✅ クラッシュレポート確認
+- ✅ 原因特定
+
+**クラッシュ原因**:
+- **Faulting Thread**: 27 (rdevのイベントリスナースレッド)
+- **スタックトレース**:
+  ```
+  rdev::macos::listen::raw_callback
+  rdev::macos::keyboard::Keyboard::string_from_code
+  TSMGetInputSourceProperty
+  islGetInputSourceListWithAdditions
+  _dispatch_assert_queue_fail  ← クラッシュ
+  ```
+- **根本原因**: rdevがキーボードイベント処理時にメインスレッド以外から`TSMGetInputSourceProperty`を呼び出し、macOSのディスパッチキューのアサーションに違反
+- **エラー**: `EXC_BREAKPOINT (SIGTRAP)`
+
+**技術的詳細**:
+- rdevは`rdev::listen()`で別スレッドでイベントループを実行
+- キーボードイベント発生時に`string_from_code`を呼び出してキーコードを文字列に変換
+- この変換処理がmacOSのText Services Manager (TSM) APIを使用
+- TSM APIはメインスレッドからのみ呼び出し可能
+- 別スレッドから呼び出すとクラッシュ
+
+**rdevの既知のバグ**:
+- クリック検知だけでなく、キーボードイベントも監視
+- キーボード入力があるとクラッシュ
+
+**影響範囲**:
+- クリック検知自体は問題ない
+- キーボードイベントが発生した時にクラッシュ
+
+**次のステップ**:
+- 回避策の実装（キーボードイベントをフィルタリング）
+- または別のライブラリへの移行を検討
