@@ -115,11 +115,11 @@ class SelectView(ctk.CTkFrame):
         # MouseWheelは既にCTkScrollableFrameがバインドしているので、
         # Configureイベントだけで十分
         
-        # 初期表示（scroll_regionが設定されるまで待つ）
-        self.after(500, self.on_scroll)
+        # 初期表示（scroll_regionが設定されるまで十分待つ）
+        self.after(1000, self.on_scroll)
         
         # 定期的にスクロール位置をチェック
-        self.check_scroll_position()
+        self.after(1100, self.check_scroll_position)
     
     def get_visible_range(self):
         """表示範囲のアイテムインデックスを取得"""
@@ -526,8 +526,11 @@ class ScreenshotItem(ctk.CTkFrame):
         if not self.is_loaded:
             return
         
-        # 画像を削除
+        # 画像オブジェクトを完全に破棄
         if self.img_label:
+            # CTkImageオブジェクトへの参照を削除
+            if hasattr(self.img_label, 'image'):
+                self.img_label.image = None
             self.img_label.destroy()
             self.img_label = None
         
