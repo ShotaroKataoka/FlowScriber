@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Play, Pause, Plus } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
+import ProjectSwitcher from '../common/ProjectSwitcher';
+import type { Project } from '../../hooks/useProject';
 
 interface Frame {
   id: string;
@@ -9,7 +11,19 @@ interface Frame {
   thumbnail: string;
 }
 
-export default function TimelineCanvas() {
+interface TimelineCanvasProps {
+  currentProject: Project | null;
+  projects: Project[];
+  onProjectSelect: (project: Project) => void;
+  onNewProject: () => void;
+}
+
+export default function TimelineCanvas({ 
+  currentProject, 
+  projects, 
+  onProjectSelect,
+  onNewProject,
+}: TimelineCanvasProps) {
   const [frames, setFrames] = useState<Frame[]>([
     { id: '1', timestamp: 0, thumbnail: '' },
     { id: '2', timestamp: 30, thumbnail: '' },
@@ -42,7 +56,15 @@ export default function TimelineCanvas() {
     <div className="h-full flex flex-col p-8 animate-fade-in">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Demo Recording</h1>
+        <div className="flex items-center gap-4">
+          <h1 className="text-3xl font-bold">FlowScriber</h1>
+          <ProjectSwitcher
+            currentProject={currentProject}
+            projects={projects}
+            onProjectSelect={onProjectSelect}
+            onNewProject={onNewProject}
+          />
+        </div>
         <Button>
           <Plus className="w-5 h-5 inline mr-2" />
           Export to PowerPoint
