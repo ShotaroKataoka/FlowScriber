@@ -1,0 +1,76 @@
+import { Plus, FolderOpen } from 'lucide-react';
+import Button from '../common/Button';
+import Card from '../common/Card';
+
+interface EmptyStateProps {
+  onNewProject: () => void;
+  onOpenProject: () => void;
+}
+
+export default function EmptyState({ onNewProject, onOpenProject }: EmptyStateProps) {
+  return (
+    <div className="h-screen flex items-center justify-center p-8">
+      <Card className="max-w-2xl w-full p-12 text-center animate-scale-in">
+        {/* Icon */}
+        <div className="flex justify-center mb-6">
+          <div className="text-8xl">📹</div>
+        </div>
+
+        {/* Title */}
+        <h1 className="text-4xl font-bold mb-4 text-text-primary">
+          FlowScriber へようこそ
+        </h1>
+
+        {/* Description */}
+        <p className="text-lg text-text-secondary mb-8 max-w-md mx-auto">
+          画面録画からPowerPointを自動生成。
+          プロジェクトを作成して始めましょう。
+        </p>
+
+        {/* Actions */}
+        <div className="flex gap-4 justify-center mb-8">
+          <Button onClick={onNewProject}>
+            <Plus className="w-5 h-5 inline mr-2" />
+            新規プロジェクト
+          </Button>
+          <Button variant="secondary" onClick={onOpenProject}>
+            <FolderOpen className="w-5 h-5 inline mr-2" />
+            プロジェクトを開く
+          </Button>
+        </div>
+
+        {/* Features */}
+        <div className="grid grid-cols-3 gap-6 mt-12 text-left">
+          <div className="bg-white/5 rounded-lg p-4">
+            <div className="text-3xl mb-2">🎬</div>
+            <h3 className="font-semibold text-text-primary mb-1">画面録画</h3>
+            <p className="text-sm text-text-tertiary">
+              クリック位置を自動記録
+            </p>
+          </div>
+          <div className="bg-white/5 rounded-lg p-4">
+            <div className="text-3xl mb-2">✂️</div>
+            <h3 className="font-semibold text-text-primary mb-1">フレーム選択</h3>
+            <p className="text-sm text-text-tertiary">
+              タイムラインから簡単選択
+            </p>
+          </div>
+          <div className="bg-white/5 rounded-lg p-4">
+            <div className="text-3xl mb-2">📊</div>
+            <h3 className="font-semibold text-text-primary mb-1">PPT生成</h3>
+            <p className="text-sm text-text-tertiary">
+              ワンクリックでエクスポート
+            </p>
+          </div>
+        </div>
+
+        {/* Keyboard hint */}
+        <p className="text-text-tertiary text-sm mt-8">
+          <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Cmd</kbd> + 
+          <kbd className="px-2 py-1 bg-white/10 rounded mx-1">K</kbd> 
+          でコマンドパレットを開く
+        </p>
+      </Card>
+    </div>
+  );
+}

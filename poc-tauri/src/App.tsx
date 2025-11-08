@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import CommandPalette from './components/common/CommandPalette';
+import EmptyState from './components/pages/EmptyState';
 import TimelineCanvas from './components/pages/TimelineCanvas';
 import RecordingPrep from './components/pages/RecordingPrep';
 import RecordingScreen from './components/pages/RecordingScreen';
@@ -7,18 +8,37 @@ import Modal from './components/common/Modal';
 import Button from './components/common/Button';
 import type { Project } from './hooks/useProject';
 
-type View = 'timeline' | 'prep' | 'recording';
+type View = 'empty' | 'timeline' | 'prep' | 'recording';
 
 function App() {
-  const [currentView, setCurrentView] = useState<View>('timeline');
+  const [currentView, setCurrentView] = useState<View>('empty');
   const [projects, setProjects] = useState<Project[]>([
     { id: '1', name: 'Demo Recording', createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), videoPath: '' },
     { id: '2', name: 'Tutorial Video', createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), videoPath: '' },
     { id: '3', name: 'Product Demo', createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), videoPath: '' },
   ]);
-  const [selectedProject, setSelectedProject] = useState<Project | null>(projects[0]);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
+
+  // Set initial view based on projects
+  useEffect(() => {
+    if (projects.length > 0 && !selectedProject) {
+      setSelectedProject(projects[0]);
+      setCurrentView('timeline');
+    } else if (projects.length === 0) {
+      setCurrentView('empty');
+    }
+  }, []);
+
+  // Update view when project is selected
+  useEffect(() => {
+    if (selectedProject && currentView === 'empty') {
+      setCurrentView('timeline');
+    } else if (!selectedProject && projects.length === 0) {
+      setCurrentView('empty');
+    }
+  }, [selectedProject, projects]);
 
   // Keyboard shortcuts for RecordingPrep
   useEffect(() => {
@@ -37,6 +57,11 @@ function App() {
   }, [currentView]);
 
   const handlePrepareRecording = () => {
+    if (!selectedProject) {
+      // Prompt to create/select project first
+      setIsNewProjectModalOpen(true);
+      return;
+    }
     setCurrentView('prep');
   };
 
@@ -60,6 +85,14 @@ function App() {
     console.log('Export to PowerPoint');
   };
 
+  const handleOpenProject = () => {
+    // For now, just select the first project if available
+    if (projects.length > 0) {
+      setSelectedProject(projects[0]);
+      setCurrentView('timeline');
+    }
+  };
+
   const handleCreateProject = () => {
     if (!newProjectName.trim()) return;
     
@@ -74,6 +107,39 @@ function App() {
     setSelectedProject(newProject);
     setIsNewProjectModalOpen(false);
     setNewProjectName('');
+    setCurrentView('timeline');
+  };
+
+  const renderView = () => {
+    switch (currentView) {
+      case 'empty':
+        return (
+          <EmptyState
+            onNewProject={() => setIsNewProjectModalOpen(true)}
+            onOpenProject={handleOpenProject}
+          />
+        );
+      case 'prep':
+        return (
+          <RecordingPrep
+            projectName={selectedProject?.name || 'Untitled'}
+            onStart={handleStartRecording}
+            onCancel={handleCancelRecording}
+          />
+        );
+      case 'recording':
+        return <RecordingScreen onStop={handleStopRecording} />;
+      case 'timeline':
+        return (
+          <TimelineCanvas 
+            currentProject={selectedProject}
+            projects={projects}
+            onProjectSelect={setSelectedProject}
+            onNewProject={() => setIsNewProjectModalOpen(true)}
+            onStartRecording={handlePrepareRecording}
+          />
+        );
+    }
   };
 
   return (
@@ -82,28 +148,15 @@ function App() {
       currentProject={selectedProject}
       onNewRecording={handlePrepareRecording}
       onNewProject={() => setIsNewProjectModalOpen(true)}
-      onProjectSelect={setSelectedProject}
+      onProjectSelect={(project) => {
+        setSelectedProject(project);
+        setCurrentView('timeline');
+      }}
       onCaptureFrame={handleCaptureFrame}
       onExport={handleExport}
     >
       <div className="h-screen">
-        {currentView === 'prep' ? (
-          <RecordingPrep
-            projectName={selectedProject?.name || 'Untitled'}
-            onStart={handleStartRecording}
-            onCancel={handleCancelRecording}
-          />
-        ) : currentView === 'recording' ? (
-          <RecordingScreen onStop={handleStopRecording} />
-        ) : (
-          <TimelineCanvas 
-            currentProject={selectedProject}
-            projects={projects}
-            onProjectSelect={setSelectedProject}
-            onNewProject={() => setIsNewProjectModalOpen(true)}
-            onStartRecording={handlePrepareRecording}
-          />
-        )}
+        {renderView()}
         
         {/* Hint - only show on timeline */}
         {currentView === 'timeline' && (
