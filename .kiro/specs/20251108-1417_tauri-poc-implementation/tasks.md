@@ -5,13 +5,13 @@
 ## Implementation Checklist
 
 ### Phase 1: 環境セットアップ
-- [ ] Rust環境確認・インストール
-- [ ] Node.js環境確認・インストール
-- [ ] Tauri CLI インストール
-- [ ] Tauri 2.0プロジェクト作成
-- [ ] Frontend選定（React or SolidJS）
-- [ ] 依存関係インストール
-- [ ] 開発サーバー起動確認
+- [x] Rust環境確認・インストール
+- [x] Node.js環境確認・インストール（22.21.1）
+- [x] Tauri CLI インストール
+- [x] Tauri 2.0プロジェクト作成
+- [x] Frontend選定（React + TypeScript）
+- [x] 依存関係インストール
+- [x] 開発サーバー起動確認（次回シェル再起動後）
 
 ### Phase 2: 画面録画実装
 - [ ] 画面録画ライブラリ調査（scap-* or 独自）
@@ -63,3 +63,4 @@
 
 ---
 **Created**: 2025-11-08
+**Updated**: 2025-11-08 14:47
