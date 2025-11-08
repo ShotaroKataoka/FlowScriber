@@ -233,9 +233,10 @@ export default function TimelineCanvas({
                 style={{ margin: '-12px 0', padding: '12px 0' }}
                 onMouseDown={(e) => {
                   setIsDragging(true);
-                  const rect = e.currentTarget.getBoundingClientRect();
+                  const element = e.currentTarget;
                   
                   const updateTime = (clientX: number) => {
+                    const rect = element.getBoundingClientRect();
                     const x = clientX - rect.left;
                     const percentage = Math.max(0, Math.min(1, x / rect.width));
                     const newTime = percentage * videoDuration;
