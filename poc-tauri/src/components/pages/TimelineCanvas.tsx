@@ -9,6 +9,7 @@ import type { Project } from '../../hooks/useProject';
 interface Frame {
   id: string;
   timestamp: number;
+  originalTimestamp?: number;
   thumbnail: string;
 }
 
@@ -96,6 +97,48 @@ export default function TimelineCanvas({
 
   const handleDeleteFrame = (frameId: string) => {
     setSelectedFrames(selectedFrames.filter(f => f.id !== frameId));
+  };
+
+  const adjustTimestamp = (frameId: string, delta: number) => {
+    setSelectedFrames(selectedFrames.map(f => {
+      if (f.id === frameId) {
+        const newTimestamp = f.timestamp + delta;
+        
+        // Boundary checks
+        if (newTimestamp < 0 || newTimestamp > videoDuration) {
+          return f;
+        }
+        
+        // Save original timestamp on first adjustment
+        const originalTimestamp = f.originalTimestamp ?? f.timestamp;
+        
+        // Update current time to seek video
+        setCurrentTime(newTimestamp);
+        
+        return {
+          ...f,
+          timestamp: newTimestamp,
+          originalTimestamp
+        };
+      }
+      return f;
+    }));
+  };
+
+  const applyAdjustment = (frameId: string) => {
+    // Confirm adjustment (Phase 2: implement frame re-extraction)
+    setToast({ message: 'Timestamp adjusted!', type: 'success' });
+    
+    // Clear original timestamp to hide "was" text
+    setSelectedFrames(selectedFrames.map(f => {
+      if (f.id === frameId) {
+        return {
+          ...f,
+          originalTimestamp: undefined
+        };
+      }
+      return f;
+    }));
   };
 
   return (
@@ -238,11 +281,55 @@ export default function TimelineCanvas({
                   <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
                     <span className="text-2xl">📸</span>
                   </div>
-                  <div className="flex justify-between items-center text-sm">
+                  <div className="flex justify-between items-center text-sm mb-1">
                     <span className="text-text-secondary">Frame {index + 1}</span>
                     <span className="text-text-tertiary">{formatTime(frame.timestamp)}</span>
                   </div>
                 </button>
+                
+                {/* Adjustment controls - shown on hover */}
+                <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 mt-2">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      adjustTimestamp(frame.id, -0.1);
+                    }}
+                    className="w-8 h-8 bg-white/5 hover:bg-white/10 border border-white/10 rounded flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+                    title="0.1秒戻す"
+                  >
+                    <span className="text-sm">◀</span>
+                  </button>
+                  
+                  <div className="text-xs text-text-tertiary min-w-[80px] text-center">
+                    {frame.originalTimestamp !== undefined && (
+                      <div className="text-[10px]">(was {formatTime(frame.originalTimestamp)})</div>
+                    )}
+                  </div>
+                  
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      adjustTimestamp(frame.id, 0.1);
+                    }}
+                    className="w-8 h-8 bg-white/5 hover:bg-white/10 border border-white/10 rounded flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+                    title="0.1秒進める"
+                  >
+                    <span className="text-sm">▶</span>
+                  </button>
+                  
+                  {frame.originalTimestamp !== undefined && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        applyAdjustment(frame.id);
+                      }}
+                      className="w-8 h-8 bg-status-success hover:bg-status-success/80 rounded flex items-center justify-center transition-all hover:scale-105 active:scale-95 ml-1"
+                      title="確定"
+                    >
+                      <span className="text-sm">✓</span>
+                    </button>
+                  )}
+                </div>
                 
                 {/* Delete button */}
                 <button
