@@ -135,14 +135,33 @@ export default function TimelineCanvas({
                 <div className="absolute -top-1 -left-2 w-5 h-5 bg-white rounded-full shadow-lg" />
               </div>
               
-              {/* Clickable overlay for seeking */}
+              {/* Draggable overlay for seeking */}
               <div
                 className="absolute inset-0 cursor-pointer"
-                onClick={(e) => {
+                onMouseDown={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
-                  const x = e.clientX - rect.left;
-                  const percentage = x / rect.width;
-                  setCurrentTime(Math.floor(percentage * videoDuration));
+                  
+                  const updateTime = (clientX: number) => {
+                    const x = clientX - rect.left;
+                    const percentage = Math.max(0, Math.min(1, x / rect.width));
+                    setCurrentTime(Math.floor(percentage * videoDuration));
+                  };
+                  
+                  // Initial click
+                  updateTime(e.clientX);
+                  
+                  // Drag handler
+                  const handleMouseMove = (e: MouseEvent) => {
+                    updateTime(e.clientX);
+                  };
+                  
+                  const handleMouseUp = () => {
+                    document.removeEventListener('mousemove', handleMouseMove);
+                    document.removeEventListener('mouseup', handleMouseUp);
+                  };
+                  
+                  document.addEventListener('mousemove', handleMouseMove);
+                  document.addEventListener('mouseup', handleMouseUp);
                 }}
               />
             </div>
@@ -159,7 +178,7 @@ export default function TimelineCanvas({
             
             <div className="flex-1 text-center">
               <p className="text-text-tertiary text-sm">
-                クリックでフレームにジャンプ • タイムライン上をクリックでシーク
+                フレームをクリックでジャンプ • ドラッグでシーク
               </p>
             </div>
             
