@@ -327,3 +327,19 @@ const closestFrame = selectedFrames.reduce((prev, curr) => {
 - コンテンツと重ならない
 
 **Related commit**: `8293c30` - "🎨 feat(ui-redesign-world-class): move hint to header"
+
+
+### [2025-11-08 21:17] 重複ボタン削除とヒント配置最適化
+
+**問題**: Export to PPTボタンが2箇所にあった
+- ヘッダー
+- フレームリストの下
+
+**解決策**:
+- ヘッダーのExportボタンを削除
+- フレームリストの下のボタンのみ残す（文脈的に適切）
+- ヒントがより見やすく配置される
+
+**結果**: ヘッダーがスッキリし、ヒントも自然に配置された
+
+**Related commit**: `330d0c4` - "🧹 cleanup(ui-redesign-world-class): remove duplicate export button"
