@@ -58,8 +58,9 @@ fn get_click_count(state: State<AppState>) -> Result<usize, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // 録画ファイルの保存先ディレクトリ（プロジェクトルート）
-    let output_dir = PathBuf::from("../recordings");
+    // 録画ファイルの保存先ディレクトリ（~/Movies/FlowScriber/）
+    let home_dir = dirs::home_dir().expect("Failed to get home directory");
+    let output_dir = home_dir.join("Movies").join("FlowScriber");
     std::fs::create_dir_all(&output_dir).unwrap();
 
     tauri::Builder::default()

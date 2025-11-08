@@ -37,3 +37,4 @@ mouce = "0.3.0"
 # PowerPoint generation
 zip = "0.6"
 walkdir = "2.3"
+dirs = "6.0.0"

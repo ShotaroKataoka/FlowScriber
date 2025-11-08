@@ -13,7 +13,7 @@ impl VideoProcessor {
 
     /// フレーム抽出（相対時刻ベース）
     pub fn extract_frame(&self, video_path: &Path, relative_time: f64) -> Result<PathBuf> {
-        let thumbnails_dir = self.session_dir.join("thumbnails");
+        let thumbnails_dir = self.session_dir.join(".flowscriber").join("thumbnails");
         std::fs::create_dir_all(&thumbnails_dir)?;
 
         // Get video duration

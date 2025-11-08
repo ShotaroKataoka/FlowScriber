@@ -23,6 +23,10 @@ impl ScreenRecorder {
         }
     }
 
+    pub fn set_output_path(&mut self, path: PathBuf) {
+        self.output_dir = path;
+    }
+
     pub fn start(&mut self) -> Result<()> {
         // 既に録画中の場合はエラー
         if self.is_recording() {
@@ -33,9 +37,8 @@ impl ScreenRecorder {
         std::fs::create_dir_all(&self.output_dir)
             .context("Failed to create output directory")?;
 
-        // ファイル名生成
-        let filename = self.generate_filename();
-        let file_path = self.output_dir.join(&filename);
+        // Fixed filename: recording.mp4
+        let file_path = self.output_dir.join("recording.mp4");
 
         // ffmpegコマンドで録画開始
         let child = Command::new("ffmpeg")

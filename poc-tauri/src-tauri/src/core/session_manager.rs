@@ -34,12 +34,19 @@ impl SessionManager {
         let session_path = self.base_dir.join(&session_id.0);
         std::fs::create_dir_all(&session_path)?;
 
+        // Create .flowscriber subdirectory for internal files
+        let flowscriber_dir = session_path.join(".flowscriber");
+        std::fs::create_dir_all(&flowscriber_dir)?;
+
         // 録画開始時刻を記録
         let start_time = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_secs_f64();
         self.recording_start_time = Some(start_time);
+
+        // Set recorder output path to session directory
+        self.recorder.set_output_path(session_path.clone());
 
         // Start recording
         self.recorder.start()?;
@@ -67,15 +74,15 @@ impl SessionManager {
 
         // TODO: Stop audio recording
 
-        // Save clicks to session directory
+        // Save clicks to .flowscriber subdirectory
         let session_path = self.base_dir.join(&session_id.0);
-        let clicks_path = session_path.join("clicks.json");
+        let flowscriber_dir = session_path.join(".flowscriber");
+        let clicks_path = flowscriber_dir.join("clicks.json");
         let json = serde_json::to_string_pretty(&clicks)?;
         std::fs::write(&clicks_path, json)?;
 
-        // Move video to session directory
-        let video_path = session_path.join("video.mp4");
-        std::fs::rename(&recording_result.file_path, &video_path)?;
+        // Video is already in session directory as recording.mp4
+        let video_path = session_path.join("recording.mp4");
 
         // Reset start time
         self.recording_start_time = None;
