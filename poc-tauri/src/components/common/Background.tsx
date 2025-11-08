@@ -21,7 +21,7 @@ export default function Background() {
       <div 
         className="fixed bottom-0 right-0 w-[600px] h-[600px] -z-10 opacity-20 blur-3xl"
         style={{
-          background: 'radial-gradient(circle, rgba(255, 153, 0, 0.15) 0%, transparent 70%)',
+          background: 'radial-gradient(circle, rgba(255, 106, 60, 0.15) 0%, transparent 70%)',
         }}
       />
     </>

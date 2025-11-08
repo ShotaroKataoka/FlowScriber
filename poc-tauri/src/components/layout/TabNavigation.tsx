@@ -30,9 +30,9 @@ export default function TabNavigation({ currentPage, onPageChange, hasSelectedPr
               }
             `}
             style={currentPage === tab.id ? {
-              backgroundColor: '#e67e22',
+              backgroundColor: '#FF6A3C',
               color: '#ffffff',
-              boxShadow: '0 0 20px rgba(230, 126, 34, 0.3)',
+              boxShadow: '0 0 20px rgba(255, 106, 60, 0.3)',
             } : tab.disabled ? {} : {
               color: '#b4bcc8',
             }}
