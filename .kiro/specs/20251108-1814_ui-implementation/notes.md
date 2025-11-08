@@ -66,5 +66,31 @@ TailwindCSSのセットアップと共通コンポーネントを作成しまし
 
 次のステップ: Phase 4（統合・調整）とテスト
 
+### [2025-11-08 18:38] TailwindCSS v4対応
+開発サーバー起動時にTailwindCSS v4の互換性問題が発覚し、修正しました。
+
+**問題**:
+- `@tailwind` ディレクティブがv4で非推奨
+- PostCSSプラグインが`@tailwindcss/postcss`に移動
+- `@layer`構文がv4で変更
+
+**解決策**:
+1. `@tailwindcss/postcss`をインストール
+2. `postcss.config.js`を更新
+3. `index.css`を`@import "tailwindcss"`に変更
+4. カスタムスタイルを通常のCSSで記述
+
+**学び**:
+- TailwindCSS v4は大きな破壊的変更あり
+- 公式ドキュメントの確認が重要
+- Viteプラグイン(`@tailwindcss/vite`)の方がPostCSSより推奨
+
+**追加アクション**:
+- `.kiro/steering/tailwindcss-v4.md`を作成
+- v3→v4の主要な変更点をドキュメント化
+- ベストプラクティスをまとめた
+
+次のステップ: 開発サーバーで動作確認
+
 ---
 **Created**: 2025-11-08
