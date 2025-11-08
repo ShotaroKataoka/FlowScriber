@@ -148,7 +148,7 @@ export default function TimelineCanvas({
     <div className="h-full flex flex-col p-8 animate-fade-in">
       {/* Capture flash effect */}
       {isCapturing && (
-        <div className="fixed inset-0 bg-white pointer-events-none z-50 animate-[flash_0.3s_ease-out]" />
+        <div className="fixed inset-0 bg-white/30 pointer-events-none z-50 animate-[flash_0.2s_ease-out]" />
       )}
       
       {/* Header */}
