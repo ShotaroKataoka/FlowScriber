@@ -263,3 +263,28 @@ SPA化により、ページ遷移ベースの旧実装が不要になった。
 **結果**: シークが即座に反応するようになった
 
 **Related commit**: `64f5555` - "🎯 perf(ui-redesign-world-class): improve seekbar responsiveness"
+
+
+### [2025-11-08 20:23] フレームリスト自動スクロール実装
+
+**要求**: シークバーを操作すると、右側のフレームリストも連動してスクロールしてほしい
+
+**課題**: フレームのタイムスタンプが一定間隔ではない
+
+**実装方法**:
+1. 各フレームカードにrefを設定
+2. currentTimeが変更されたら、最も近いタイムスタンプのフレームを検索
+3. `scrollIntoView({ behavior: 'smooth', block: 'nearest' })`で自動スクロール
+4. `block: 'nearest'`により、既に表示されている場合は不要なスクロールを避ける
+
+**アルゴリズム**:
+```typescript
+const closestFrame = selectedFrames.reduce((prev, curr) => {
+  return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) 
+    ? curr : prev;
+});
+```
+
+**結果**: シークバーを動かすと、対応するフレームが自動的にビューに入る
+
+**Related commit**: `b48b1fd` - "✨ feat(ui-redesign-world-class): auto-scroll frame list when seeking"

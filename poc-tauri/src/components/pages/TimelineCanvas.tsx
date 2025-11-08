@@ -29,15 +29,25 @@ export default function TimelineCanvas({
 }: TimelineCanvasProps) {
   const [frames, setFrames] = useState<Frame[]>([
     { id: '1', timestamp: 0, thumbnail: '' },
-    { id: '2', timestamp: 30, thumbnail: '' },
-    { id: '3', timestamp: 60, thumbnail: '' },
-    { id: '4', timestamp: 90, thumbnail: '' },
+    { id: '2', timestamp: 5, thumbnail: '' },
+    { id: '3', timestamp: 12, thumbnail: '' },
+    { id: '4', timestamp: 18, thumbnail: '' },
+    { id: '5', timestamp: 25, thumbnail: '' },
+    { id: '6', timestamp: 33, thumbnail: '' },
+    { id: '7', timestamp: 41, thumbnail: '' },
+    { id: '8', timestamp: 48, thumbnail: '' },
+    { id: '9', timestamp: 56, thumbnail: '' },
+    { id: '10', timestamp: 64, thumbnail: '' },
+    { id: '11', timestamp: 72, thumbnail: '' },
+    { id: '12', timestamp: 79, thumbnail: '' },
+    { id: '13', timestamp: 87, thumbnail: '' },
+    { id: '14', timestamp: 95, thumbnail: '' },
+    { id: '15', timestamp: 103, thumbnail: '' },
+    { id: '16', timestamp: 110, thumbnail: '' },
   ]);
   const [currentTime, setCurrentTime] = useState(42);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [selectedFrames, setSelectedFrames] = useState<Frame[]>([
-    frames[0], frames[1], frames[2]
-  ]);
+  const [selectedFrames, setSelectedFrames] = useState<Frame[]>(frames);
   const [isCapturing, setIsCapturing] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const videoDuration = 120; // 2 minutes
