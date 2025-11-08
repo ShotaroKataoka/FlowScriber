@@ -157,13 +157,6 @@ function App() {
     >
       <div className="h-screen">
         {renderView()}
-        
-        {/* Hint - only show on timeline */}
-        {currentView === 'timeline' && (
-          <div className="fixed bottom-4 left-4 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg px-4 py-2 text-sm text-text-secondary">
-            Press <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Cmd</kbd> + <kbd className="px-2 py-1 bg-white/10 rounded mx-1">K</kbd> for commands
-          </div>
-        )}
 
         {/* New Project Modal */}
         <Modal isOpen={isNewProjectModalOpen} onClose={() => setIsNewProjectModalOpen(false)}>

@@ -116,15 +116,21 @@ export default function TimelineCanvas({
             onNewProject={onNewProject}
           />
         </div>
-        <div className="flex gap-3">
-          <Button onClick={onStartRecording} variant="secondary">
-            <Video className="w-5 h-5 inline mr-2" />
-            録画開始
-          </Button>
-          <Button>
-            <Plus className="w-5 h-5 inline mr-2" />
-            Export to PowerPoint
-          </Button>
+        <div className="flex items-center gap-4">
+          <div className="text-xs text-text-tertiary">
+            <kbd className="px-2 py-1 bg-white/5 border border-white/10 rounded text-text-secondary">⌘K</kbd>
+            <span className="ml-2">for commands</span>
+          </div>
+          <div className="flex gap-3">
+            <Button onClick={onStartRecording} variant="secondary">
+              <Video className="w-5 h-5 inline mr-2" />
+              録画開始
+            </Button>
+            <Button>
+              <Plus className="w-5 h-5 inline mr-2" />
+              Export to PowerPoint
+            </Button>
+          </div>
         </div>
       </div>
 
