@@ -21,6 +21,13 @@ export default function TimelineCanvas({
   // Get initial session status
   useEffect(() => {
     getStatus();
+    
+    // Poll status every 2 seconds
+    const interval = setInterval(() => {
+      getStatus();
+    }, 2000);
+    
+    return () => clearInterval(interval);
   }, []);
   
   const [currentTime, setCurrentTime] = useState(0);
