@@ -4,7 +4,7 @@ import { startRecording as startMicRecording, stopRecording as stopMicRecording 
 import './App.css'
 
 interface SessionResult {
-  session_id: { 0: string }
+  session_id: string  // SessionIdは文字列としてシリアライズされる
   video_path: string
   clicks_path: string
   audio_path: string | null
@@ -138,10 +138,28 @@ function App() {
         {lastResult && (
           <div className="result">
             <h3>Last Session Result</h3>
-            <p>Session ID: {lastResult.session_id[0]}</p>
+            <p>Session ID: {lastResult.session_id}</p>
             <p>Clicks: {lastResult.click_count}</p>
             <p>Video: {lastResult.video_path}</p>
             <p>Clicks Data: {lastResult.clicks_path}</p>
+            <button 
+              onClick={async () => {
+                try {
+                  setError(null);
+                  console.log('Processing frames for session:', lastResult.session_id);
+                  const frames = await invoke<any[]>('process_session_frames', { 
+                    sessionId: lastResult.session_id
+                  });
+                  console.log('Frames processed:', frames);
+                  alert(`Processed ${frames.length} frames!`);
+                } catch (err) {
+                  console.error('Failed to process frames:', err);
+                  setError('Failed to process frames: ' + String(err));
+                }
+              }}
+            >
+              Process Frames
+            </button>
           </div>
         )}
       </div>

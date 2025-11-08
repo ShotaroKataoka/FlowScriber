@@ -2,12 +2,14 @@ use crate::core::{click_detector::ClickDetector, recorder::ScreenRecorder};
 use crate::models::session::{SessionId, SessionResult};
 use anyhow::Result;
 use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub struct SessionManager {
     recorder: ScreenRecorder,
     click_detector: ClickDetector,
     current_session: Option<SessionId>,
     base_dir: PathBuf,
+    recording_start_time: Option<f64>,
 }
 
 impl SessionManager {
@@ -17,6 +19,7 @@ impl SessionManager {
             click_detector: ClickDetector::new(),
             current_session: None,
             base_dir,
+            recording_start_time: None,
         }
     }
 
@@ -31,11 +34,18 @@ impl SessionManager {
         let session_path = self.base_dir.join(&session_id.0);
         std::fs::create_dir_all(&session_path)?;
 
+        // 録画開始時刻を記録
+        let start_time = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs_f64();
+        self.recording_start_time = Some(start_time);
+
         // Start recording
         self.recorder.start()?;
 
-        // Start click detection
-        self.click_detector.start()?;
+        // Start click detection with start time
+        self.click_detector.start_with_time(start_time)?;
 
         // TODO: Start audio recording (tauri-plugin)
 
@@ -66,6 +76,9 @@ impl SessionManager {
         // Move video to session directory
         let video_path = session_path.join("video.mp4");
         std::fs::rename(&recording_result.file_path, &video_path)?;
+
+        // Reset start time
+        self.recording_start_time = None;
 
         Ok(SessionResult {
             session_id,

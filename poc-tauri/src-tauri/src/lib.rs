@@ -79,6 +79,8 @@ pub fn run() {
             commands::session::start_session,
             commands::session::stop_session,
             commands::session::get_session_status,
+            commands::video::process_session_frames,
+            commands::video::test_video_path,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

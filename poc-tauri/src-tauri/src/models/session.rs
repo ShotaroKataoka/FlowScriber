@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 /// セッションID
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(transparent)]
 pub struct SessionId(pub String);
 
 impl SessionId {
