@@ -162,11 +162,7 @@ export default function TimelineCanvas({
               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
             </button>
             
-            <div className="flex-1 text-center">
-              <p className="text-text-tertiary text-sm">
-                ドラッグでシーク
-              </p>
-            </div>
+            <div className="flex-1" />
             
             <Button onClick={handleCaptureFrame} variant="secondary" className="flex-shrink-0">
               <Plus className="w-4 h-4 inline mr-2" />
