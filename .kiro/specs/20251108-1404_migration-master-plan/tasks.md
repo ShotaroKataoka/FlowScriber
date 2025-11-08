@@ -43,18 +43,22 @@
 
 **想定期間**: 3-4週間
 
-### 小SPEC-4: 画面録画完全実装
-- [ ] SPEC作成
-- [ ] Xcodeインストール
-- [ ] scap crateで録画実装
-- [ ] 動画ファイル保存（MP4）
-- [ ] Mac動作確認
-- [ ] SPECクローズ
+### 小SPEC-4: 画面録画完全実装 ✅ CLOSED
+- [x] SPEC作成
+- [x] ~~Xcodeインストール~~ (不要: ffmpegコマンド方式採用)
+- [x] ~~scap crateで録画実装~~ (変更: ffmpegコマンド使用)
+- [x] 動画ファイル保存（MP4）
+- [x] Mac動作確認
+- [x] report.md作成
+- [x] SPECクローズ
 
-**想定期間**: 1-2日
+**実装方式**: ffmpegコマンド（avfoundation）
+**完了日**: 2025-11-08
+**想定期間**: 1-2日 → **実績**: 1日
+**SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1604_screen-recording-implementation/`
 
-### 小SPEC-5: クリック検知完全実装
-- [ ] SPEC作成
+### 小SPEC-5: クリック検知完全実装 🔄 IN PROGRESS
+- [x] SPEC作成
 - [ ] 代替案の選定（unstable_grab or 別ライブラリ）
 - [ ] クリック検知実装
 - [ ] JSON保存
@@ -62,6 +66,7 @@
 - [ ] SPECクローズ
 
 **想定期間**: 2-3日
+**SPEC**: `.kiro/specs/20251108-1633_click-detection-implementation/`
 
 ### 小SPEC-6: 録画・検知・録音の統合
 - [ ] SPEC作成
