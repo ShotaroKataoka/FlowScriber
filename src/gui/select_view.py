@@ -383,6 +383,7 @@ class ScreenshotItem(ctk.CTkFrame):
         self.is_loaded = False  # 遅延読み込み用フラグ
         self.placeholder_label = None
         self.img_label = None
+        self.ctk_image = None  # CTkImageオブジェクトを保持
         
         # 横並びレイアウト
         # 左側：サムネイル（大きく）
@@ -526,11 +527,13 @@ class ScreenshotItem(ctk.CTkFrame):
         if not self.is_loaded:
             return
         
-        # 画像オブジェクトを完全に破棄
+        # CTkImageオブジェクトを削除
+        if self.ctk_image:
+            # CTkImageの内部参照をクリア
+            self.ctk_image = None
+        
+        # 画像ラベルを削除
         if self.img_label:
-            # CTkImageオブジェクトへの参照を削除
-            if hasattr(self.img_label, 'image'):
-                self.img_label.image = None
             self.img_label.destroy()
             self.img_label = None
         
@@ -557,14 +560,13 @@ class ScreenshotItem(ctk.CTkFrame):
             img.thumbnail((380, 210), Image.Resampling.LANCZOS)
             
             # CTkImageで表示
-            photo = ctk.CTkImage(
+            self.ctk_image = ctk.CTkImage(
                 light_image=img,
                 dark_image=img,
                 size=img.size
             )
             
-            self.img_label = ctk.CTkLabel(parent, image=photo, text="")
-            self.img_label.image = photo
+            self.img_label = ctk.CTkLabel(parent, image=self.ctk_image, text="")
             self.img_label.pack()
             
             # クリックイベント
