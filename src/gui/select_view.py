@@ -23,8 +23,23 @@ class SelectView(ctk.CTkFrame):
         self.session = session
         self.session_manager = SessionManager()
         
+        # ページング
+        self.current_page = 0
+        self.page_size = 50
+        
         # UI構築
         self.create_widgets()
+    
+    def get_total_pages(self):
+        """総ページ数を取得"""
+        import math
+        return math.ceil(len(self.session.screenshots) / self.page_size)
+    
+    def get_page_range(self, page):
+        """指定ページの範囲を取得"""
+        start = page * self.page_size
+        end = min(start + self.page_size, len(self.session.screenshots))
+        return start, end
     
     def create_widgets(self):
         """ウィジェット作成"""
@@ -62,13 +77,58 @@ class SelectView(ctk.CTkFrame):
         stats_frame.pack(fill='x', pady=(0, 10))
         stats_frame.pack_propagate(False)
         
+        # 統計バー内のレイアウト
+        stats_inner = ctk.CTkFrame(stats_frame, fg_color='transparent')
+        stats_inner.pack(fill='both', expand=True, padx=15, pady=10)
+        
+        # 左側: 選択数
         self.stats_label = ctk.CTkLabel(
-            stats_frame,
+            stats_inner,
             text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}",
             font=FONTS['body'],
             text_color=COLORS['text_primary']
         )
-        self.stats_label.pack(pady=15)
+        self.stats_label.pack(side='left')
+        
+        # 右側: ページコントロール
+        page_control_frame = ctk.CTkFrame(stats_inner, fg_color='transparent')
+        page_control_frame.pack(side='right')
+        
+        # 前へボタン
+        self.prev_button = ctk.CTkButton(
+            page_control_frame,
+            text="◀",
+            width=40,
+            height=30,
+            font=('SF Pro Display', 14),
+            fg_color=COLORS['bg_tertiary'],
+            hover_color=COLORS['border'],
+            command=lambda: self.change_page(self.current_page - 1)
+        )
+        self.prev_button.pack(side='left', padx=5)
+        
+        # ページ番号表示
+        self.page_label = ctk.CTkLabel(
+            page_control_frame,
+            text=f"{self.current_page + 1} / {self.get_total_pages()}",
+            font=FONTS['body'],
+            text_color=COLORS['text_primary'],
+            width=60
+        )
+        self.page_label.pack(side='left', padx=5)
+        
+        # 次へボタン
+        self.next_button = ctk.CTkButton(
+            page_control_frame,
+            text="▶",
+            width=40,
+            height=30,
+            font=('SF Pro Display', 14),
+            fg_color=COLORS['bg_tertiary'],
+            hover_color=COLORS['border'],
+            command=lambda: self.change_page(self.current_page + 1)
+        )
+        self.next_button.pack(side='left', padx=5)
         
         # サムネイル縦スクロール
         self.screenshot_frame = ctk.CTkScrollableFrame(
@@ -80,7 +140,33 @@ class SelectView(ctk.CTkFrame):
         # スクリーンショットアイテム
         self.selected_item = None
         self.screenshot_items = []
-        for screenshot in self.session.screenshots:
+        
+        # 最初のページを表示
+        self.load_page(self.current_page)
+        
+        # ページコントロールの状態を更新
+        self.update_page_controls()
+        
+        # 統計表示
+        self.stats_label.configure(
+            text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
+        )
+    
+    def load_page(self, page):
+        """指定ページを読み込み"""
+        # 既存アイテムを破棄
+        for item in self.screenshot_items:
+            item.destroy()
+        self.screenshot_items.clear()
+        
+        # 選択状態をクリア
+        self.selected_item = None
+        
+        # ページ範囲を取得
+        start, end = self.get_page_range(page)
+        
+        # 新しいアイテムを作成
+        for screenshot in self.session.screenshots[start:end]:
             item = ScreenshotItem(
                 self.screenshot_frame,
                 screenshot,
@@ -90,16 +176,42 @@ class SelectView(ctk.CTkFrame):
             )
             item.pack(fill='x', pady=5)
             self.screenshot_items.append(item)
+    
+    def change_page(self, page):
+        """ページを切り替え"""
+        # ページ範囲チェック
+        if page < 0 or page >= self.get_total_pages():
+            return
         
-        # 統計表示
-        self.stats_label.configure(
-            text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
-        )
+        self.current_page = page
+        self.load_page(page)
+        self.update_page_controls()
+        
+        # スクロールを一番上に戻す
+        self.screenshot_frame._parent_canvas.yview_moveto(0)
+    
+    def update_page_controls(self):
+        """ページコントロールの状態を更新"""
+        total_pages = self.get_total_pages()
+        
+        # ページ番号表示
+        self.page_label.configure(text=f"{self.current_page + 1} / {total_pages}")
+        
+        # ボタンの有効/無効
+        if self.current_page == 0:
+            self.prev_button.configure(state='disabled', fg_color='#1a1a1a')
+        else:
+            self.prev_button.configure(state='normal', fg_color=COLORS['bg_tertiary'])
+        
+        if self.current_page >= total_pages - 1:
+            self.next_button.configure(state='disabled', fg_color='#1a1a1a')
+        else:
+            self.next_button.configure(state='normal', fg_color=COLORS['bg_tertiary'])
     
     def on_screenshot_click(self, timestamp, item):
         """スクリーンショットクリック→動画ジャンプ"""
         # 選択状態を更新
-        if self.selected_item:
+        if self.selected_item and self.selected_item.winfo_exists():
             self.selected_item.set_selected(False)
         
         self.selected_item = item
@@ -212,22 +324,10 @@ class SelectView(ctk.CTkFrame):
     
     def refresh_screenshot_list(self):
         """スクリーンショット一覧更新"""
-        # 既存の一覧を削除
-        for item in self.screenshot_items:
-            item.destroy()
-        self.screenshot_items.clear()
-        
-        # 再作成
-        for screenshot in self.session.screenshots:
-            item = ScreenshotItem(
-                self.screenshot_frame,
-                screenshot,
-                on_click_callback=self.on_screenshot_click,
-                on_toggle_callback=self.on_toggle,
-                on_adjust_callback=self.on_adjust
-            )
-            item.pack(fill='x', pady=5)
-            self.screenshot_items.append(item)
+        # ページをリセット
+        self.current_page = 0
+        self.load_page(self.current_page)
+        self.update_page_controls()
         
         # 統計更新
         self.stats_label.configure(
@@ -302,7 +402,7 @@ class ScreenshotItem(ctk.CTkFrame):
         
         # 横並びレイアウト
         # 左側：サムネイル（大きく）
-        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent', width=310, height=180)
+        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent', width=390, height=220)
         self.thumbnail_frame.pack(side='left', padx=5, pady=5)
         self.thumbnail_frame.pack_propagate(False)
         
@@ -404,7 +504,7 @@ class ScreenshotItem(ctk.CTkFrame):
             img = Image.open(abs_path)
             if img.mode != 'RGB':
                 img = img.convert('RGB')
-            img.thumbnail((300, 170), Image.Resampling.LANCZOS)
+            img.thumbnail((380, 210), Image.Resampling.LANCZOS)
             
             photo = ctk.CTkImage(light_image=img, dark_image=img, size=img.size)
             self.img_label = ctk.CTkLabel(self.thumbnail_frame, image=photo, text="")
