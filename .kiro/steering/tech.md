@@ -1,176 +1,86 @@
-# FlowScriber - Technical Steering
+# Tech
+
+## Platform Support
+
+### Supported Platforms
+- **macOS 12.0+**: 第一優先、プライマリターゲット
+- **Windows 10+**: 可能であればサポート（優先度は低い）
+
+### Why These Platforms
+- 技術者の主要な作業環境
+- ネイティブAPIへのアクセスが必要（画面録画、クリック検知）
+- macOSでの完璧な動作を最優先、Windowsは実現可能な範囲で対応
 
 ## Technology Stack
 
-### Core Framework
-- **Python 3.11+**: メイン言語
-  - 豊富なライブラリエコシステム
-  - ネイティブモジュールのビルド問題が少ない
-  - クロスプラットフォーム対応
+### Core Framework: Tauri 2.0
 
-### UI Framework
-- **CustomTkinter**: モダンなGUIフレームワーク
-  - Tkinterベースで学習コストが低い
-  - ダークモード対応
-  - 現代的な見た目
+**選定理由**:
+- **軽量・高速**: Rustベースで高パフォーマンス
+- **クロスプラットフォーム**: Mac/Windows対応が容易
+- **セキュア**: メモリ安全性
+- **モダンUI**: Web技術で柔軟なUI実装
 
-### Key Libraries
+**代替案との比較**:
+- CustomTkinter（Python）: 大量画像表示の制限、古臭いUI
+- Electron: メモリ使用量が大きい、ネイティブモジュール問題
+- Flutter: クリック検知がMacで実現不可能
 
-#### 画面録画・キャプチャ
-- **mss**: 高速スクリーンキャプチャ
-- **opencv-python (cv2)**: 動画エンコード・フレーム抽出
-- **pynput**: システムレベルのマウス・キーボード検知
-- **pyaudio**: 音声録音
+### Backend: Rust
 
-#### PowerPoint生成
-- **python-pptx**: PowerPoint生成ライブラリ
+**理由**:
+- Tauriのバックエンド言語
+- 高パフォーマンス・メモリ安全
+- システムレベルAPIへのアクセス
 
-#### データ管理
-- **Pillow (PIL)**: 画像処理
-- **json**: データ永続化
+### Frontend: Web技術（React + TypeScript）
 
-#### AI機能（実験的）
-- **boto3**: AWS SDK（Transcribe連携）
+**理由**:
+- 柔軟なUI実装
+- 豊富なエコシステム
+- 型安全な開発
 
-## Architecture
+## Core Requirements
 
-### Process Structure
-```
-Main Thread
-├── GUI (CustomTkinter)
-├── Recording Thread (screen capture + encoding)
-├── Event Capture Thread (mouse/keyboard monitoring)
-└── Processing Thread (frame extraction)
-```
+### 必須機能
+1. **画面録画**: 全画面録画、高品質
+2. **クリック検知**: グローバルクリック検知、タイムスタンプ記録
+3. **マイク録音**: 音声録音（オプション）
+4. **フレーム抽出**: 操作タイミングで動画からフレーム抽出
+5. **PowerPoint生成**: 1スライド1画像で自動生成
 
-### Data Flow
-```
-1. 録画開始
-   → Recording Thread: 画面キャプチャ + 動画エンコード
-   → Audio Thread: 音声録音（オプション）
-   → Event Capture Thread: 操作検知
-   
-2. ユーザー操作
-   → Event Capture: 操作イベント記録
-   
-3. 録画停止
-   → Recording Thread: 動画保存
-   → Audio Thread: 音声保存
-   → Event Capture: events.json保存
-   → Processing Thread: フレーム抽出
-   
-4. 編集
-   → GUI: 動画プレビュー + 画像一覧表示
-   → User: 画像選択
-   
-5. PowerPoint生成
-   → Processing Thread: PowerPoint生成
-   
-6. AI機能（実験的）
-   → Transcribe: 音声文字起こし
-   → 将来: 自動説明文生成
-```
-
-## System Requirements
-
-### Development
-- macOS 12.0+
-- Python 3.11+
-- pip
-
-### Runtime
-- macOS 12.0+
-- アクセシビリティ権限（クリック検知用）
+### 必要な権限
 - 画面録画権限
-- 空きディスク容量: 最低5GB推奨
-
-## Security & Privacy
-
-### Permissions
-- **画面録画**: macOSシステム設定で許可必要
-- **アクセシビリティ**: クリック検知に必要
-- **ファイルシステム**: セッションデータ保存
-
-### Data Storage
-- すべてのデータはローカル保存
-- ネットワーク通信なし（プライバシー保護）
-
-## Performance Considerations
-
-### 録画品質
-- 解像度: システムネイティブ解像度
-- フレームレート: 30fps（バランス重視）
-- コーデック: H.264（互換性重視）
-
-### ディスク使用量
-- 1時間の録画: 約1-2GB
-- スクリーンショット: 1枚あたり約500KB-2MB
-- セッションデータ自動クリーンアップ機能（将来実装）
-
-## Build & Distribution
-
-### Development
-```bash
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python src/main.py
-```
-
-### Distribution (Phase 2)
-- PyInstallerで単一実行ファイル化
-- DMGファイル作成
-- コード署名（将来的に）
-
-## Code Quality
-
-### Linting & Formatting
-- **black**: コードフォーマット
-- **flake8**: コード品質チェック
-- **mypy**: 型チェック（将来実装）
-
-### Testing (将来実装)
-- **pytest**: ユニットテスト
-- **pytest-qt**: GUI テスト
+- アクセシビリティ権限（クリック検知用）
+- マイク権限
 
 ## Technical Constraints
 
-### Known Limitations
-- Mac専用（Pythonはクロスプラットフォームだが、権限周りがOS依存）
-- 画面録画中はシステムリソース消費が大きい
-- 長時間録画は動画ファイルサイズが肥大化
+### Performance Requirements
+- メモリ使用量: 100MB以下（アイドル時）
+- 起動速度: 3秒以内
+- 大量画像表示: 1000枚以上を快適に表示
 
-### Mitigation
-- 録画時間の目安を表示
-- ディスク容量チェック機能
-- 録画品質設定（将来実装）
+### Distribution
+- インストーラー形式（DMG/MSI）
+- コード署名対応
+- ユーザーはエンジニアのため、コンソール操作も許容範囲
 
-## Dependencies Management
+### External Services
+- **AWS統合**: 将来的にAI機能でAWSリソースを直接呼び出す可能性あり
+  - Amazon Transcribe（音声文字起こし）
+  - Amazon Bedrock（自動説明文生成）
+- **方針**: ローカルファーストを維持、クラウド同期は行わない
 
-### Update Policy
+## Dependencies Policy
+
+- 外部依存は最小限に
+- アクティブにメンテナンスされているライブラリのみ使用
 - セキュリティアップデートは即座に適用
-- メジャーバージョンアップは慎重に検証
-- 依存関係は最小限に保つ
 
-## Development Workflow
+## Legacy Code
 
-### Branch Strategy
-- `main`: 安定版
-- `develop`: 開発版
-- `feature/*`: 機能開発
+Python版の実装は`archive/`に保存されている。参考情報として利用可能だが、新規開発はTauri版で行う。
 
-### Commit Convention
-- Conventional Commits準拠
-- SPEC-driven development
-
-## Migration from Electron
-
-### 移行理由
-- Electronでのネイティブモジュール（robotjs, iohook）のビルド問題
-- Pythonエコシステムの方がクリック検知が確実に動作
-- 配布も単一実行ファイル化が容易
-
-### 移行方針
-- Electronコードは完全に削除
-- Pythonで一から実装
-- .kiro/（SPEC管理）は維持
+---
+**Created**: 2025-11-08
