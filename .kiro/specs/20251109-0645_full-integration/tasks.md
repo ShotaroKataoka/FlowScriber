@@ -60,24 +60,24 @@
 ## Phase 3: UI統合（1時間）
 
 ### 3.1 EmptyState更新
-- [ ] モックデータ削除
-- [ ] `useSession` 統合
-- [ ] 録画開始ボタン実装
-- [ ] ローディング状態表示
-- [ ] エラー表示
+- [x] モックデータ削除
+- [x] `useSession` 統合
+- [x] 録画開始ボタン実装
+- [x] ローディング状態表示
+- [x] エラー表示
 
 ### 3.2 TimelineCanvas更新
-- [ ] モックデータ削除
-- [ ] `useFrames` 統合
-- [ ] 実際のフレーム表示
-- [ ] `useExport` 統合
-- [ ] Exportボタン追加
-- [ ] 進行状況表示
+- [x] モックデータ削除
+- [x] `useFrames` 統合
+- [x] 実際のフレーム表示
+- [x] `useExport` 統合
+- [x] Exportボタン追加
+- [x] 進行状況表示
 
 ### 3.3 App.tsx更新
-- [ ] セッション状態管理
-- [ ] EmptyState ⇔ TimelineCanvas切り替え
-- [ ] グローバルエラーハンドリング
+- [x] セッション状態管理
+- [x] EmptyState ⇔ TimelineCanvas切り替え
+- [x] グローバルエラーハンドリング
 
 ---
 

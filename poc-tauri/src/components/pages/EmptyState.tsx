@@ -1,13 +1,33 @@
 import { Plus, FolderOpen } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
+import { useSession } from '../../hooks/useSession';
+import Toast from '../common/Toast';
+import { useState } from 'react';
 
 interface EmptyStateProps {
-  onNewProject: () => void;
-  onOpenProject: () => void;
+  onRecordingStarted: () => void;
 }
 
-export default function EmptyState({ onNewProject, onOpenProject }: EmptyStateProps) {
+export default function EmptyState({ onRecordingStarted }: EmptyStateProps) {
+  const { startSession, error } = useSession();
+  const [isStarting, setIsStarting] = useState(false);
+  const [showError, setShowError] = useState(false);
+
+  const handleStartRecording = async () => {
+    try {
+      setIsStarting(true);
+      await startSession();
+      onRecordingStarted();
+    } catch (err) {
+      console.error('Failed to start recording:', err);
+      setShowError(true);
+      setTimeout(() => setShowError(false), 3000);
+    } finally {
+      setIsStarting(false);
+    }
+  };
+
   return (
     <div className="h-screen flex items-center justify-center p-8">
       <Card className="max-w-2xl w-full p-12 text-center animate-scale-in">
@@ -24,18 +44,17 @@ export default function EmptyState({ onNewProject, onOpenProject }: EmptyStatePr
         {/* Description */}
         <p className="text-lg text-text-secondary mb-8 max-w-md mx-auto">
           画面録画からPowerPointを自動生成。
-          プロジェクトを作成して始めましょう。
+          録画を開始しましょう。
         </p>
 
         {/* Actions */}
         <div className="flex gap-4 justify-center mb-8">
-          <Button onClick={onNewProject}>
+          <Button 
+            onClick={handleStartRecording}
+            disabled={isStarting}
+          >
             <Plus className="w-5 h-5 inline mr-2" />
-            新規プロジェクト
-          </Button>
-          <Button variant="secondary" onClick={onOpenProject}>
-            <FolderOpen className="w-5 h-5 inline mr-2" />
-            プロジェクトを開く
+            {isStarting ? '開始中...' : '録画開始'}
           </Button>
         </div>
 
@@ -71,6 +90,15 @@ export default function EmptyState({ onNewProject, onOpenProject }: EmptyStatePr
           でコマンドパレットを開く
         </p>
       </Card>
+
+      {/* Error Toast */}
+      {showError && error && (
+        <Toast
+          message={`録画開始エラー: ${error}`}
+          type="error"
+          onClose={() => setShowError(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,77 +1,79 @@
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Plus, Video, X } from 'lucide-react';
+import { Play, Pause, Plus, Video, X, Download } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
-import ProjectSwitcher from '../common/ProjectSwitcher';
 import Toast from '../common/Toast';
-import type { Project } from '../../hooks/useProject';
-
-interface Frame {
-  id: string;
-  timestamp: number;
-  originalTimestamp?: number;
-  thumbnail: string;
-}
+import { useSession } from '../../hooks/useSession';
+import { useFrames, type Frame } from '../../hooks/useFrames';
+import { useExport } from '../../hooks/useExport';
 
 interface TimelineCanvasProps {
-  currentProject: Project | null;
-  projects: Project[];
-  onProjectSelect: (project: Project) => void;
-  onNewProject: () => void;
-  onStartRecording: () => void;
+  onRecordingComplete: () => void;
 }
 
 export default function TimelineCanvas({ 
-  currentProject, 
-  projects, 
-  onProjectSelect,
-  onNewProject,
-  onStartRecording,
+  onRecordingComplete,
 }: TimelineCanvasProps) {
-  const [frames, setFrames] = useState<Frame[]>([
-    { id: '1', timestamp: 0, thumbnail: '' },
-    { id: '2', timestamp: 5, thumbnail: '' },
-    { id: '3', timestamp: 12, thumbnail: '' },
-    { id: '4', timestamp: 18, thumbnail: '' },
-    { id: '5', timestamp: 25, thumbnail: '' },
-    { id: '6', timestamp: 33, thumbnail: '' },
-    { id: '7', timestamp: 41, thumbnail: '' },
-    { id: '8', timestamp: 48, thumbnail: '' },
-    { id: '9', timestamp: 56, thumbnail: '' },
-    { id: '10', timestamp: 64, thumbnail: '' },
-    { id: '11', timestamp: 72, thumbnail: '' },
-    { id: '12', timestamp: 79, thumbnail: '' },
-    { id: '13', timestamp: 87, thumbnail: '' },
-    { id: '14', timestamp: 95, thumbnail: '' },
-    { id: '15', timestamp: 103, thumbnail: '' },
-    { id: '16', timestamp: 110, thumbnail: '' },
-  ]);
-  const [currentTime, setCurrentTime] = useState(42);
+  const { isRecording, sessionId, stopSession } = useSession();
+  const { frames, isLoading } = useFrames(sessionId);
+  const { exportToPowerPoint, isExporting } = useExport();
+  
+  const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [selectedFrames, setSelectedFrames] = useState<Frame[]>(frames);
-  const [isCapturing, setIsCapturing] = useState(false);
-  const [lastCapturedId, setLastCapturedId] = useState<string | null>(null);
+  const [selectedFrames, setSelectedFrames] = useState<Frame[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
-  const videoDuration = 120; // 2 minutes
+  const videoDuration = frames.length > 0 ? frames[frames.length - 1].timestamp : 120;
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [isDragging, setIsDragging] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
+
+  // Update selected frames when frames load
+  useEffect(() => {
+    if (frames.length > 0) {
+      setSelectedFrames(frames);
+    }
+  }, [frames]);
 
   // Auto-scroll to nearest frame when seeking
   useEffect(() => {
     if (selectedFrames.length === 0) return;
 
-    // Find closest frame to current time
     const closestFrame = selectedFrames.reduce((prev, curr) => {
       return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;
     });
 
-    // Scroll to that frame
     const frameElement = frameRefs.current[closestFrame.id];
     if (frameElement) {
       frameElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [currentTime, selectedFrames]);
+
+  const handleStopRecording = async () => {
+    try {
+      await stopSession();
+      setToast({ message: '録画を停止しました', type: 'success' });
+      setTimeout(() => setToast(null), 3000);
+    } catch (err) {
+      setToast({ message: `停止エラー: ${err}`, type: 'error' });
+      setTimeout(() => setToast(null), 3000);
+    }
+  };
+
+  const handleExport = async () => {
+    if (!sessionId) {
+      setToast({ message: 'セッションIDがありません', type: 'error' });
+      return;
+    }
+
+    try {
+      await exportToPowerPoint(sessionId);
+      setToast({ message: 'PowerPointを生成しました', type: 'success' });
+      setTimeout(() => setToast(null), 3000);
+    } catch (err) {
+      setToast({ message: `Export エラー: ${err}`, type: 'error' });
+      setTimeout(() => setToast(null), 3000);
+    }
+  };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -169,21 +171,28 @@ export default function TimelineCanvas({
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-4">
           <h1 className="text-4xl font-bold tracking-tight">FlowScriber</h1>
-          <ProjectSwitcher
-            currentProject={currentProject}
-            projects={projects}
-            onProjectSelect={onProjectSelect}
-            onNewProject={onNewProject}
-          />
+          {sessionId && (
+            <span className="text-sm text-text-tertiary">
+              Session: {sessionId.slice(0, 8)}...
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-4">
-          <div className="text-sm text-text-tertiary font-medium">
-            Press <kbd className="px-2 py-1 bg-white/5 border border-white/10 rounded text-text-secondary font-mono text-xs">⌘K</kbd> for commands
-          </div>
-          <Button onClick={onStartRecording} variant="secondary">
-            <Video className="w-5 h-5 inline mr-2" />
-            録画開始
-          </Button>
+          {isRecording && (
+            <Button onClick={handleStopRecording} variant="secondary">
+              <Pause className="w-5 h-5 inline mr-2" />
+              録画停止
+            </Button>
+          )}
+          {!isRecording && frames.length > 0 && (
+            <Button 
+              onClick={handleExport}
+              disabled={isExporting}
+            >
+              <Download className="w-5 h-5 inline mr-2" />
+              {isExporting ? 'Exporting...' : 'Export to PowerPoint'}
+            </Button>
+          )}
         </div>
       </div>
 
