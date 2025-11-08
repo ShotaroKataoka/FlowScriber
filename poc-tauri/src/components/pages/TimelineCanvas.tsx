@@ -213,16 +213,16 @@ export default function TimelineCanvas({
               
               {/* Progress with gradient */}
               <div 
-                className="absolute top-0 left-0 h-full bg-gradient-to-r from-accent via-accent-hover to-accent rounded-full shadow-[0_0_10px_rgba(255,153,0,0.5)] transition-all duration-150"
+                className={`absolute top-0 left-0 h-full bg-gradient-to-r from-accent via-accent-hover to-accent rounded-full shadow-[0_0_10px_rgba(255,153,0,0.5)] ${isDragging ? '' : 'transition-all duration-150'}`}
                 style={{ width: `${(currentTime / videoDuration) * 100}%` }}
               />
               
               {/* Scrubber */}
               <div
-                className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_2px_rgba(255,153,0,0.5)] cursor-pointer transition-all duration-150 will-change-transform ${
+                className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_2px_rgba(255,153,0,0.5)] cursor-pointer will-change-transform ${
                   isDragging 
                     ? 'scale-125 shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]'
-                    : 'hover:scale-125 active:scale-110 group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]'
+                    : 'hover:scale-125 active:scale-110 transition-all duration-150 group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]'
                 }`}
                 style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 10px)` }}
               />
@@ -234,9 +234,9 @@ export default function TimelineCanvas({
                 onMouseDown={(e) => {
                   setIsDragging(true);
                   const element = e.currentTarget;
+                  const rect = element.getBoundingClientRect(); // Cache rect once
                   
                   const updateTime = (clientX: number) => {
-                    const rect = element.getBoundingClientRect();
                     const x = clientX - rect.left;
                     const percentage = Math.max(0, Math.min(1, x / rect.width));
                     const newTime = percentage * videoDuration;
@@ -246,7 +246,7 @@ export default function TimelineCanvas({
                   updateTime(e.clientX);
                   
                   const handleMouseMove = (e: MouseEvent) => {
-                    updateTime(e.clientX);
+                    requestAnimationFrame(() => updateTime(e.clientX)); // Use RAF for smooth updates
                   };
                   
                   const handleMouseUp = () => {
