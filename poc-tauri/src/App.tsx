@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import CommandPalette from './components/common/CommandPalette';
+import Background from './components/common/Background';
 import EmptyState from './components/pages/EmptyState';
 import TimelineCanvas from './components/pages/TimelineCanvas';
 import RecordingPrep from './components/pages/RecordingPrep';
@@ -155,6 +156,7 @@ function App() {
       onCaptureFrame={handleCaptureFrame}
       onExport={handleExport}
     >
+      <Background />
       <div className="h-screen">
         {renderView()}
 
