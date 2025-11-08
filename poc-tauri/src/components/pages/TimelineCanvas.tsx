@@ -218,12 +218,9 @@ export default function TimelineCanvas({
               
               {/* Scrubber */}
               <div
-                className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_3px_rgba(255,153,0,0.3)] cursor-pointer hover:scale-125 active:scale-110 transition-all duration-150 will-change-transform group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_4px_rgba(255,153,0,0.5),0_0_20px_rgba(255,153,0,0.3)]"
+                className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_2px_rgba(255,153,0,0.5)] cursor-pointer hover:scale-125 active:scale-110 transition-all duration-150 will-change-transform group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]"
                 style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 10px)` }}
-              >
-                {/* Inner dot */}
-                <div className="absolute inset-0 m-auto w-2 h-2 bg-accent rounded-full" />
-              </div>
+              />
               
               {/* Draggable overlay */}
               <div
