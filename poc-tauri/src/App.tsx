@@ -3,16 +3,19 @@ import { invoke } from '@tauri-apps/api/core'
 import { startRecording as startMicRecording, stopRecording as stopMicRecording } from 'tauri-plugin-mic-recorder-api'
 import './App.css'
 
-interface ClickEvent {
-  timestamp: number
-  x: number
-  y: number
+interface SessionResult {
+  session_id: { 0: string }
+  video_path: string
+  clicks_path: string
+  audio_path: string | null
+  click_count: number
 }
 
 function App() {
   const [isRecording, setIsRecording] = useState(false)
   const [duration, setDuration] = useState(0)
-  const [clickCount, setClickCount] = useState(0)
+  const [sessionId, setSessionId] = useState<string | null>(null)
+  const [lastResult, setLastResult] = useState<SessionResult | null>(null)
   const [micEnabled, setMicEnabled] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -20,16 +23,8 @@ function App() {
     let interval: number | undefined
     
     if (isRecording) {
-      interval = setInterval(async () => {
+      interval = setInterval(() => {
         setDuration(prev => prev + 1)
-        
-        // Get click count
-        try {
-          const count = await invoke<number>('get_click_count')
-          setClickCount(count)
-        } catch (err) {
-          console.error('Failed to get click count:', err)
-        }
       }, 1000)
     }
     
@@ -40,51 +35,52 @@ function App() {
 
   const startRecording = async () => {
     try {
-      // Start screen recording
-      await invoke('start_screen_recording')
-      console.log('Screen recording started')
+      setError(null)
       
-      // Start click detection
-      await invoke('start_recording')
+      // Start session (includes screen recording and click detection)
+      const result = await invoke<{ 0: string }>('start_session')
+      console.log('Session started:', result)
+      setSessionId(result[0])
       
       if (micEnabled) {
         await startMicRecording()
-        console.log('Microphone recording started')
+        console.log('Mic recording started')
       }
       
       setIsRecording(true)
-      setClickCount(0)
-      setError(null)
-      console.log('Recording started')
+      setDuration(0)
     } catch (err) {
-      setError(String(err))
       console.error('Failed to start recording:', err)
+      setError(String(err))
     }
   }
 
   const stopRecording = async () => {
     try {
-      // Stop screen recording
-      const screenResult = await invoke<string>('stop_screen_recording')
-      console.log('Screen recording stopped:', screenResult)
+      setError(null)
       
-      // Stop click detection
-      const clicks = await invoke<ClickEvent[]>('stop_recording')
+      // Stop session
+      const result = await invoke<SessionResult>('stop_session')
+      console.log('Session stopped:', result)
+      setLastResult(result)
       
       if (micEnabled) {
-        const audioPath = await stopMicRecording()
-        console.log('Microphone recording stopped. Audio saved to:', audioPath)
+        await stopMicRecording()
+        console.log('Mic recording stopped')
       }
       
       setIsRecording(false)
-      setDuration(0)
-      setError(null)
-      console.log('Recording stopped. Clicks:', clicks)
-      console.log(`Total clicks: ${clicks.length}`)
+      setSessionId(null)
     } catch (err) {
-      setError(String(err))
       console.error('Failed to stop recording:', err)
+      setError(String(err))
     }
+  }
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
   return (
@@ -93,67 +89,61 @@ function App() {
       
       <div className="card">
         <div className="status">
-          {isRecording ? (
-            <div className="recording-indicator">
-              <span className="dot"></span>
-              Recording... {duration}s
-            </div>
-          ) : (
-            <div>Ready to record</div>
-          )}
+          <div className={`indicator ${isRecording ? 'recording' : ''}`} />
+          <span>{isRecording ? 'Recording' : 'Ready'}</span>
         </div>
-
+        
         {isRecording && (
-          <div className="stats">
-            <div className="stat">
-              <span className="stat-label">Clicks detected:</span>
-              <span className="stat-value">{clickCount}</span>
-            </div>
-            {micEnabled && (
-              <div className="stat">
-                <span className="stat-label">Microphone:</span>
-                <span className="stat-value mic-active">🎤 Active</span>
-              </div>
-            )}
+          <div className="timer">
+            {formatTime(duration)}
           </div>
         )}
-
+        
+        {sessionId && (
+          <div className="session-info">
+            Session: {sessionId}
+          </div>
+        )}
+        
+        <div className="controls">
+          {!isRecording ? (
+            <button onClick={startRecording} className="start-btn">
+              Start Recording
+            </button>
+          ) : (
+            <button onClick={stopRecording} className="stop-btn">
+              Stop Recording
+            </button>
+          )}
+        </div>
+        
+        <div className="settings">
+          <label>
+            <input
+              type="checkbox"
+              checked={micEnabled}
+              onChange={(e) => setMicEnabled(e.target.checked)}
+              disabled={isRecording}
+            />
+            Enable Microphone
+          </label>
+        </div>
+        
         {error && (
           <div className="error">
             Error: {error}
           </div>
         )}
-
-        <div className="controls">
-          {!isRecording ? (
-            <>
-              <label className="mic-toggle">
-                <input
-                  type="checkbox"
-                  checked={micEnabled}
-                  onChange={(e) => setMicEnabled(e.target.checked)}
-                />
-                <span>Enable Microphone</span>
-              </label>
-              <button onClick={startRecording} className="btn-start">
-                Start Recording
-              </button>
-            </>
-          ) : (
-            <button onClick={stopRecording} className="btn-stop">
-              Stop Recording
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="info">
-        <h3>PoC Features:</h3>
-        <ul>
-          <li>Screen Recording ✓ (ffmpeg)</li>
-          <li>Click Detection ✓</li>
-          <li>Microphone Recording ✓</li>
-        </ul>
+        
+        {lastResult && (
+          <div className="result">
+            <h3>Last Session Result</h3>
+            <p>Session ID: {lastResult.session_id[0]}</p>
+            <p>Clicks: {lastResult.click_count}</p>
+            <p>Video: {lastResult.video_path}</p>
+            <p>Clicks Data: {lastResult.clicks_path}</p>
+          </div>
+        )}
       </div>
     </div>
   )
