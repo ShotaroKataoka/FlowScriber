@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+@theme {
+  --color-bg-base: #0a0e14;
+  --color-bg-gradient-1: #1a1f2e;
+  --color-bg-gradient-2: #2a1f3e;
+  
+  --color-accent: #ff9900;
+  --color-accent-hover: #ffac31;
+  
+  --color-status-success: #00d9a3;
+  --color-status-error: #ff5757;
+  --color-status-info: #4a9eff;
+  --color-status-recording: #ff3b30;
+  
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #b4bcc8;
+  --color-text-tertiary: #6b7280;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -29,4 +47,13 @@ body {
   background-color: rgba(255, 255, 255, 0.1);
   transform: translateY(-2px);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(255, 59, 48, 0.6); }
+  50% { box-shadow: 0 0 40px rgba(255, 59, 48, 0.9); }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
 }

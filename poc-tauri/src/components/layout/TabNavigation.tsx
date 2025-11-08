@@ -24,13 +24,18 @@ export default function TabNavigation({ currentPage, onPageChange, hasSelectedPr
             disabled={tab.disabled}
             className={`
               flex-1 py-4 text-center font-medium transition-all duration-300
-              ${currentPage === tab.id 
-                ? 'bg-accent text-white shadow-glow-accent' 
-                : tab.disabled
-                  ? 'text-text-tertiary cursor-not-allowed'
-                  : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
+              ${tab.disabled
+                ? 'text-gray-600 cursor-not-allowed'
+                : 'hover:bg-white/5'
               }
             `}
+            style={currentPage === tab.id ? {
+              backgroundColor: '#ff9900',
+              color: '#ffffff',
+              boxShadow: '0 0 20px rgba(255, 153, 0, 0.3)',
+            } : tab.disabled ? {} : {
+              color: '#b4bcc8',
+            }}
           >
             {tab.label}
           </button>
