@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { invoke } from '@tauri-apps/api/tauri';
-import { convertFileSrc } from '@tauri-apps/api/tauri';
+
+// @ts-ignore
+const { invoke, convertFileSrc } = window.__TAURI__.core;
 
 export interface Frame {
   id: string;

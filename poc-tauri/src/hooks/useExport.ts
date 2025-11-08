@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { invoke } from '@tauri-apps/api/tauri';
-import { save } from '@tauri-apps/plugin-dialog';
+
+// @ts-ignore
+const { invoke } = window.__TAURI__.core;
+// @ts-ignore
+const { save } = window.__TAURI__.dialog;
 
 export function useExport() {
   const [isExporting, setIsExporting] = useState(false);

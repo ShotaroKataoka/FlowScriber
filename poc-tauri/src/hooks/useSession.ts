@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { invoke } from '@tauri-apps/api/tauri';
+
+// @ts-ignore
+const { invoke } = window.__TAURI__.core;
 
 interface SessionStatus {
   is_recording: boolean;
