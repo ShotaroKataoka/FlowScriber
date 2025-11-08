@@ -3,33 +3,33 @@
 ## Phase 1: バックエンド完成（1-2時間）
 
 ### 1.1 依存関係追加
-- [ ] `zip = "0.6"` を Cargo.toml に追加
-- [ ] `walkdir = "2.3"` を Cargo.toml に追加
-- [ ] ビルド確認
+- [x] `zip = "0.6"` を Cargo.toml に追加
+- [x] `walkdir = "2.3"` を Cargo.toml に追加
+- [x] ビルド確認
 
 ### 1.2 PowerPointGenerator実装
-- [ ] `poc-tauri/src-tauri/src/core/pptx_generator.rs` 作成
-- [ ] PoCコードをクリーンアップして移植
-- [ ] エラーハンドリング強化
-- [ ] テンプレートパス解決
+- [x] `poc-tauri/src-tauri/src/core/pptx_generator.rs` 作成
+- [x] PoCコードをクリーンアップして移植
+- [x] エラーハンドリング強化
+- [x] テンプレートパス解決
 - [ ] ユニットテスト
 
 ### 1.3 Exportコマンド実装
-- [ ] `poc-tauri/src-tauri/src/commands/export.rs` 作成
-- [ ] `export_to_powerpoint` コマンド実装
-- [ ] セッションからフレーム取得
-- [ ] PowerPointGenerator呼び出し
-- [ ] エラーハンドリング
+- [x] `poc-tauri/src-tauri/src/commands/export.rs` 作成
+- [x] `export_to_powerpoint` コマンド実装
+- [x] セッションからフレーム取得
+- [x] PowerPointGenerator呼び出し
+- [x] エラーハンドリング
 
 ### 1.4 テンプレート配置
-- [ ] `poc-tauri/src-tauri/templates/` ディレクトリ作成
-- [ ] ダークテーマテンプレートをコピー
-- [ ] ビルド時に含める設定
+- [x] `poc-tauri/src-tauri/templates/` ディレクトリ作成
+- [x] ダークテーマテンプレートをコピー
+- [x] ビルド時に含める設定
 
 ### 1.5 lib.rs更新
-- [ ] `mod core::pptx_generator` 追加
-- [ ] `mod commands::export` 追加
-- [ ] `export_to_powerpoint` をinvoke_handlerに登録
+- [x] `mod core::pptx_generator` 追加
+- [x] `mod commands::export` 追加
+- [x] `export_to_powerpoint` をinvoke_handlerに登録
 
 ---
 
