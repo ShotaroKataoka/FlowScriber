@@ -66,14 +66,6 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
           <Square className="w-5 h-5 inline mr-2" />
           停止
         </Button>
-
-        {/* Keyboard hint */}
-        <p className="text-text-tertiary text-sm mt-6">
-          <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Space</kbd>
-          または
-          <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Esc</kbd>
-          で停止
-        </p>
       </Card>
 
       {/* Corner status indicator */}

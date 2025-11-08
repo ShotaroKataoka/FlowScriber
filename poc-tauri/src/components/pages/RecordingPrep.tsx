@@ -49,7 +49,7 @@ export default function RecordingPrep({ projectName, onStart, onCancel }: Record
             </li>
             <li className="flex items-start gap-2">
               <span className="text-accent">•</span>
-              <span>録画中は<kbd className="px-1.5 py-0.5 bg-white/10 rounded text-xs">Space</kbd>または<kbd className="px-1.5 py-0.5 bg-white/10 rounded text-xs">Esc</kbd>で停止できます</span>
+              <span>録画を停止するには、録画画面の「停止」ボタンをクリックしてください</span>
             </li>
           </ul>
         </div>
