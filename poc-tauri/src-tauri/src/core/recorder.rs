@@ -48,6 +48,7 @@ impl ScreenRecorder {
                 "-y",  // 上書き
                 file_path.to_str().unwrap(),
             ])
+            .stdin(std::process::Stdio::piped())  // stdinをパイプに設定
             .spawn()
             .context("Failed to start ffmpeg")?;
 
@@ -71,21 +72,33 @@ impl ScreenRecorder {
             anyhow::bail!("Not recording");
         }
 
-        // ffmpegプロセスを停止（Ctrl+C相当）
+        // ffmpegプロセスを停止
         if let Some(mut child) = self.ffmpeg_process.take() {
-            // macOSではSIGINTを送信してffmpegを正常終了させる
-            #[cfg(target_os = "macos")]
-            {
-                use std::process::Command as SysCommand;
-                let pid = child.id();
-                SysCommand::new("kill")
-                    .args(["-INT", &pid.to_string()])
-                    .output()
-                    .context("Failed to send SIGINT to ffmpeg")?;
+            // qキーを送信してffmpegを正常終了させる
+            // ffmpegは標準入力で'q'を受け取ると正常終了する
+            if let Some(mut stdin) = child.stdin.take() {
+                use std::io::Write;
+                let _ = stdin.write_all(b"q");
+                let _ = stdin.flush();
             }
             
-            // プロセスの終了を待つ
-            child.wait().context("Failed to wait for ffmpeg")?;
+            // プロセスの終了を待つ（最大5秒）
+            use std::time::Duration;
+            use std::thread;
+            
+            for _ in 0..50 {
+                match child.try_wait() {
+                    Ok(Some(_)) => break,
+                    Ok(None) => thread::sleep(Duration::from_millis(100)),
+                    Err(e) => {
+                        eprintln!("Error waiting for ffmpeg: {}", e);
+                        break;
+                    }
+                }
+            }
+            
+            // まだ終了していない場合は強制終了
+            let _ = child.kill();
         }
 
         // 録画時間を計算

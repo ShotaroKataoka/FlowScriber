@@ -57,8 +57,8 @@ fn get_click_count(state: State<Mutex<RecordingState>>) -> Result<usize, String>
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // 録画ファイルの保存先ディレクトリ
-    let output_dir = PathBuf::from("./recordings");
+    // 録画ファイルの保存先ディレクトリ（プロジェクトルート）
+    let output_dir = PathBuf::from("../recordings");
     std::fs::create_dir_all(&output_dir).unwrap();
 
     tauri::Builder::default()

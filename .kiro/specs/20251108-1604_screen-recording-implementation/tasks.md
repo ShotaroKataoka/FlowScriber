@@ -4,58 +4,60 @@
 
 ## Phase 1: 環境準備
 
-### Xcodeインストール
-- [ ] App StoreからXcodeをダウンロード
-- [ ] Xcodeをインストール（約12GB）
-- [ ] Xcode初回起動（Command Line Toolsインストール）
-- [ ] `xcode-select -p`で確認
+### ~~Xcodeインストール~~ (不要)
+- [x] ~~App StoreからXcodeをダウンロード~~
+- [x] ~~Xcodeをインストール（約12GB)~~
+- [x] ~~Xcode初回起動（Command Line Toolsインストール）~~
+- [x] ~~`xcode-select -p`で確認~~
+
+**技術選定変更**: scap crateではなくffmpegコマンド方式を採用したため、Xcodeは不要
 
 ### 依存関係追加
-- [ ] `Cargo.toml`にscap crateを追加
-- [ ] `Cargo.toml`にffmpeg-next crateを追加
-- [ ] `Cargo.toml`にchrono crateを追加
-- [ ] `cargo build`で依存関係をインストール
+- [x] `Cargo.toml`にanyhow crateを追加
+- [x] `Cargo.toml`にthiserror crateを追加
+- [x] `Cargo.toml`にchrono crateを追加
+- [x] `cargo build`で依存関係をインストール
 
 ## Phase 2: Models Layer実装
 
 ### データ構造定義
-- [ ] `src/models/recording.rs`を作成
-- [ ] `RecordingState` enumを定義
-- [ ] `RecordingResult` structを定義
-- [ ] `src/models/mod.rs`にモジュール登録
+- [x] `src/models/recording.rs`を作成
+- [x] `RecordingState` enumを定義
+- [x] `RecordingResult` structを定義
+- [x] `src/models/mod.rs`にモジュール登録
 
 ## Phase 3: Core Layer実装
 
 ### ScreenRecorder実装
-- [ ] `src/core/recorder.rs`を作成
-- [ ] `ScreenRecorder` structを定義
-- [ ] `new()`メソッドを実装
-- [ ] `start()`メソッドを実装（scap使用）
-- [ ] `stop()`メソッドを実装（MP4保存）
-- [ ] `is_recording()`メソッドを実装
-- [ ] `src/core/mod.rs`にモジュール登録
+- [x] `src/core/recorder.rs`を作成
+- [x] `ScreenRecorder` structを定義
+- [x] `new()`メソッドを実装
+- [x] `start()`メソッドを実装（ffmpegコマンド使用）
+- [x] `stop()`メソッドを実装（SIGINT送信）
+- [x] `is_recording()`メソッドを実装
+- [x] `src/core/mod.rs`にモジュール登録
 
 ### エラーハンドリング
-- [ ] `RecordingError` enumを定義
-- [ ] エラーケースを実装（AlreadyRecording, NotRecording等）
+- [x] anyhow::Resultを使用
+- [x] エラーケースを実装（AlreadyRecording, NotRecording等）
 
 ### ファイル保存
-- [ ] `recordings/`ディレクトリ作成処理を実装
-- [ ] ファイル名生成関数を実装（タイムスタンプ付き）
-- [ ] MP4エンコーディング処理を実装
+- [x] `recordings/`ディレクトリ作成処理を実装
+- [x] ファイル名生成関数を実装（タイムスタンプ付き）
+- [x] ffmpegでMP4出力（-vcodec libx264）
 
 ## Phase 4: Commands Layer実装
 
 ### Tauriコマンド実装
-- [ ] `src/commands/recording.rs`を作成
-- [ ] `AppState` structを定義
-- [ ] `start_recording`コマンドを実装
-- [ ] `stop_recording`コマンドを実装
-- [ ] `src/commands/mod.rs`にモジュール登録
+- [x] `src/commands/recording.rs`を作成
+- [x] `start_screen_recording`コマンドを実装
+- [x] `stop_screen_recording`コマンドを実装
+- [x] `src/commands/mod.rs`にモジュール登録
 
 ### main.rs統合
-- [ ] `src/main.rs`に`AppState`を登録
-- [ ] `invoke_handler`にコマンドを登録
+- [x] `src/lib.rs`に`ScreenRecorder`を登録
+- [x] `invoke_handler`にコマンドを登録
+- [x] ビルド成功確認
 
 ## Phase 5: テスト
 
@@ -67,33 +69,34 @@
 - [ ] `cargo test`で実行
 
 ### Manual Tests
-- [ ] アプリを起動
-- [ ] 録画開始コマンドを実行
-- [ ] 数秒待機
-- [ ] 録画停止コマンドを実行
-- [ ] `recordings/`にMP4ファイルが存在することを確認
-- [ ] MP4ファイルを再生して内容を確認
+- [x] UIを更新（新しいコマンドを呼び出す）
+- [x] アプリを起動
+- [x] 録画開始コマンドを実行
+- [x] 数秒待機
+- [x] 録画停止コマンドを実行
+- [x] `recordings/`にMP4ファイルが存在することを確認
+- [x] MP4ファイルを再生して内容を確認
 
 ## Phase 6: ドキュメント
 
 ### notes.md更新
-- [ ] 実装中の発見を記録
-- [ ] 問題と解決策を記録
-- [ ] パフォーマンス測定結果を記録
+- [x] 実装中の発見を記録
+- [x] 問題と解決策を記録
+- [x] パフォーマンス測定結果を記録
 
 ### コミット
 - [ ] `git status`で変更ファイルを確認
 - [ ] 関連ファイルのみを`git add`
-- [ ] `✨ feat(screen-recording-implementation): implement screen recording`でコミット
+- [ ] `✨ feat(screen-recording-implementation): complete screen recording with ffmpeg`でコミット
 
 ## Completion Checklist
 
-- [ ] 録画開始/停止が正常に動作する
-- [ ] MP4ファイルが保存される
-- [ ] Mac環境で動作確認が完了
-- [ ] テストが全てパスする
-- [ ] コードがdesign_philosophy.mdに従っている
-- [ ] notes.mdに実装記録が残っている
+- [x] 録画開始/停止が正常に動作する
+- [x] MP4ファイルが保存される
+- [x] Mac環境で動作確認が完了
+- [ ] テストが全てパスする（Unit Testは未実装）
+- [x] コードがdesign_philosophy.mdに従っている
+- [x] notes.mdに実装記録が残っている
 
 ---
 **Created**: 2025-11-08

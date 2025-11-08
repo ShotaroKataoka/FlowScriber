@@ -9,41 +9,34 @@
 
 ## Log
 
-### [2025-11-08 16:18] 技術選定とffmpegコマンド方式実装完了
+### [2025-11-08 16:27] 画面録画実装完了！
 
-**技術選定の経緯**:
-
-最初はscap crateを検討したが、重要な問題を発見：
-- scapはフレームキャプチャのみ（動画ファイル保存機能なし）
-- MP4保存にはvideo-rs（ffmpegライブラリ）が必要
-- video-rsもffmpegライブラリへの依存が必要
-
-**最終成果物の要件**:
-- DMG/MSIインストーラーでの配布
-- 外部依存の最小化が望ましい
-- しかし、どの方法でもffmpegは必要
-
-**選択した方針**:
-- 小SPEC-4: ffmpegコマンド方式で実装（最速で動作確認）
-- Phase 3: 配布方法を再検討（バイナリ同梱 or video-rs移行）
-- YAGNI原則に従い、早すぎる最適化を避ける
+**動作確認成功**:
+- ✅ 録画開始/停止が正常に動作
+- ✅ MP4ファイルが保存される（3.8MB）
+- ✅ 録画内容が正常に再生可能
 
 **実装内容**:
-- `core/recorder.rs`: ffmpegコマンドでプロセス起動
+- ffmpegコマンド方式で実装
 - macOS: `-f avfoundation -i 1` で画面キャプチャ
 - 30fps、H.264エンコード、MP4出力
-- SIGINT送信で正常終了
+- 標準入力に`q`を送信して正常終了
 
-**確認事項**:
-- ✅ ffmpegインストール済み（v7.1.1）
-- ✅ ビルド成功
-- ⏳ 動作確認（次のステップ）
+**解決した問題**:
+1. **Stop Recordingが反応しない**: SIGINTではなく、標準入力に`q`を送信する方式に変更
+2. **アプリが再起動する**: 録画ファイルの保存先を`src-tauri/`の外（`../recordings/`）に変更
 
-**クロスプラットフォーム対応**:
-- Windows: `-f gdigrab -i desktop`
-- Linux: `-f x11grab -i :0.0`
-- 現時点ではmacOSのみ実装（YAGNI）
+**技術選定の結論**:
+- scap + video-rsではなく、ffmpegコマンド方式を採用
+- 理由: 最速で動作確認でき、クロスプラットフォーム対応可能
+- 配布時の対応は Phase 3 で決定（ffmpegバイナリ同梱 or video-rs移行）
 
-**次のステップ**: アプリ起動して録画テスト
+**成果物**:
+- `core/recorder.rs`: ScreenRecorder実装
+- `commands/recording.rs`: Tauriコマンド
+- `models/recording.rs`: データ構造
+- 録画ファイル: `poc-tauri/recordings/recording_20251108_162621.mp4`
+
+**次のステップ**: 小SPEC-5（クリック検知完全実装）
 
 
