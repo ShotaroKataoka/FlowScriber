@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import Background from './components/common/Background';
 import EmptyState from './components/pages/EmptyState';
+import RecordingScreen from './components/pages/RecordingScreen';
 import TimelineCanvas from './components/pages/TimelineCanvas';
 
-type View = 'empty' | 'timeline';
+type View = 'empty' | 'recording' | 'timeline';
 
 function App() {
   const [currentView, setCurrentView] = useState<View>('empty');
 
   const handleRecordingStarted = () => {
+    setCurrentView('recording');
+  };
+
+  const handleRecordingStop = () => {
     setCurrentView('timeline');
   };
 
@@ -20,6 +25,8 @@ function App() {
     switch (currentView) {
       case 'empty':
         return <EmptyState onRecordingStarted={handleRecordingStarted} />;
+      case 'recording':
+        return <RecordingScreen onStop={handleRecordingStop} />;
       case 'timeline':
         return <TimelineCanvas onRecordingComplete={handleRecordingComplete} />;
     }
