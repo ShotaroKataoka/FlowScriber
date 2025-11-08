@@ -1,6 +1,14 @@
 use crate::models::session::{SessionId, SessionResult};
 use crate::AppState;
+use serde::Serialize;
 use tauri::State;
+
+#[derive(Serialize)]
+pub struct SessionStatus {
+    is_recording: bool,
+    session_id: Option<String>,
+    click_count: usize,
+}
 
 #[tauri::command]
 pub async fn start_session(state: State<'_, AppState>) -> Result<SessionId, String> {
@@ -15,7 +23,11 @@ pub async fn stop_session(state: State<'_, AppState>) -> Result<SessionResult, S
 }
 
 #[tauri::command]
-pub fn get_session_status(state: State<'_, AppState>) -> Result<bool, String> {
+pub fn get_session_status(state: State<'_, AppState>) -> Result<SessionStatus, String> {
     let manager = state.session_manager.lock().unwrap();
-    Ok(manager.is_active())
+    Ok(SessionStatus {
+        is_recording: manager.is_active(),
+        session_id: manager.get_session_id().map(|id| id.to_string()),
+        click_count: 0, // TODO: implement click counting
+    })
 }
