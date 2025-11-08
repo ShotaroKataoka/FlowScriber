@@ -1,11 +1,15 @@
 import { useState } from 'react';
 import CommandPalette from './components/common/CommandPalette';
 import TimelineCanvas from './components/pages/TimelineCanvas';
+import RecordingScreen from './components/pages/RecordingScreen';
 import Modal from './components/common/Modal';
 import Button from './components/common/Button';
 import type { Project } from './hooks/useProject';
 
+type View = 'timeline' | 'recording';
+
 function App() {
+  const [currentView, setCurrentView] = useState<View>('timeline');
   const [projects, setProjects] = useState<Project[]>([
     { id: '1', name: 'Demo Recording', createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), videoPath: '' },
     { id: '2', name: 'Tutorial Video', createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(), videoPath: '' },
@@ -16,7 +20,11 @@ function App() {
   const [newProjectName, setNewProjectName] = useState('');
 
   const handleNewRecording = () => {
-    console.log('New recording');
+    setCurrentView('recording');
+  };
+
+  const handleStopRecording = () => {
+    setCurrentView('timeline');
   };
 
   const handleCaptureFrame = () => {
@@ -54,17 +62,23 @@ function App() {
       onExport={handleExport}
     >
       <div className="h-screen">
-        <TimelineCanvas 
-          currentProject={selectedProject}
-          projects={projects}
-          onProjectSelect={setSelectedProject}
-          onNewProject={() => setIsNewProjectModalOpen(true)}
-        />
+        {currentView === 'recording' ? (
+          <RecordingScreen onStop={handleStopRecording} />
+        ) : (
+          <TimelineCanvas 
+            currentProject={selectedProject}
+            projects={projects}
+            onProjectSelect={setSelectedProject}
+            onNewProject={() => setIsNewProjectModalOpen(true)}
+          />
+        )}
         
-        {/* Hint */}
-        <div className="fixed bottom-4 right-4 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg px-4 py-2 text-sm text-text-secondary">
-          Press <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Cmd</kbd> + <kbd className="px-2 py-1 bg-white/10 rounded mx-1">K</kbd> for commands
-        </div>
+        {/* Hint - only show on timeline */}
+        {currentView === 'timeline' && (
+          <div className="fixed bottom-4 right-4 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg px-4 py-2 text-sm text-text-secondary">
+            Press <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Cmd</kbd> + <kbd className="px-2 py-1 bg-white/10 rounded mx-1">K</kbd> for commands
+          </div>
+        )}
 
         {/* New Project Modal */}
         <Modal isOpen={isNewProjectModalOpen} onClose={() => setIsNewProjectModalOpen(false)}>
