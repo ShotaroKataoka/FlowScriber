@@ -5,47 +5,47 @@
 ## Phase 1: Foundation（基盤）
 
 ### 1.1 Color System
-- [ ] Update tailwind.config.js with new color palette
-- [ ] Add gradient colors (bg-gradient-1, bg-gradient-2)
-- [ ] Add glass effect colors
-- [ ] Add glow effect utilities
+- [x] Update tailwind.config.js with new color palette
+- [x] Add gradient colors (bg-gradient-1, bg-gradient-2)
+- [x] Add glass effect colors
+- [x] Add glow effect utilities
 
 ### 1.2 Background
-- [ ] Create Background component with mesh gradient
-- [ ] Add animated gradient orbs (optional)
-- [ ] Integrate into AppLayout
+- [x] Create Background component with mesh gradient
+- [x] Add animated gradient orbs (optional)
+- [x] Integrate into AppLayout
 
 ### 1.3 Typography
-- [ ] Update font sizes and weights
-- [ ] Add line-height utilities
-- [ ] Test readability on dark background
+- [x] Update font sizes and weights
+- [x] Add line-height utilities
+- [x] Test readability on dark background
 
 ### 1.4 Glass Card Component
-- [ ] Update Card component with stronger glass effect
-- [ ] Add hover lift animation
-- [ ] Add shadow transitions
-- [ ] Test backdrop-blur performance
+- [x] Update Card component with stronger glass effect
+- [x] Add hover lift animation
+- [x] Add shadow transitions
+- [x] Test backdrop-blur performance
 
 ## Phase 2: Core Components（コアコンポーネント）
 
 ### 2.1 Button Redesign
-- [ ] Add shine effect on hover
-- [ ] Implement lift animation
-- [ ] Add glow shadow for primary variant
-- [ ] Add active state (scale down)
-- [ ] Test all variants (primary, secondary)
+- [x] Add shine effect on hover
+- [x] Implement lift animation
+- [x] Add glow shadow for primary variant
+- [x] Add active state (scale down)
+- [x] Test all variants (primary, secondary)
 
 ### 2.2 Input Redesign
-- [ ] Add focus glow effect
-- [ ] Improve placeholder styling
-- [ ] Add smooth transitions
+- [x] Add focus glow effect
+- [x] Improve placeholder styling
+- [x] Add smooth transitions
 - [ ] Test keyboard navigation
 
 ### 2.3 Modal Redesign
-- [ ] Add fade-in animation for backdrop
-- [ ] Add scale-in animation for content
-- [ ] Improve backdrop blur
-- [ ] Add close animation
+- [x] Add fade-in animation for backdrop
+- [x] Add scale-in animation for content
+- [x] Improve backdrop blur
+- [x] Add close animation
 
 ### 2.4 Checkbox Redesign
 - [ ] Add checkmark animation

@@ -22,11 +22,11 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-md animate-fade-in"
       onClick={onClose}
     >
       <div 
-        className="glass-card p-6 max-w-4xl max-h-[90vh] overflow-auto"
+        className="bg-white/8 backdrop-blur-xl border border-white/12 rounded-2xl p-8 shadow-2xl max-w-2xl w-full mx-4 animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {children}

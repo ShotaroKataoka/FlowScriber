@@ -15,7 +15,7 @@ export default function TabNavigation({ currentPage, onPageChange, hasSelectedPr
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-bg-secondary border-t border-white/10">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white/5 backdrop-blur-xl border-t border-white/10">
       <div className="flex">
         {tabs.map((tab) => (
           <button
@@ -23,12 +23,12 @@ export default function TabNavigation({ currentPage, onPageChange, hasSelectedPr
             onClick={() => !tab.disabled && onPageChange(tab.id)}
             disabled={tab.disabled}
             className={`
-              flex-1 py-4 text-center transition-all duration-300
+              flex-1 py-4 text-center font-medium transition-all duration-300
               ${currentPage === tab.id 
-                ? 'bg-accent text-white' 
+                ? 'bg-accent text-white shadow-glow-accent' 
                 : tab.disabled
                   ? 'text-text-tertiary cursor-not-allowed'
-                  : 'text-text-secondary hover:bg-white/5'
+                  : 'text-text-secondary hover:bg-white/5 hover:text-text-primary'
               }
             `}
           >

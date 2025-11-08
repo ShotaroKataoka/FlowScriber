@@ -11,11 +11,11 @@ export default function Button({
   className = '',
   ...props 
 }: ButtonProps) {
-  const baseStyles = 'px-6 py-3 rounded-lg transition-all duration-300 font-medium disabled:opacity-50 disabled:cursor-not-allowed';
+  const baseStyles = 'relative overflow-hidden px-6 py-3 rounded-lg font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 active:translate-y-0 active:scale-98';
   
   const variantStyles = {
-    primary: 'bg-accent hover:bg-accent-hover active:bg-accent-pressed text-white',
-    secondary: 'bg-white/5 hover:bg-white/10 border border-white/10 text-text-primary',
+    primary: 'bg-accent hover:bg-accent-hover text-white shadow-md hover:shadow-lg hover:shadow-accent/50',
+    secondary: 'bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-text-primary backdrop-blur-xl',
   };
 
   return (
@@ -23,7 +23,10 @@ export default function Button({
       className={`${baseStyles} ${variantStyles[variant]} ${className}`}
       {...props}
     >
-      {children}
+      <span className="relative z-10">{children}</span>
+      {variant === 'primary' && (
+        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+      )}
     </button>
   );
 }
