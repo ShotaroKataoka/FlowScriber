@@ -304,3 +304,66 @@ match event.event_type {
 - アプリを起動してテスト
 - キーボード入力中の動作確認
 - クラッシュしないことを確認
+
+
+### [2025-11-08 17:46] キーボードイベントフィルタリングも失敗
+
+**テスト結果**:
+- キーボードイベントをフィルタリングしてもクラッシュ
+- コールバック内でのフィルタリングでは不十分
+
+**根本原因の再分析**:
+- rdevの`listen()`関数がイベントを受け取った時点で`string_from_code`を呼び出している
+- コールバック内でフィルタリングしても、rdev内部で既に`TSMGetInputSourceProperty`が呼び出されている
+- つまり、rdevの内部実装自体に問題がある
+
+**クラッシュログ**:
+```
+Thread 13519597 (faulting):
+rdev::macos::keyboard::Keyboard::string_from_code
+TSMGetInputSourceProperty
+islGetInputSourceListWithAdditions
+_dispatch_assert_queue_fail  ← クラッシュ
+```
+
+**結論**:
+- rdev 0.5.3でも解決しない
+- キーボードイベントフィルタリングでも解決しない
+- **rdevを使用する限り、macOSでのクラッシュは避けられない**
+
+**次のステップ**:
+- rdevを完全に諦める
+- mouceへの移行を実施
+- mouceはマウス専用ライブラリなので、キーボードイベント処理がない
+
+
+### [2025-11-08 17:50] mouceへの移行完了
+
+**実装内容**:
+- rdevを完全に削除
+- mouceに移行（マウス専用ライブラリ）
+- `click_detector.rs`を全面的に書き換え
+
+**変更内容**:
+1. **Cargo.toml**: `rdev = "0.5.3"` → `mouce = "0.3.0"`
+2. **click_detector.rs**: mouceのAPIに完全移行
+   - `Mouse::new()`でマウスインスタンス作成
+   - `mouse.hook(callback)`でイベントリスニング
+   - `MouseEvent::Press`でクリック検知
+   - `mouse.get_position()`で座標取得
+   - `mouse.unhook_all()`でクリーンアップ
+
+**mouceの利点**:
+- マウス専用ライブラリ（キーボードイベント処理なし）
+- `TSMGetInputSourceProperty`を呼び出さない
+- クロスプラットフォーム対応（Windows, macOS, Linux）
+- シンプルなAPI
+
+**ビルド結果**:
+- ビルド成功
+- 警告: `unused import: MouseButton`（使用していないimport）
+
+**次のステップ**:
+- アプリを起動してテスト
+- キーボード入力中の動作確認
+- クラッシュしないことを確認

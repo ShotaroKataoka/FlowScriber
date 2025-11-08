@@ -26,23 +26,6 @@ FlowScriberは小〜中規模のデスクトップアプリケーションです
 - コア機能は安定
 - 将来的にAI機能追加の可能性
 
-### 不採用の設計パターンと理由
-
-❌ **Clean Architecture**: オーバーエンジニアリング
-- 小規模プロジェクトには重すぎる
-- 抽象化レイヤーが多すぎる（Entity, UseCase, Gateway, Presenter...）
-- 開発速度が落ちる
-
-❌ **DDD (Domain-Driven Design)**: 不要
-- ドメインロジックが複雑ではない
-- エンティティ、集約、リポジトリパターンは過剰
-- ユビキタス言語の必要性が低い
-
-❌ **Hexagonal Architecture**: 過剰
-- ポート/アダプターパターンは不要
-- 外部システム連携が少ない
-- 抽象化のコストが高い
-
 ---
 
 ## Architecture: 3-Layer Simplicity
