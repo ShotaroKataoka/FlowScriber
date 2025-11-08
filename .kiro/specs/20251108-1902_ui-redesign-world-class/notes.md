@@ -247,3 +247,19 @@ SPA化により、ページ遷移ベースの旧実装が不要になった。
 - Phase 6.3: Final touches
 
 **Related commit**: `9483a5d` - "♿ feat(ui-redesign-world-class): add accessibility improvements"
+
+
+### [2025-11-08 20:22] シークバー反応速度改善
+
+**問題**: シークバーのドラッグ時の反応が遅い
+
+**原因**: プログレスバーに`transition-all`が設定されていたため、ドラッグ中もアニメーションが発生
+
+**解決策**:
+- プログレスバーから`transition-all`を削除
+- スクラバーは`transition-transform`のみ（ホバー時のスケールのみアニメーション）
+- ドラッグ時は即座に反映されるように
+
+**結果**: シークが即座に反応するようになった
+
+**Related commit**: `64f5555` - "🎯 perf(ui-redesign-world-class): improve seekbar responsiveness"

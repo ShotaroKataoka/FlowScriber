@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Plus, Video, X } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
@@ -41,6 +41,23 @@ export default function TimelineCanvas({
   const [isCapturing, setIsCapturing] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const videoDuration = 120; // 2 minutes
+  const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+
+  // Auto-scroll to nearest frame when seeking
+  useEffect(() => {
+    if (selectedFrames.length === 0) return;
+
+    // Find closest frame to current time
+    const closestFrame = selectedFrames.reduce((prev, curr) => {
+      return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;
+    });
+
+    // Scroll to that frame
+    const frameElement = frameRefs.current[closestFrame.id];
+    if (frameElement) {
+      frameElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [currentTime, selectedFrames]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -191,6 +208,7 @@ export default function TimelineCanvas({
             {selectedFrames.map((frame, index) => (
               <div
                 key={frame.id}
+                ref={(el) => (frameRefs.current[frame.id] = el)}
                 className="group bg-white/5 hover:bg-white/10 rounded-lg p-3 transition-all duration-300 relative hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2),0_0_20px_rgba(255,255,255,0.05)] animate-fade-in"
                 style={{ animationDelay: `${index * 50}ms` }}
               >
