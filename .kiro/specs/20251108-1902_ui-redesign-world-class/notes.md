@@ -343,3 +343,36 @@ const closestFrame = selectedFrames.reduce((prev, curr) => {
 **結果**: ヘッダーがスッキリし、ヒントも自然に配置された
 
 **Related commit**: `330d0c4` - "🧹 cleanup(ui-redesign-world-class): remove duplicate export button"
+
+
+### [2025-11-08 21:22] メッシュグラデーション背景実装
+
+**研究結果**:
+- 2025年のトレンド: Gradient Revolution
+- メッシュグラデーションは「戦略的・感情的」な要素
+- Stripe、Cursor、OpenAI、Linearなどが採用
+
+**実装内容**:
+1. **4つの放射状グラデーションオーブ**:
+   - Purple-Blue (左上): 落ち着いた未来的
+   - Orange-Red (右): エネルギッシュ
+   - Cyan-Teal (左下): 爽やか
+   - Pink-Purple (右下): クリエイティブ
+
+2. **アニメーション**:
+   - 各オーブが20-30秒周期でゆっくり浮遊
+   - 微妙な拡大縮小と移動
+   - 逆方向のアニメーションで自然な動き
+
+3. **テクスチャ**:
+   - グレインテクスチャで深みを追加
+   - 不透明度を調整して派手すぎないように
+
+**設計判断**:
+- 控えめな不透明度（20-30%）でGlassmorphismを引き立てる
+- 大きなblur（100-120px）で柔らかい印象
+- ダークベース（#0a0e14）で視認性を確保
+
+**結果**: 「ただの黒い背景」から「深みと個性のある背景」へ
+
+**Related commit**: `0806096` - "✨ feat(ui-redesign-world-class): implement mesh gradient background"
