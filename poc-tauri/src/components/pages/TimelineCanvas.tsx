@@ -55,6 +55,7 @@ export default function TimelineCanvas({
   const videoDuration = 120; // 2 minutes
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [isDragging, setIsDragging] = useState(false);
+  const [isClicking, setIsClicking] = useState(false);
 
   // Auto-scroll to nearest frame when seeking
   useEffect(() => {
@@ -213,7 +214,7 @@ export default function TimelineCanvas({
               
               {/* Progress with gradient */}
               <div 
-                className={`absolute top-0 left-0 h-full bg-gradient-to-r from-accent via-accent-hover to-accent rounded-full shadow-[0_0_10px_rgba(255,153,0,0.5)] ${isDragging ? '' : 'transition-all duration-150'}`}
+                className={`absolute top-0 left-0 h-full bg-gradient-to-r from-accent via-accent-hover to-accent rounded-full shadow-[0_0_10px_rgba(255,153,0,0.5)] ${isDragging ? '' : 'transition-all duration-200'}`}
                 style={{ width: `${(currentTime / videoDuration) * 100}%` }}
               />
               
@@ -232,21 +233,26 @@ export default function TimelineCanvas({
                 className="absolute inset-0 cursor-pointer"
                 style={{ margin: '-12px 0', padding: '12px 0' }}
                 onMouseDown={(e) => {
-                  setIsDragging(true);
                   const element = e.currentTarget;
-                  const rect = element.getBoundingClientRect(); // Cache rect once
+                  const rect = element.getBoundingClientRect();
+                  const startX = e.clientX;
+                  let hasMoved = false;
                   
                   const updateTime = (clientX: number) => {
                     const x = clientX - rect.left;
                     const percentage = Math.max(0, Math.min(1, x / rect.width));
                     const newTime = percentage * videoDuration;
-                    setCurrentTime(Math.round(newTime * 10) / 10); // 0.1秒精度
+                    setCurrentTime(Math.round(newTime * 10) / 10);
                   };
                   
                   updateTime(e.clientX);
                   
                   const handleMouseMove = (e: MouseEvent) => {
-                    requestAnimationFrame(() => updateTime(e.clientX)); // Use RAF for smooth updates
+                    if (!hasMoved && Math.abs(e.clientX - startX) > 2) {
+                      hasMoved = true;
+                      setIsDragging(true);
+                    }
+                    requestAnimationFrame(() => updateTime(e.clientX));
                   };
                   
                   const handleMouseUp = () => {
