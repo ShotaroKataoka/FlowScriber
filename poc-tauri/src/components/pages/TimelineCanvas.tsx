@@ -314,18 +314,23 @@ export default function TimelineCanvas({
                     <span className="text-xs">▶</span>
                   </button>
                   
-                  {frame.originalTimestamp !== undefined && (
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
+                  {/* Always reserve space for apply button */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (frame.originalTimestamp !== undefined) {
                         applyAdjustment(frame.id);
-                      }}
-                      className="w-7 h-7 bg-status-success/90 backdrop-blur-sm hover:bg-status-success border border-white/20 rounded flex items-center justify-center transition-all hover:scale-110 active:scale-95 ml-1"
-                      title="確定"
-                    >
-                      <span className="text-xs">✓</span>
-                    </button>
-                  )}
+                      }
+                    }}
+                    className={`w-7 h-7 rounded flex items-center justify-center transition-all ml-1 ${
+                      frame.originalTimestamp !== undefined
+                        ? 'bg-status-success/90 backdrop-blur-sm hover:bg-status-success border border-white/20 hover:scale-110 active:scale-95'
+                        : 'opacity-0 pointer-events-none'
+                    }`}
+                    title="確定"
+                  >
+                    <span className="text-xs">✓</span>
+                  </button>
                 </div>
                 
                 {/* Delete button */}

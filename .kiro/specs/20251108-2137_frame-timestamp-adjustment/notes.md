@@ -79,3 +79,25 @@
 - Rustバックエンドで`extract_frame_at_timestamp`コマンドが必要
 
 **Related commit**: `bdaeb94` - "✨ feat(frame-timestamp-adjustment): add hover-based timestamp adjustment"
+
+
+### [2025-11-08 21:45] カードサイズ問題の修正
+
+**問題**: ボタン領域が確保されてカードが大きくなっていた
+
+**原因**: flexレイアウトでボタンを配置していたため、スペースが確保されていた
+
+**解決策**:
+- 絶対配置 (`absolute bottom-2 left-1/2 -translate-x-1/2`) に変更
+- カードの下部中央にオーバーレイ表示
+- `pointer-events-none`で非表示時はクリックを透過
+- `group-hover:pointer-events-auto`でホバー時のみ有効化
+
+**デザイン改善**:
+- ボタンサイズ: 28x28px（より小さく）
+- 背景: `bg-black/60 backdrop-blur-sm`（視認性向上）
+- "was"表示をタイムスタンプの横に移動
+
+**結果**: カードサイズが元に戻り、ボタンは必要な時だけ表示される
+
+**Related commit**: `49194d2` - "🎨 fix(frame-timestamp-adjustment): use absolute positioning for controls"
