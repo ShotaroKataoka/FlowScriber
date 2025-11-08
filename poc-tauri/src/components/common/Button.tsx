@@ -18,14 +18,14 @@ export default function Button({
       <button 
         className={`${baseStyles} text-white shadow-md hover:shadow-lg ${className}`}
         style={{
-          backgroundColor: '#ff9900',
+          backgroundColor: '#e67e22', // More sophisticated orange
         }}
         onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = '#ffac31';
-          e.currentTarget.style.boxShadow = '0 10px 25px rgba(255, 153, 0, 0.5)';
+          e.currentTarget.style.backgroundColor = '#f39c12';
+          e.currentTarget.style.boxShadow = '0 10px 25px rgba(230, 126, 34, 0.4)';
         }}
         onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = '#ff9900';
+          e.currentTarget.style.backgroundColor = '#e67e22';
           e.currentTarget.style.boxShadow = '';
         }}
         {...props}
