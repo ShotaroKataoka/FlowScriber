@@ -166,7 +166,7 @@ export default function TimelineCanvas({
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-4">
-          <h1 className="text-3xl font-bold">FlowScriber</h1>
+          <h1 className="text-4xl font-bold tracking-tight">FlowScriber</h1>
           <ProjectSwitcher
             currentProject={currentProject}
             projects={projects}
@@ -175,8 +175,8 @@ export default function TimelineCanvas({
           />
         </div>
         <div className="flex items-center gap-4">
-          <div className="text-sm text-text-tertiary">
-            Press <kbd className="px-2 py-1 bg-white/5 border border-white/10 rounded text-text-secondary">⌘K</kbd> for commands
+          <div className="text-sm text-text-tertiary font-medium">
+            Press <kbd className="px-2 py-1 bg-white/5 border border-white/10 rounded text-text-secondary font-mono text-xs">⌘K</kbd> for commands
           </div>
           <Button onClick={onStartRecording} variant="secondary">
             <Video className="w-5 h-5 inline mr-2" />
@@ -277,7 +277,7 @@ export default function TimelineCanvas({
 
         {/* Selected Frames */}
         <Card className="w-80 p-6">
-          <h2 className="text-lg font-semibold mb-4">Selected ({selectedFrames.length})</h2>
+          <h2 className="text-xl font-semibold mb-4 tracking-tight">Selected ({selectedFrames.length})</h2>
           <div className="space-y-3 mb-6 max-h-[600px] overflow-y-auto">
             {selectedFrames.map((frame, index) => {
               // Check if this is the closest frame to current time
@@ -307,11 +307,11 @@ export default function TimelineCanvas({
                   </div>
                   <div className="flex flex-col gap-0.5 text-sm">
                     <div className="flex justify-between items-center">
-                      <span className="text-text-secondary">Frame {index + 1}</span>
-                      <span className="text-text-tertiary">{formatTime(frame.timestamp)}</span>
+                      <span className="text-text-secondary font-medium">Frame {index + 1}</span>
+                      <span className="text-text-tertiary font-mono text-xs">{formatTime(frame.timestamp)}</span>
                     </div>
                     {frame.originalTimestamp !== undefined && (
-                      <div className="text-right text-[10px] text-text-tertiary/60">
+                      <div className="text-right text-[10px] text-text-tertiary/60 font-mono">
                         was {formatTime(frame.originalTimestamp)}
                       </div>
                     )}

@@ -17,6 +17,32 @@
   --color-text-secondary: #b4bcc8;
   --color-text-tertiary: #6b7280;
   
+  /* Typography Scale (2025 Best Practices) */
+  --font-size-xs: 0.75rem;    /* 12px - Captions */
+  --font-size-sm: 0.875rem;   /* 14px - Small text */
+  --font-size-base: 1rem;     /* 16px - Body text (WCAG minimum) */
+  --font-size-lg: 1.125rem;   /* 18px - Large body */
+  --font-size-xl: 1.25rem;    /* 20px - H3 */
+  --font-size-2xl: 1.5rem;    /* 24px - H2 */
+  --font-size-3xl: 1.875rem;  /* 30px - H1 */
+  --font-size-4xl: 2.25rem;   /* 36px - Display */
+  
+  /* Font Weights */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  
+  /* Line Heights (WCAG 2.1 Compliant) */
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+  
+  /* Letter Spacing */
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.025em;
+  
   /* Animation timing */
   --duration-instant: 50ms;
   --duration-fast: 150ms;
@@ -69,7 +95,11 @@ body {
   backdrop-filter: blur(24px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 0.75rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: 
+    0 4px 6px rgba(0, 0, 0, 0.1),
+    0 8px 16px rgba(0, 0, 0, 0.15),
+    0 16px 32px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .glass-hover {
@@ -79,7 +109,11 @@ body {
 .glass-hover:hover {
   background-color: rgba(255, 255, 255, 0.1);
   transform: translateY(-2px) translateZ(0);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: 
+    0 8px 12px rgba(0, 0, 0, 0.15),
+    0 16px 24px rgba(0, 0, 0, 0.2),
+    0 24px 48px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 /* Microinteraction Keyframes */
@@ -136,4 +170,57 @@ body {
   0%, 100% { transform: translate(0, 0) scale(1); }
   33% { transform: translate(50px, -50px) scale(1.1); }
   66% { transform: translate(-40px, 40px) scale(0.9); }
+}
+
+/* Typography Utilities */
+
+h1, .text-h1 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
+}
+
+h2, .text-h2 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  color: var(--color-text-primary);
+}
+
+h3, .text-h3 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+}
+
+.text-body {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
+}
+
+.text-body-lg {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.text-caption {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-tertiary);
+}
+
+.text-caption-xs {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-tertiary);
 }

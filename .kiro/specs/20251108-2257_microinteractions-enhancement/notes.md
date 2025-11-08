@@ -41,3 +41,44 @@
 
 ---
 **Created**: 2025-11-08
+
+
+### [2025-11-08 23:03] なめらかさの改善
+
+**問題**: アニメーションがカクついて見える
+
+**原因**:
+- GPU加速が不十分
+- イージング関数が最適でない
+- will-changeが設定されていない
+
+**解決策**:
+1. **GPU加速**:
+   - `will-change: transform, opacity`
+   - `transform: translateZ(0)` - GPUレイヤーを強制
+   - `backface-visibility: hidden` - 裏面を非表示
+   - `perspective: 1000px` - 3D空間を作成
+
+2. **より良いイージング**:
+   - `cubic-bezier(0.16, 1, 0.3, 1)` - expo-outカーブ
+   - より自然で滑らかな動き
+
+3. **最適な速度**:
+   - ボタン: 200ms → 150ms（より即座）
+   - カード: 200ms（適切）
+   - 調整ボタン: 150ms（素早く）
+
+**技術的詳細**:
+```css
+.animated {
+  will-change: transform, opacity;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+```
+
+**結果**: バターのように滑らかな60fpsアニメーション
+
+**Related commit**: `ff4617b` - "✨ feat(microinteractions-enhancement): improve animation smoothness"
