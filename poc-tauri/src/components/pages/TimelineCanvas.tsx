@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, Pause, Plus, Video } from 'lucide-react';
+import { Play, Pause, Plus, Video, X } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import ProjectSwitcher from '../common/ProjectSwitcher';
@@ -59,6 +59,10 @@ export default function TimelineCanvas({
     setCurrentTime(frame.timestamp);
   };
 
+  const handleDeleteFrame = (frameId: string) => {
+    setSelectedFrames(selectedFrames.filter(f => f.id !== frameId));
+  };
+
   return (
     <div className="h-full flex flex-col p-8 animate-fade-in">
       {/* Header */}
@@ -86,7 +90,7 @@ export default function TimelineCanvas({
 
       {/* Main Content Area */}
       <div className="flex-1 flex gap-6">
-        {/* Video Preview with Integrated Timeline */}
+        {/* Video Preview with Timeline */}
         <Card className="flex-1 p-6 flex flex-col">
           {/* Video Preview */}
           <div className="flex-1 bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded-lg mb-6 flex items-center justify-center">
@@ -97,47 +101,31 @@ export default function TimelineCanvas({
             </div>
           </div>
           
-          {/* Integrated Timeline + Seekbar */}
+          {/* Timeline Seekbar */}
           <div className="mb-4">
             <div className="flex justify-between text-xs text-text-tertiary mb-2">
               <span>{formatTime(currentTime)}</span>
               <span>{formatTime(videoDuration)}</span>
             </div>
             
-            {/* Timeline with frames */}
-            <div className="relative h-16 bg-white/5 rounded-lg p-2">
-              {/* Progress bar */}
+            {/* Simple seekbar */}
+            <div className="relative h-2 bg-white/10 rounded-full">
+              {/* Progress */}
               <div 
-                className="absolute top-2 left-2 h-12 bg-accent/20 rounded"
-                style={{ width: `calc(${(currentTime / videoDuration) * 100}% - 8px)` }}
+                className="absolute top-0 left-0 h-full bg-accent rounded-full transition-all"
+                style={{ width: `${(currentTime / videoDuration) * 100}%` }}
               />
               
-              {/* Frame markers */}
-              {frames.map((frame) => (
-                <button
-                  key={frame.id}
-                  onClick={() => handleFrameClick(frame)}
-                  className="absolute top-1 w-14 h-14 bg-white/10 hover:bg-white/20 border-2 border-accent rounded overflow-hidden transition-all hover:scale-110 hover:z-10"
-                  style={{ left: `calc(${(frame.timestamp / videoDuration) * 100}% - 28px)` }}
-                  title={formatTime(frame.timestamp)}
-                >
-                  <div className="w-full h-full bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 flex items-center justify-center">
-                    <span className="text-xl">📸</span>
-                  </div>
-                </button>
-              ))}
-              
-              {/* Current time indicator */}
+              {/* Scrubber */}
               <div
-                className="absolute top-0 bottom-0 w-1 bg-white rounded-full pointer-events-none"
-                style={{ left: `calc(${(currentTime / videoDuration) * 100}%)` }}
-              >
-                <div className="absolute -top-1 -left-2 w-5 h-5 bg-white rounded-full shadow-lg" />
-              </div>
+                className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg cursor-pointer hover:scale-125 transition-transform"
+                style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 8px)` }}
+              />
               
-              {/* Draggable overlay for seeking */}
+              {/* Draggable overlay */}
               <div
                 className="absolute inset-0 cursor-pointer"
+                style={{ margin: '-8px 0', padding: '8px 0' }}
                 onMouseDown={(e) => {
                   const rect = e.currentTarget.getBoundingClientRect();
                   
@@ -147,10 +135,8 @@ export default function TimelineCanvas({
                     setCurrentTime(Math.floor(percentage * videoDuration));
                   };
                   
-                  // Initial click
                   updateTime(e.clientX);
                   
-                  // Drag handler
                   const handleMouseMove = (e: MouseEvent) => {
                     updateTime(e.clientX);
                   };
@@ -178,7 +164,7 @@ export default function TimelineCanvas({
             
             <div className="flex-1 text-center">
               <p className="text-text-tertiary text-sm">
-                フレームをクリックでジャンプ • ドラッグでシーク
+                ドラッグでシーク
               </p>
             </div>
             
@@ -196,20 +182,34 @@ export default function TimelineCanvas({
             {selectedFrames.map((frame, index) => (
               <div
                 key={frame.id}
-                className="bg-white/5 hover:bg-white/10 rounded-lg p-3 cursor-move transition-colors"
+                className="group bg-white/5 hover:bg-white/10 rounded-lg p-3 transition-colors relative"
               >
-                <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center">
-                  <span className="text-2xl">📸</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-text-secondary">Frame {index + 1}</span>
-                  <span className="text-text-tertiary">{formatTime(frame.timestamp)}</span>
-                </div>
+                <button
+                  onClick={() => handleFrameClick(frame)}
+                  className="w-full"
+                >
+                  <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center">
+                    <span className="text-2xl">📸</span>
+                  </div>
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-text-secondary">Frame {index + 1}</span>
+                    <span className="text-text-tertiary">{formatTime(frame.timestamp)}</span>
+                  </div>
+                </button>
+                
+                {/* Delete button */}
+                <button
+                  onClick={() => handleDeleteFrame(frame.id)}
+                  className="absolute top-2 right-2 w-6 h-6 bg-status-error/80 hover:bg-status-error rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  title="削除"
+                >
+                  <X className="w-4 h-4 text-white" />
+                </button>
               </div>
             ))}
           </div>
           
-          <Button className="w-full">
+          <Button className="w-full" disabled={selectedFrames.length === 0}>
             Export to PPT
           </Button>
         </Card>
