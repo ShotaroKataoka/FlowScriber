@@ -391,3 +391,35 @@ const closestFrame = selectedFrames.reduce((prev, curr) => {
 **教訓**: コンポーネントを作成したら、必ず使用箇所を確認する
 
 **Related commit**: `c4e2c18` - "🐛 fix(ui-redesign-world-class): actually render Background component"
+
+
+### [2025-11-08 22:26] Captureフィードバックの改善
+
+**問題**: 画面全体のフラッシュが機能のイメージと合わない
+- Captureは「スクリーンショット」ではなく「タイムスタンプ記録」
+- フラッシュは「画面を撮る」イメージで誤解を招く
+
+**改善内容**:
+1. **フラッシュ削除** - 画面全体の発光をやめる
+2. **ボタンパルス** - Captureボタン自体が光る（`animate-pulse scale-110`）
+3. **フレームハイライト** - 追加されたフレームが緑色に光る
+4. **自動スクロール** - 追加されたフレームにフォーカス（`scrollIntoView center`）
+5. **ハイライト消去** - 2秒後に自動で消える
+
+**実装**:
+```typescript
+setLastCapturedId(newFrame.id);  // ハイライト用
+setTimeout(() => {
+  frameElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}, 100);
+setTimeout(() => setLastCapturedId(null), 2000);  // 2秒後に消去
+```
+
+**スタイル**:
+- 緑のボーダー: `border-status-success`
+- 緑のグロー: `shadow-[0_0_30px_rgba(0,217,163,0.4)]`
+- 少し拡大: `scale-105`
+
+**結果**: 機能の意図が明確になり、UXが向上
+
+**Related commit**: `9cf20c1` - "✨ feat(ui-redesign-world-class): improve capture feedback"
