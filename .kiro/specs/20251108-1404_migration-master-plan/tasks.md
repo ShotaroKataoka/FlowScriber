@@ -161,7 +161,7 @@
 
 **達成レベル**: 世界トップクラス（Linear/Notion/Stripe級） 🚀
 
-### 小SPEC-9: PowerPoint生成 🔄 IN PROGRESS
+### 小SPEC-9: PowerPoint生成 ✅ CLOSED (PoC)
 - [x] SPEC作成（20251109-0009_powerpoint-generation）
 - [x] 実装方法調査（PanicPoint、python-pptx参考）
 - [x] PoC完了（poc-pptx/）
@@ -169,30 +169,38 @@
   - 複数画像から複数スライド生成
   - ダークテーマ対応
   - 動作確認完了
-- [ ] 本実装（Tauri統合）
-  - PowerPointGenerator実装
-  - Tauriコマンド実装
-  - UI統合（Export機能）
-- [ ] テスト・動作確認
-- [ ] report.md作成
-- [ ] SPECクローズ
+- [x] report.md作成
+- [x] SPECクローズ
 
 **技術スタック**:
 - `zip` 0.6: ZIP展開・圧縮
 - `walkdir` 2.3: ディレクトリ走査
 - テンプレート: powerpoint-agentのダークテーマ
 
-**想定期間**: 3-4日 → **実績**: PoC 1日（完了）、本実装 残り
+**想定期間**: 3-4日 → **実績**: 1日（PoC完了）
+**完了日**: 2025-11-09
+**SPEC**: `.kiro/specs/closed/20251109_sktok/20251109-0009_powerpoint-generation/`
 
-### 小SPEC-10: 統合・テスト・最適化
-- [ ] SPEC作成
-- [ ] E2Eテスト
-- [ ] パフォーマンス最適化
-- [ ] バグ修正
-- [ ] ドキュメント整備
+### 小SPEC-10: 完全統合（バックエンド + フロントエンド） 🔄 IN PROGRESS
+- [ ] SPEC作成（20251109-0645_full-integration）
+- [ ] Phase 1: バックエンド完成
+  - PowerPointGenerator実装
+  - Exportコマンド実装
+  - テンプレート配置
+- [ ] Phase 2: Hooks作成
+  - useSession実装
+  - useFrames実装
+  - useExport実装
+- [ ] Phase 3: UI統合
+  - EmptyState更新
+  - TimelineCanvas更新
+  - App.tsx更新
+- [ ] Phase 4: E2Eテスト
+- [ ] Phase 5: Polish
+- [ ] report.md作成
 - [ ] SPECクローズ
 
-**想定期間**: 3-5日
+**想定期間**: 3-5日 → **実績**: 進行中
 
 ---
 
