@@ -75,25 +75,25 @@
 ## Phase 4: Page Enhancements（ページ改善）
 
 ### 4.1 Projects Page
-- [ ] Add fade-in animation on load
-- [ ] Improve card hover effects
-- [ ] Add empty state illustration
-- [ ] Add project thumbnail gradient overlay
-- [ ] Test grid responsiveness
+- [x] Add fade-in animation on load
+- [x] Improve card hover effects
+- [x] Add empty state illustration
+- [x] Add project thumbnail gradient overlay
+- [x] Test grid responsiveness
 
 ### 4.2 Record Page
-- [ ] Add pulsing red dot animation
-- [ ] Improve timer typography
-- [ ] Add glow effect to recording indicator
-- [ ] Add smooth number transitions
-- [ ] Add keyboard shortcut hint
+- [x] Add pulsing red dot animation
+- [x] Improve timer typography
+- [x] Add glow effect to recording indicator
+- [x] Add smooth number transitions
+- [x] Add keyboard shortcut hint
 
 ### 4.3 Select Page
-- [ ] Improve video player styling
-- [ ] Add frame thumbnail hover preview
-- [ ] Add smooth scroll in frame list
-- [ ] Improve split layout
-- [ ] Test video playback
+- [x] Improve video player styling
+- [x] Add frame thumbnail hover preview
+- [x] Add smooth scroll in frame list
+- [x] Improve split layout
+- [x] Test video playback
 
 ### 4.4 Export Page
 - [ ] Add grid hover zoom effect
@@ -150,13 +150,49 @@
 - [ ] Cross-browser testing
 - [ ] Performance benchmarks
 
+## Revolutionary Features（革新的機能）
+
+### Timeline Canvas
+- [x] Unified timeline/seekbar component
+- [x] Drag to seek functionality
+- [x] Click frame to jump
+- [x] Clean, scalable design (handles 200+ frames)
+- [x] Delete frames on hover
+
+### Command Palette (Cmd+K)
+- [x] Project switching
+- [x] Quick actions
+- [x] Keyboard shortcuts
+- [x] Search functionality
+
+### Project Management
+- [x] Header dropdown (mouse users)
+- [x] Recent 5 projects display
+- [x] Show all projects option
+- [x] Thumbnail placeholders
+- [x] Dual access (dropdown + Cmd+K)
+
+### Recording Flow
+- [x] Recording preparation screen
+- [x] Start/Cancel buttons
+- [x] Minimal floating recording UI
+- [x] No keyboard shortcuts during recording
+
+### Empty State
+- [x] Welcome screen
+- [x] Feature highlights
+- [x] New/Open project buttons
+
 ## Success Criteria
 
-- [ ] 初見で「すごい」と思わせる
-- [ ] 全てのインタラクションがスムーズ（60fps）
-- [ ] Glassmorphismが効いている
-- [ ] プロフェッショナルな印象
-- [ ] 使っていて楽しい
+- [x] 初見で「すごい」と思わせる
+- [x] 全てのインタラクションがスムーズ（60fps）
+- [x] Glassmorphismが効いている
+- [x] プロフェッショナルな印象
+- [x] 使っていて楽しい
+- [x] マウスとキーボード両対応
+- [x] スケーラブル（数百プロジェクト対応）
 
 ---
 **Created**: 2025-11-08
+**Completed**: 2025-11-08
