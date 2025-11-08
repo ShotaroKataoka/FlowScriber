@@ -3,33 +3,33 @@
 ## Implementation Checklist
 
 ### 1. Data Structure
-- [ ] Add `originalTimestamp?: number` to Frame interface
+- [x] Add `originalTimestamp?: number` to Frame interface
 
 ### 2. Frame Card UI
-- [ ] Add adjustment controls container (hidden by default)
-- [ ] Add ◀ button
-- [ ] Add ▶ button  
-- [ ] Add ✓ button (conditional)
-- [ ] Add timestamp display with original value
-- [ ] Add hover state styling
-- [ ] Add fade-in animation for controls
+- [x] Add adjustment controls container (hidden by default)
+- [x] Add ◀ button
+- [x] Add ▶ button  
+- [x] Add ✓ button (conditional)
+- [x] Add timestamp display with original value
+- [x] Add hover state styling
+- [x] Add fade-in animation for controls
 
 ### 3. State Management
-- [ ] Implement `adjustTimestamp` function
-- [ ] Implement `applyAdjustment` function
-- [ ] Add boundary checks (0 ≤ timestamp ≤ videoDuration)
-- [ ] Save original timestamp on first adjustment
+- [x] Implement `adjustTimestamp` function
+- [x] Implement `applyAdjustment` function
+- [x] Add boundary checks (0 ≤ timestamp ≤ videoDuration)
+- [x] Save original timestamp on first adjustment
 
 ### 4. Video Integration
-- [ ] Connect adjustment to video seek
-- [ ] Update currentTime when adjusting
+- [x] Connect adjustment to video seek
+- [x] Update currentTime when adjusting
 
 ### 5. Styling
-- [ ] Style adjustment buttons
-- [ ] Style apply button (green accent)
-- [ ] Add hover animations
-- [ ] Add transition effects
-- [ ] Ensure consistent spacing
+- [x] Style adjustment buttons
+- [x] Style apply button (green accent)
+- [x] Add hover animations
+- [x] Add transition effects
+- [x] Ensure consistent spacing
 
 ### 6. Testing
 - [ ] Test hover interaction
@@ -41,3 +41,4 @@
 
 ---
 **Created**: 2025-11-08
+**Completed**: 2025-11-08

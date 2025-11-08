@@ -35,3 +35,47 @@
 
 ---
 **Created**: 2025-11-08
+
+
+### [2025-11-08 21:38] 実装完了
+
+**実装内容**:
+
+1. **データ構造**:
+   - `Frame`インターフェースに`originalTimestamp?: number`を追加
+
+2. **UI実装**:
+   - ホバー時に◀▶✓ボタンをフェードイン表示
+   - `opacity-0 group-hover:opacity-100`で実装
+   - ボタンサイズ: 32x32px
+   - 元のタイムスタンプを小さく表示 `(was 00:05.2)`
+
+3. **状態管理**:
+   ```typescript
+   const adjustTimestamp = (frameId, delta) => {
+     // 境界チェック (0 ≤ timestamp ≤ videoDuration)
+     // 初回調整時にoriginalTimestampを保存
+     // currentTimeを更新して動画をシーク
+   }
+   
+   const applyAdjustment = (frameId) => {
+     // トースト通知
+     // originalTimestampをクリア（"was"表示を消す）
+   }
+   ```
+
+4. **動画連動**:
+   - `setCurrentTime(newTimestamp)`で即座にシーク
+   - 既存の自動スクロール機能と連携
+
+**デザイン判断**:
+- ボタンは`bg-white/5`で控えめに
+- ✓ボタンは`bg-status-success`（緑）
+- ホバーで`scale-105`の微妙な拡大
+- `transition-all duration-200`でスムーズ
+
+**Phase 2への準備**:
+- `applyAdjustment`でフレーム再抽出を実装予定
+- Rustバックエンドで`extract_frame_at_timestamp`コマンドが必要
+
+**Related commit**: `bdaeb94` - "✨ feat(frame-timestamp-adjustment): add hover-based timestamp adjustment"

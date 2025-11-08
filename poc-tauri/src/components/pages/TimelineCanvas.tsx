@@ -281,40 +281,37 @@ export default function TimelineCanvas({
                   <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
                     <span className="text-2xl">📸</span>
                   </div>
-                  <div className="flex justify-between items-center text-sm mb-1">
+                  <div className="flex justify-between items-center text-sm">
                     <span className="text-text-secondary">Frame {index + 1}</span>
                     <span className="text-text-tertiary">{formatTime(frame.timestamp)}</span>
+                    {frame.originalTimestamp !== undefined && (
+                      <span className="text-[10px] text-text-tertiary">(was {formatTime(frame.originalTimestamp)})</span>
+                    )}
                   </div>
                 </button>
                 
-                {/* Adjustment controls - shown on hover */}
-                <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 mt-2">
+                {/* Adjustment controls - absolutely positioned, shown on hover */}
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       adjustTimestamp(frame.id, -0.1);
                     }}
-                    className="w-8 h-8 bg-white/5 hover:bg-white/10 border border-white/10 rounded flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all hover:scale-110 active:scale-95"
                     title="0.1秒戻す"
                   >
-                    <span className="text-sm">◀</span>
+                    <span className="text-xs">◀</span>
                   </button>
-                  
-                  <div className="text-xs text-text-tertiary min-w-[80px] text-center">
-                    {frame.originalTimestamp !== undefined && (
-                      <div className="text-[10px]">(was {formatTime(frame.originalTimestamp)})</div>
-                    )}
-                  </div>
                   
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       adjustTimestamp(frame.id, 0.1);
                     }}
-                    className="w-8 h-8 bg-white/5 hover:bg-white/10 border border-white/10 rounded flex items-center justify-center transition-all hover:scale-105 active:scale-95"
+                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all hover:scale-110 active:scale-95"
                     title="0.1秒進める"
                   >
-                    <span className="text-sm">▶</span>
+                    <span className="text-xs">▶</span>
                   </button>
                   
                   {frame.originalTimestamp !== undefined && (
@@ -323,10 +320,10 @@ export default function TimelineCanvas({
                         e.stopPropagation();
                         applyAdjustment(frame.id);
                       }}
-                      className="w-8 h-8 bg-status-success hover:bg-status-success/80 rounded flex items-center justify-center transition-all hover:scale-105 active:scale-95 ml-1"
+                      className="w-7 h-7 bg-status-success/90 backdrop-blur-sm hover:bg-status-success border border-white/20 rounded flex items-center justify-center transition-all hover:scale-110 active:scale-95 ml-1"
                       title="確定"
                     >
-                      <span className="text-sm">✓</span>
+                      <span className="text-xs">✓</span>
                     </button>
                   )}
                 </div>
