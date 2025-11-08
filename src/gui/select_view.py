@@ -91,8 +91,10 @@ class SelectView(ctk.CTkFrame):
             item.pack(fill='x', pady=5)
             self.screenshot_items.append(item)
         
-        # 遅延読み込みのセットアップ
-        self.setup_lazy_loading()
+        # 統計表示
+        self.stats_label.configure(
+            text=f"Selected: {self.get_selected_count()} / {len(self.session.screenshots)}"
+        )
     
     def on_screenshot_click(self, timestamp, item):
         """スクリーンショットクリック→動画ジャンプ"""
@@ -106,81 +108,6 @@ class SelectView(ctk.CTkFrame):
         # 動画をシーク
         if hasattr(self, 'video_player'):
             self.video_player.seek_to_time(timestamp)
-    
-    def setup_lazy_loading(self):
-        """遅延読み込みのセットアップ"""
-        canvas = self.screenshot_frame._parent_canvas
-        canvas.bind('<Configure>', self.on_scroll)
-        
-        # MouseWheelは既にCTkScrollableFrameがバインドしているので、
-        # Configureイベントだけで十分
-        
-        # 初期表示（scroll_regionが設定されるまで十分待つ）
-        self.after(1000, self.on_scroll)
-        
-        # 定期的にスクロール位置をチェック
-        self.after(1100, self.check_scroll_position)
-    
-    def get_visible_range(self):
-        """表示範囲のアイテムインデックスを取得"""
-        try:
-            canvas = self.screenshot_frame._parent_canvas
-            
-            # スクロール位置
-            yview = canvas.yview()
-            scroll_y = yview[0]
-            
-            # 表示領域の高さ
-            canvas_height = canvas.winfo_height()
-            
-            # 全体の高さ
-            scroll_region = canvas.cget('scrollregion')
-            if not scroll_region or scroll_region == '0 0 0 0':
-                # scroll_regionが未設定の場合は最初の10アイテムのみ
-                return 0, min(10, len(self.screenshot_items))
-            
-            total_height = float(scroll_region.split()[3])
-            
-            # アイテムの実際の高さを取得
-            if self.screenshot_items:
-                first_item = self.screenshot_items[0]
-                item_height = first_item.winfo_height() + 10  # パディング含む
-                if item_height <= 10:  # まだレンダリングされていない
-                    item_height = 240  # デフォルト値
-            else:
-                item_height = 240
-            
-            # scroll_regionが古い場合、アイテム数から計算
-            expected_height = len(self.screenshot_items) * item_height
-            if total_height < expected_height * 0.9:  # 10%以上の誤差
-                total_height = expected_height
-            
-            # 表示範囲のインデックス
-            start_y = scroll_y * total_height
-            end_y = start_y + canvas_height
-            
-            start_index = max(0, int(start_y / item_height) - 3)
-            end_index = min(len(self.screenshot_items), int(end_y / item_height) + 4)
-            
-            return start_index, end_index
-        except Exception as e:
-            print(f"get_visible_range error: {e}")
-            return 0, min(10, len(self.screenshot_items))
-    
-    def check_scroll_position(self):
-        """定期的にスクロール位置をチェック"""
-        self.on_scroll()
-        self.after(300, self.check_scroll_position)  # 300msごとにチェック
-    
-    def on_scroll(self, event=None):
-        """スクロール時の処理"""
-        start_index, end_index = self.get_visible_range()
-        
-        for i, item in enumerate(self.screenshot_items):
-            if start_index <= i < end_index:
-                item.load_thumbnail_lazy()
-            else:
-                item.unload_thumbnail()
     
     def on_toggle(self, screenshot_id):
         """選択切り替え"""
@@ -375,17 +302,15 @@ class ScreenshotItem(ctk.CTkFrame):
         self.on_toggle_callback = on_toggle_callback
         self.on_adjust_callback = on_adjust_callback
         self.is_selected = False
-        self.is_loaded = False  # 遅延読み込み用フラグ
-        self.placeholder_label = None
-        self.img_label = None
-        self.ctk_image = None  # CTkImageオブジェクトを保持
         
         # 横並びレイアウト
         # 左側：サムネイル（大きく）
-        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent', width=390, height=220)
+        self.thumbnail_frame = ctk.CTkFrame(self, fg_color='transparent', width=310, height=180)
         self.thumbnail_frame.pack(side='left', padx=5, pady=5)
-        self.thumbnail_frame.pack_propagate(False)  # サイズ固定
-        self.show_placeholder()  # 初期はプレースホルダー
+        self.thumbnail_frame.pack_propagate(False)
+        
+        # 画像を読み込み
+        self.load_thumbnail()
         
         # 右側：コントロール（2行レイアウト）
         control_frame = ctk.CTkFrame(self, fg_color='transparent')
@@ -475,96 +400,28 @@ class ScreenshotItem(ctk.CTkFrame):
         self.bind("<Button-1>", lambda e: self.on_click())
         self.thumbnail_frame.bind("<Button-1>", lambda e: self.on_click())
     
-    def show_placeholder(self):
-        """プレースホルダー表示"""
-        if self.placeholder_label is None:
-            self.placeholder_label = ctk.CTkLabel(
-                self.thumbnail_frame,
-                text="",
-                width=380,
-                height=210,
-                fg_color='#2b2b2b'
-            )
-            self.placeholder_label.pack()
-    
-    def load_thumbnail_lazy(self):
-        """遅延読み込み"""
-        # プレースホルダーがあれば削除（is_loadedに関わらず）
-        if self.placeholder_label:
-            self.placeholder_label.destroy()
-            self.placeholder_label = None
-        
-        if self.is_loaded:
-            return
-        
-        try:
-            # 画像を読み込み
-            self.load_thumbnail(self.thumbnail_frame)
-            self.is_loaded = True
-        except Exception as e:
-            print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
-            self.is_loaded = False
-    
-    def unload_thumbnail(self):
-        """画像解放"""
-        if not self.is_loaded:
-            return
-        
-        # CTkImageオブジェクトを削除
-        if self.ctk_image:
-            # CTkImageの内部参照をクリア
-            self.ctk_image = None
-        
-        # 画像ラベルを削除
-        if self.img_label:
-            self.img_label.destroy()
-            self.img_label = None
-        
-        # プレースホルダーを表示
-        self.show_placeholder()
-        self.is_loaded = False
-    
-    def load_thumbnail(self, parent):
+    def load_thumbnail(self):
         """サムネイル読み込み"""
         try:
-            # 絶対パスに変換
-            if not os.path.isabs(self.screenshot.path):
-                abs_path = os.path.abspath(self.screenshot.path)
-            else:
-                abs_path = self.screenshot.path
-            
+            abs_path = os.path.abspath(self.screenshot.path) if not os.path.isabs(self.screenshot.path) else self.screenshot.path
             img = Image.open(abs_path)
-            
-            # RGBモードに変換
             if img.mode != 'RGB':
                 img = img.convert('RGB')
+            img.thumbnail((300, 170), Image.Resampling.LANCZOS)
             
-            # リサイズ（380×210px - 右側の幅を広げた分拡大）
-            img.thumbnail((380, 210), Image.Resampling.LANCZOS)
-            
-            # CTkImageで表示
-            self.ctk_image = ctk.CTkImage(
-                light_image=img,
-                dark_image=img,
-                size=img.size
-            )
-            
-            # CTkLabelに明示的にサイズを指定
-            self.img_label = ctk.CTkLabel(
-                parent, 
-                image=self.ctk_image, 
-                text="",
-                width=img.size[0],
-                height=img.size[1]
-            )
+            photo = ctk.CTkImage(light_image=img, dark_image=img, size=img.size)
+            self.img_label = ctk.CTkLabel(self.thumbnail_frame, image=photo, text="")
+            self.img_label.image = photo  # 参照を保持
             self.img_label.pack()
-            
-            # クリックイベント
             self.img_label.bind("<Button-1>", lambda e: self.on_click())
         except Exception as e:
             print(f"Failed to load thumbnail {self.screenshot.id}: {e}")
-            import traceback
-            traceback.print_exc()
+    
+    def reload_thumbnail(self):
+        """サムネイル再読み込み"""
+        if hasattr(self, 'img_label') and self.img_label:
+            self.img_label.destroy()
+        self.load_thumbnail()
     
     def toggle(self):
         """選択切り替え（Export選択用）"""
@@ -637,21 +494,8 @@ class ScreenshotItem(ctk.CTkFrame):
     
     def reload_thumbnail(self):
         """サムネイル再読み込み"""
-        # 画像ラベルのみ削除
-        if self.img_label:
-            self.img_label.destroy()
-            self.img_label = None
-        
-        if self.placeholder_label:
-            self.placeholder_label.destroy()
-            self.placeholder_label = None
-        
-        # フラグをリセット
+        self.ctk_image = None
+        self.img_label.configure(text="", fg_color='#2b2b2b')
         self.is_loaded = False
-        
-        # プレースホルダーを表示
-        self.show_placeholder()
-        
-        # 遅延読み込み（表示範囲内なら即座に読み込まれる）
         self.load_thumbnail_lazy()
     
