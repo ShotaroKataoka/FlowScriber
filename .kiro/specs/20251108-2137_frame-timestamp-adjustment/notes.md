@@ -157,3 +157,28 @@ Frame 1          00:05.4
 **結果**: 情報が整理され、調整前後の比較がしやすい
 
 **Related commit**: `1eaeb3b` - "🎨 fix(frame-timestamp-adjustment): improve original timestamp display"
+
+
+### [2025-11-08 22:15] 調整中フレームのボタン常時表示
+
+**改善**: 調整中のフレームはボタンを表示しっぱなしにする
+
+**実装**:
+```tsx
+className={`... ${
+  frame.originalTimestamp !== undefined 
+    ? 'opacity-100 pointer-events-auto'  // 調整中: 常に表示
+    : 'opacity-0 group-hover:opacity-100 ...'  // 未調整: ホバー時のみ
+}`}
+```
+
+**メリット**:
+- どのフレームが調整されているか一目で分かる
+- 調整を続けやすい
+- ✓ボタンが常に見えるので確定を忘れない
+
+**UX改善**:
+- 未調整: ホバーでボタン表示（ミニマル）
+- 調整中: 常にボタン表示（状態が明確）
+
+**Related commit**: `d9c85fb` - "✨ feat(frame-timestamp-adjustment): show controls for adjusted frames"

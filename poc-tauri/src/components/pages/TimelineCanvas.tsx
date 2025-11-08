@@ -84,8 +84,11 @@ export default function TimelineCanvas({
       timestamp: currentTime,
       thumbnail: '',
     };
-    setFrames([...frames, newFrame].sort((a, b) => a.timestamp - b.timestamp));
-    setSelectedFrames([...selectedFrames, newFrame]);
+    
+    // Update both frames and selectedFrames
+    const updatedFrames = [...frames, newFrame].sort((a, b) => a.timestamp - b.timestamp);
+    setFrames(updatedFrames);
+    setSelectedFrames([...selectedFrames, newFrame].sort((a, b) => a.timestamp - b.timestamp));
     setToast({ message: 'Frame captured!', type: 'success' });
     
     setTimeout(() => setIsCapturing(false), 300);
