@@ -294,8 +294,12 @@ export default function TimelineCanvas({
                   </div>
                 </button>
                 
-                {/* Adjustment controls - absolutely positioned, shown on hover */}
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-200 pointer-events-none group-hover:pointer-events-auto">
+                {/* Adjustment controls - absolutely positioned, shown on hover or when adjusted */}
+                <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 transition-all duration-200 ${
+                  frame.originalTimestamp !== undefined 
+                    ? 'opacity-100 pointer-events-auto' 
+                    : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
+                }`}>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();

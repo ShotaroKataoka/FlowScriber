@@ -131,3 +131,29 @@
 **結果**: ◀▶の位置が固定され、連続クリックが快適に
 
 **Related commit**: `287f98b` - "🐛 fix(frame-timestamp-adjustment): prevent layout shift on apply button"
+
+
+### [2025-11-08 22:11] タイムスタンプ表示の改善
+
+**問題**: "was"表示がボタンと一緒に出てくるので情報が見づらい
+
+**解決策**:
+- タイムスタンプの下に別行で表示
+- 常に表示される（ホバー不要）
+- 右寄せで現在のタイムスタンプと揃える
+- より小さく控えめに（`text-[10px] text-text-tertiary/60`）
+
+**レイアウト**:
+```
+Frame 1          00:05.4
+                 was 00:05.2  ← 別行、右寄せ
+```
+
+**情報階層**:
+1. Frame番号（左）
+2. 現在のタイムスタンプ（右）
+3. 元のタイムスタンプ（右下、小さく）
+
+**結果**: 情報が整理され、調整前後の比較がしやすい
+
+**Related commit**: `1eaeb3b` - "🎨 fix(frame-timestamp-adjustment): improve original timestamp display"
