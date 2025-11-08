@@ -14,9 +14,14 @@ interface TimelineCanvasProps {
 export default function TimelineCanvas({ 
   onRecordingComplete,
 }: TimelineCanvasProps) {
-  const { isRecording, sessionId, stopSession } = useSession();
+  const { isRecording, sessionId, stopSession, getStatus } = useSession();
   const { frames, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint, isExporting } = useExport();
+  
+  // Get initial session status
+  useEffect(() => {
+    getStatus();
+  }, []);
   
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
