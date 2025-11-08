@@ -19,7 +19,7 @@ function App() {
   const [isNewProjectModalOpen, setIsNewProjectModalOpen] = useState(false);
   const [newProjectName, setNewProjectName] = useState('');
 
-  const handleNewRecording = () => {
+  const handleStartRecording = () => {
     setCurrentView('recording');
   };
 
@@ -55,7 +55,7 @@ function App() {
     <CommandPalette
       projects={projects}
       currentProject={selectedProject}
-      onNewRecording={handleNewRecording}
+      onNewRecording={handleStartRecording}
       onNewProject={() => setIsNewProjectModalOpen(true)}
       onProjectSelect={setSelectedProject}
       onCaptureFrame={handleCaptureFrame}
@@ -70,6 +70,7 @@ function App() {
             projects={projects}
             onProjectSelect={setSelectedProject}
             onNewProject={() => setIsNewProjectModalOpen(true)}
+            onStartRecording={handleStartRecording}
           />
         )}
         

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Play, Pause, Plus } from 'lucide-react';
+import { Play, Pause, Plus, Video } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import ProjectSwitcher from '../common/ProjectSwitcher';
@@ -16,6 +16,7 @@ interface TimelineCanvasProps {
   projects: Project[];
   onProjectSelect: (project: Project) => void;
   onNewProject: () => void;
+  onStartRecording: () => void;
 }
 
 export default function TimelineCanvas({ 
@@ -23,6 +24,7 @@ export default function TimelineCanvas({
   projects, 
   onProjectSelect,
   onNewProject,
+  onStartRecording,
 }: TimelineCanvasProps) {
   const [frames, setFrames] = useState<Frame[]>([
     { id: '1', timestamp: 0, thumbnail: '' },
@@ -65,10 +67,16 @@ export default function TimelineCanvas({
             onNewProject={onNewProject}
           />
         </div>
-        <Button>
-          <Plus className="w-5 h-5 inline mr-2" />
-          Export to PowerPoint
-        </Button>
+        <div className="flex gap-3">
+          <Button onClick={onStartRecording} variant="secondary">
+            <Video className="w-5 h-5 inline mr-2" />
+            録画開始
+          </Button>
+          <Button>
+            <Plus className="w-5 h-5 inline mr-2" />
+            Export to PowerPoint
+          </Button>
+        </div>
       </div>
 
       {/* Timeline */}
