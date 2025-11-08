@@ -281,11 +281,15 @@ export default function TimelineCanvas({
                   <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
                     <span className="text-2xl">📸</span>
                   </div>
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-text-secondary">Frame {index + 1}</span>
-                    <span className="text-text-tertiary">{formatTime(frame.timestamp)}</span>
+                  <div className="flex flex-col gap-0.5 text-sm">
+                    <div className="flex justify-between items-center">
+                      <span className="text-text-secondary">Frame {index + 1}</span>
+                      <span className="text-text-tertiary">{formatTime(frame.timestamp)}</span>
+                    </div>
                     {frame.originalTimestamp !== undefined && (
-                      <span className="text-[10px] text-text-tertiary">(was {formatTime(frame.originalTimestamp)})</span>
+                      <div className="text-right text-[10px] text-text-tertiary/60">
+                        was {formatTime(frame.originalTimestamp)}
+                      </div>
                     )}
                   </div>
                 </button>

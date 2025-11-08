@@ -101,3 +101,33 @@
 **結果**: カードサイズが元に戻り、ボタンは必要な時だけ表示される
 
 **Related commit**: `49194d2` - "🎨 fix(frame-timestamp-adjustment): use absolute positioning for controls"
+
+
+### [2025-11-08 22:05] レイアウトシフト問題の修正
+
+**問題**: ▶を押すと✓が現れて、◀▶の位置がずれる。連続クリックできずUXが悪い
+
+**原因**: 条件付きレンダリング（`{frame.originalTimestamp !== undefined && ...}`）でボタンが追加/削除されていた
+
+**解決策**:
+- ✓ボタンを常にレンダリング（スペース確保）
+- 非表示時は`opacity-0 pointer-events-none`
+- 表示時は`opacity-100`でフェードイン
+- 条件分岐はclassNameのみ
+
+**実装**:
+```tsx
+<button
+  className={`w-7 h-7 ... ${
+    frame.originalTimestamp !== undefined
+      ? 'bg-status-success/90 ... hover:scale-110'
+      : 'opacity-0 pointer-events-none'
+  }`}
+>
+  ✓
+</button>
+```
+
+**結果**: ◀▶の位置が固定され、連続クリックが快適に
+
+**Related commit**: `287f98b` - "🐛 fix(frame-timestamp-adjustment): prevent layout shift on apply button"
