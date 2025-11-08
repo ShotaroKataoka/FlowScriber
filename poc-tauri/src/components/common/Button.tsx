@@ -11,12 +11,12 @@ export default function Button({
   className = '',
   ...props 
 }: ButtonProps) {
-  const baseStyles = 'group relative overflow-hidden px-6 py-3 rounded-lg font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-100';
+  const baseStyles = 'group relative overflow-hidden px-6 py-3 rounded-lg font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 hover:scale-[1.02] active:translate-y-0 active:scale-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-bg-base';
   
   if (variant === 'primary') {
     return (
       <button 
-        className={`${baseStyles} text-white shadow-md hover:shadow-lg ${className}`}
+        className={`${baseStyles} text-white shadow-md hover:shadow-lg focus:ring-accent ${className}`}
         style={{
           backgroundColor: '#FF6A3C',
         }}
@@ -39,7 +39,7 @@ export default function Button({
 
   return (
     <button 
-      className={`${baseStyles} bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white backdrop-blur-xl hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] ${className}`}
+      className={`${baseStyles} bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-white backdrop-blur-xl hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] focus:ring-white/30 ${className}`}
       {...props}
     >
       {/* Shine effect */}
