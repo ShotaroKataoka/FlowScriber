@@ -19,10 +19,6 @@ function App() {
     console.log('New recording');
   };
 
-  const handleOpenProject = () => {
-    console.log('Open project');
-  };
-
   const handleCaptureFrame = () => {
     console.log('Capture frame');
   };
@@ -49,8 +45,11 @@ function App() {
 
   return (
     <CommandPalette
+      projects={projects}
+      currentProject={selectedProject}
       onNewRecording={handleNewRecording}
-      onOpenProject={handleOpenProject}
+      onNewProject={() => setIsNewProjectModalOpen(true)}
+      onProjectSelect={setSelectedProject}
       onCaptureFrame={handleCaptureFrame}
       onExport={handleExport}
     >

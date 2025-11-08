@@ -1,63 +1,93 @@
-import { KBarProvider, KBarPortal, KBarPositioner, KBarAnimator, KBarSearch, KBarResults, useMatches, ActionImpl } from 'kbar';
-import { ReactNode } from 'react';
-import { Plus, Play, Download, Settings, FolderOpen } from 'lucide-react';
+import { KBarProvider, KBarPortal, KBarPositioner, KBarAnimator, KBarSearch, KBarResults, useMatches, ActionImpl, Action } from 'kbar';
+import { ReactNode, useMemo } from 'react';
+import { Plus, Play, Download, Settings, FolderOpen, Folder } from 'lucide-react';
+import type { Project } from '../../hooks/useProject';
 
 interface CommandPaletteProps {
   children: ReactNode;
+  projects: Project[];
+  currentProject: Project | null;
   onNewRecording?: () => void;
-  onOpenProject?: () => void;
+  onNewProject?: () => void;
+  onProjectSelect?: (project: Project) => void;
   onCaptureFrame?: () => void;
   onExport?: () => void;
 }
 
 export default function CommandPalette({ 
-  children, 
+  children,
+  projects,
+  currentProject,
   onNewRecording,
-  onOpenProject,
+  onNewProject,
+  onProjectSelect,
   onCaptureFrame,
   onExport,
 }: CommandPaletteProps) {
-  const actions = [
-    {
-      id: 'new-recording',
-      name: 'New Recording',
-      shortcut: ['n'],
-      keywords: 'new recording start',
-      perform: onNewRecording,
-      icon: <Play className="w-5 h-5" />,
-    },
-    {
-      id: 'open-project',
-      name: 'Open Project',
-      shortcut: ['o'],
-      keywords: 'open project',
-      perform: onOpenProject,
-      icon: <FolderOpen className="w-5 h-5" />,
-    },
-    {
-      id: 'capture-frame',
-      name: 'Capture Frame',
-      shortcut: ['space'],
-      keywords: 'capture frame screenshot',
-      perform: onCaptureFrame,
-      icon: <Plus className="w-5 h-5" />,
-    },
-    {
-      id: 'export',
-      name: 'Export to PowerPoint',
-      shortcut: ['e'],
-      keywords: 'export powerpoint ppt',
-      perform: onExport,
-      icon: <Download className="w-5 h-5" />,
-    },
-    {
-      id: 'settings',
-      name: 'Settings',
-      shortcut: [','],
-      keywords: 'settings preferences',
-      icon: <Settings className="w-5 h-5" />,
-    },
-  ];
+  const actions = useMemo(() => {
+    const baseActions: Action[] = [
+      {
+        id: 'new-recording',
+        name: 'New Recording',
+        shortcut: ['n'],
+        keywords: 'new recording start',
+        perform: onNewRecording,
+        icon: <Play className="w-5 h-5" />,
+        section: 'Actions',
+      },
+      {
+        id: 'new-project',
+        name: 'New Project',
+        shortcut: ['shift', 'n'],
+        keywords: 'new project create',
+        perform: onNewProject,
+        icon: <Plus className="w-5 h-5" />,
+        section: 'Actions',
+      },
+      {
+        id: 'capture-frame',
+        name: 'Capture Frame',
+        shortcut: ['space'],
+        keywords: 'capture frame screenshot',
+        perform: onCaptureFrame,
+        icon: <Plus className="w-5 h-5" />,
+        section: 'Actions',
+      },
+      {
+        id: 'export',
+        name: 'Export to PowerPoint',
+        shortcut: ['e'],
+        keywords: 'export powerpoint ppt',
+        perform: onExport,
+        icon: <Download className="w-5 h-5" />,
+        section: 'Actions',
+      },
+      {
+        id: 'settings',
+        name: 'Settings',
+        shortcut: [','],
+        keywords: 'settings preferences',
+        icon: <Settings className="w-5 h-5" />,
+        section: 'Actions',
+      },
+    ];
+
+    // Add project switching actions
+    const projectActions: Action[] = projects.map((project) => ({
+      id: `project-${project.id}`,
+      name: project.name,
+      keywords: `switch project ${project.name}`,
+      perform: () => onProjectSelect?.(project),
+      icon: currentProject?.id === project.id ? (
+        <div className="w-2 h-2 bg-accent rounded-full" />
+      ) : (
+        <Folder className="w-5 h-5" />
+      ),
+      section: 'Projects',
+    }));
+
+    return [...baseActions, ...projectActions];
+  }, [projects, currentProject, onNewRecording, onNewProject, onProjectSelect, onCaptureFrame, onExport]);
 
   return (
     <KBarProvider actions={actions}>
@@ -107,14 +137,14 @@ function ResultItem({ action, active }: { action: ActionImpl; active: boolean })
       <div className="flex-1">
         <div className="text-text-primary font-medium">{action.name}</div>
       </div>
-      {action.shortcut && (
+      {action.shortcut && action.shortcut.length > 0 && (
         <div className="flex gap-1">
           {action.shortcut.map((key) => (
             <kbd
               key={key}
               className="px-2 py-1 bg-white/10 rounded text-xs text-text-secondary"
             >
-              {key === 'space' ? '␣' : key.toUpperCase()}
+              {key === 'space' ? '␣' : key === 'shift' ? '⇧' : key.toUpperCase()}
             </kbd>
           ))}
         </div>
