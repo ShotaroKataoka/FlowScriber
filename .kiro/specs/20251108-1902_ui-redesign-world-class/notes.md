@@ -298,3 +298,17 @@ const closestFrame = selectedFrames.reduce((prev, curr) => {
 - 自動スクロール動作のテストに最適
 
 **Related commit**: `45cedb9` - "🎨 feat(ui-redesign-world-class): add more dummy frames for testing"
+
+
+### [2025-11-08 21:10] アクティブフレームのハイライト表示
+
+**実装内容**:
+- 現在のシーク位置に最も近いフレームをハイライト
+- アクセントカラーのボーダーとグロー効果
+- シーク時にスムーズに切り替わる
+
+**視覚的フィードバック**:
+- 通常: `bg-white/5` + 透明ボーダー
+- アクティブ: `bg-accent/20` + `border-accent` + グローシャドウ
+
+**Related commit**: `9adea11` - "✨ feat(ui-redesign-world-class): highlight active frame in list"
