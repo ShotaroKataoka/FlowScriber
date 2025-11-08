@@ -19,13 +19,13 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
       setElapsedTime((prev) => prev + 1);
     }, 1000);
 
-    // Poll session status for click count
+    // Poll session status for click count every 500ms
     const statusPoller = setInterval(async () => {
       const status = await getStatus();
       if (status) {
         setClickCount(status.click_count);
       }
-    }, 1000);
+    }, 500);
 
     return () => {
       clearInterval(timer);
