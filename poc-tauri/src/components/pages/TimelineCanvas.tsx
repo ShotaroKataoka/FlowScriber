@@ -289,7 +289,7 @@ export default function TimelineCanvas({
                 <div
                   key={frame.id}
                   ref={(el) => (frameRefs.current[frame.id] = el)}
-                  className={`group rounded-lg p-3 transition-all duration-200 relative hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_30px_rgba(255,255,255,0.08)] animate-fade-in ${
+                  className={`group rounded-lg p-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] relative hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_30px_rgba(255,255,255,0.08)] animate-fade-in will-change-transform ${
                     frame.id === lastCapturedId
                       ? 'bg-status-success/20 border-2 border-status-success shadow-[0_0_30px_rgba(0,217,163,0.4)] scale-105'
                       : isClosest 
@@ -319,7 +319,7 @@ export default function TimelineCanvas({
                 </button>
                 
                 {/* Adjustment controls - absolutely positioned, shown on hover or when adjusted */}
-                <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 transition-all duration-200 ${
+                <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
                   frame.originalTimestamp !== undefined 
                     ? 'opacity-100 pointer-events-auto' 
                     : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
@@ -329,7 +329,7 @@ export default function TimelineCanvas({
                       e.stopPropagation();
                       adjustTimestamp(frame.id, -0.1);
                     }}
-                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 will-change-transform"
                     title="0.1秒戻す"
                   >
                     <span className="text-xs">◀</span>
@@ -340,7 +340,7 @@ export default function TimelineCanvas({
                       e.stopPropagation();
                       adjustTimestamp(frame.id, 0.1);
                     }}
-                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all hover:scale-110 active:scale-95"
+                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 will-change-transform"
                     title="0.1秒進める"
                   >
                     <span className="text-xs">▶</span>
@@ -354,7 +354,7 @@ export default function TimelineCanvas({
                         applyAdjustment(frame.id);
                       }
                     }}
-                    className={`w-7 h-7 rounded flex items-center justify-center transition-all ml-1 ${
+                    className={`w-7 h-7 rounded flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ml-1 will-change-transform ${
                       frame.originalTimestamp !== undefined
                         ? 'bg-status-success/90 backdrop-blur-sm hover:bg-status-success border border-white/20 hover:scale-110 active:scale-95'
                         : 'opacity-0 pointer-events-none'
