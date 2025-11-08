@@ -20,7 +20,7 @@ export default function RecordingPrep({ projectName, onStart, onCancel }: Record
       <Card className="w-[500px] p-8 animate-scale-in">
         {/* Icon */}
         <div className="flex justify-center mb-6">
-          <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center">
+          <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center animate-pulse-glow">
             <Video className="w-10 h-10 text-accent" />
           </div>
         </div>

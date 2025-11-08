@@ -41,21 +41,21 @@ export default function EmptyState({ onNewProject, onOpenProject }: EmptyStatePr
 
         {/* Features */}
         <div className="grid grid-cols-3 gap-6 mt-12 text-left">
-          <div className="bg-white/5 rounded-lg p-4">
+          <div className="bg-white/5 rounded-lg p-4 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2)] animate-fade-in" style={{ animationDelay: '0.1s' }}>
             <div className="text-3xl mb-2">🎬</div>
             <h3 className="font-semibold text-text-primary mb-1">画面録画</h3>
             <p className="text-sm text-text-tertiary">
               クリック位置を自動記録
             </p>
           </div>
-          <div className="bg-white/5 rounded-lg p-4">
+          <div className="bg-white/5 rounded-lg p-4 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2)] animate-fade-in" style={{ animationDelay: '0.2s' }}>
             <div className="text-3xl mb-2">✂️</div>
             <h3 className="font-semibold text-text-primary mb-1">フレーム選択</h3>
             <p className="text-sm text-text-tertiary">
               タイムラインから簡単選択
             </p>
           </div>
-          <div className="bg-white/5 rounded-lg p-4">
+          <div className="bg-white/5 rounded-lg p-4 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2)] animate-fade-in" style={{ animationDelay: '0.3s' }}>
             <div className="text-3xl mb-2">📊</div>
             <h3 className="font-semibold text-text-primary mb-1">PPT生成</h3>
             <p className="text-sm text-text-tertiary">

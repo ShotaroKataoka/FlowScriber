@@ -3,6 +3,7 @@ import { Play, Pause, Plus, Video, X } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import ProjectSwitcher from '../common/ProjectSwitcher';
+import Toast from '../common/Toast';
 import type { Project } from '../../hooks/useProject';
 
 interface Frame {
@@ -37,6 +38,8 @@ export default function TimelineCanvas({
   const [selectedFrames, setSelectedFrames] = useState<Frame[]>([
     frames[0], frames[1], frames[2]
   ]);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const videoDuration = 120; // 2 minutes
 
   const formatTime = (seconds: number) => {
@@ -46,6 +49,8 @@ export default function TimelineCanvas({
   };
 
   const handleCaptureFrame = () => {
+    setIsCapturing(true);
+    
     const newFrame: Frame = {
       id: Date.now().toString(),
       timestamp: currentTime,
@@ -53,6 +58,9 @@ export default function TimelineCanvas({
     };
     setFrames([...frames, newFrame].sort((a, b) => a.timestamp - b.timestamp));
     setSelectedFrames([...selectedFrames, newFrame]);
+    setToast({ message: 'Frame captured!', type: 'success' });
+    
+    setTimeout(() => setIsCapturing(false), 300);
   };
 
   const handleFrameClick = (frame: Frame) => {
@@ -65,6 +73,11 @@ export default function TimelineCanvas({
 
   return (
     <div className="h-full flex flex-col p-8 animate-fade-in">
+      {/* Capture flash effect */}
+      {isCapturing && (
+        <div className="fixed inset-0 bg-white pointer-events-none z-50 animate-[flash_0.3s_ease-out]" />
+      )}
+      
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-4">
@@ -118,7 +131,7 @@ export default function TimelineCanvas({
               
               {/* Scrubber */}
               <div
-                className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg cursor-pointer hover:scale-125 transition-transform"
+                className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg cursor-pointer hover:scale-125 transition-all hover:shadow-[0_0_15px_rgba(255,255,255,0.6)]"
                 style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 8px)` }}
               />
               
@@ -157,7 +170,7 @@ export default function TimelineCanvas({
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsPlaying(!isPlaying)}
-              className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors flex-shrink-0"
+              className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 hover:scale-110 active:scale-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
             >
               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
             </button>
@@ -178,13 +191,14 @@ export default function TimelineCanvas({
             {selectedFrames.map((frame, index) => (
               <div
                 key={frame.id}
-                className="group bg-white/5 hover:bg-white/10 rounded-lg p-3 transition-colors relative"
+                className="group bg-white/5 hover:bg-white/10 rounded-lg p-3 transition-all duration-300 relative hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2),0_0_20px_rgba(255,255,255,0.05)] animate-fade-in"
+                style={{ animationDelay: `${index * 50}ms` }}
               >
                 <button
                   onClick={() => handleFrameClick(frame)}
                   className="w-full"
                 >
-                  <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center">
+                  <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
                     <span className="text-2xl">📸</span>
                   </div>
                   <div className="flex justify-between items-center text-sm">
@@ -196,7 +210,7 @@ export default function TimelineCanvas({
                 {/* Delete button */}
                 <button
                   onClick={() => handleDeleteFrame(frame.id)}
-                  className="absolute top-2 right-2 w-6 h-6 bg-status-error/80 hover:bg-status-error rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-2 right-2 w-6 h-6 bg-status-error/80 hover:bg-status-error rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-110 active:scale-95"
                   title="削除"
                 >
                   <X className="w-4 h-4 text-white" />
@@ -210,6 +224,15 @@ export default function TimelineCanvas({
           </Button>
         </Card>
       </div>
+      
+      {/* Toast notification */}
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
     </div>
   );
 }

@@ -168,3 +168,18 @@
 **Completed**: 2025-11-08
 **Duration**: 約2時間
 **Commits**: 20+
+
+
+### [2025-11-08 20:09] 旧実装ファイル削除
+
+**削除したファイル**:
+- `ExportPage.tsx` - TimelineCanvasに統合
+- `ProjectsPage.tsx` - EmptyStateとProjectSwitcherに統合
+- `RecordPage.tsx` - RecordingPrepとRecordingScreenに分離
+- `SelectPage.tsx` - TimelineCanvasに統合
+
+**理由**:
+SPA化により、ページ遷移ベースの旧実装が不要になった。
+全機能がTimelineCanvasを中心とした統合UIに集約された。
+
+**Related commit**: `f49a7bc` - "🧹 cleanup(ui-redesign-world-class): remove unused page components"

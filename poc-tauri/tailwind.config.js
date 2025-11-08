@@ -37,6 +37,7 @@ export default {
         'scale-in': 'scale-in 0.3s ease-out',
         'slide-up': 'slide-up 0.3s ease-out',
         'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
+        'flash': 'flash 0.3s ease-out',
       },
       keyframes: {
         'fade-in': {
@@ -54,6 +55,10 @@ export default {
         'pulse-glow': {
           '0%, 100%': { boxShadow: '0 0 20px rgba(255, 153, 0, 0.3)' },
           '50%': { boxShadow: '0 0 40px rgba(255, 153, 0, 0.6)' },
+        },
+        'flash': {
+          '0%': { opacity: '0.8' },
+          '100%': { opacity: '0' },
         },
       },
     },
