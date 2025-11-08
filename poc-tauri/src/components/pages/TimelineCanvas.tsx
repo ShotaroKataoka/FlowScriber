@@ -125,13 +125,13 @@ export default function TimelineCanvas({
             <div className="relative h-2 bg-white/10 rounded-full">
               {/* Progress */}
               <div 
-                className="absolute top-0 left-0 h-full bg-accent rounded-full transition-all"
+                className="absolute top-0 left-0 h-full bg-accent rounded-full"
                 style={{ width: `${(currentTime / videoDuration) * 100}%` }}
               />
               
               {/* Scrubber */}
               <div
-                className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg cursor-pointer hover:scale-125 transition-all hover:shadow-[0_0_15px_rgba(255,255,255,0.6)]"
+                className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-white rounded-full shadow-lg cursor-pointer hover:scale-125 transition-transform hover:shadow-[0_0_15px_rgba(255,255,255,0.6)]"
                 style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 8px)` }}
               />
               
