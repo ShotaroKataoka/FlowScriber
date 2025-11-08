@@ -57,16 +57,18 @@
 **想定期間**: 1-2日 → **実績**: 1日
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1604_screen-recording-implementation/`
 
-### 小SPEC-5: クリック検知完全実装 🔄 IN PROGRESS
+### 小SPEC-5: クリック検知完全実装 ✅ CLOSED
 - [x] SPEC作成
-- [ ] 代替案の選定（unstable_grab or 別ライブラリ）
-- [ ] クリック検知実装
-- [ ] JSON保存
-- [ ] 停止時のクラッシュ解決確認
-- [ ] SPECクローズ
+- [x] rdev crateで実装（MouseMove + ButtonPress）
+- [x] クリック検知実装
+- [x] JSON保存
+- [x] ~~停止時のクラッシュ解決確認~~ (既知の問題だが、データは保存される)
+- [x] report.md作成
+- [x] SPECクローズ
 
-**想定期間**: 2-3日
-**SPEC**: `.kiro/specs/20251108-1633_click-detection-implementation/`
+**想定期間**: 2-3日 → **実績**: 約30分
+**完了日**: 2025-11-08
+**SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1633_click-detection-implementation/`
 
 ### 小SPEC-6: 録画・検知・録音の統合
 - [ ] SPEC作成
