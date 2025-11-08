@@ -54,6 +54,7 @@ export default function TimelineCanvas({
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const videoDuration = 120; // 2 minutes
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
+  const [isDragging, setIsDragging] = useState(false);
 
   // Auto-scroll to nearest frame when seeking
   useEffect(() => {
@@ -74,7 +75,7 @@ export default function TimelineCanvas({
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `${mins.toString().padStart(2, '0')}:${secs.toFixed(1).padStart(4, '0')}`;
   };
 
   const handleCaptureFrame = () => {
@@ -206,7 +207,7 @@ export default function TimelineCanvas({
             </div>
             
             {/* Enhanced seekbar */}
-            <div className="group relative h-3 bg-white/5 rounded-full overflow-hidden hover:h-4 transition-all duration-200">
+            <div className={`group relative h-3 bg-white/5 rounded-full overflow-hidden transition-all duration-200 ${isDragging ? 'h-4' : 'hover:h-4'}`}>
               {/* Background glow */}
               <div className="absolute inset-0 bg-gradient-to-r from-accent/20 via-accent/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               
@@ -218,7 +219,11 @@ export default function TimelineCanvas({
               
               {/* Scrubber */}
               <div
-                className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_2px_rgba(255,153,0,0.5)] cursor-pointer hover:scale-125 active:scale-110 transition-all duration-150 will-change-transform group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]"
+                className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_2px_rgba(255,153,0,0.5)] cursor-pointer transition-all duration-150 will-change-transform ${
+                  isDragging 
+                    ? 'scale-125 shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]'
+                    : 'hover:scale-125 active:scale-110 group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]'
+                }`}
                 style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 10px)` }}
               />
               
@@ -227,12 +232,14 @@ export default function TimelineCanvas({
                 className="absolute inset-0 cursor-pointer"
                 style={{ margin: '-12px 0', padding: '12px 0' }}
                 onMouseDown={(e) => {
+                  setIsDragging(true);
                   const rect = e.currentTarget.getBoundingClientRect();
                   
                   const updateTime = (clientX: number) => {
                     const x = clientX - rect.left;
                     const percentage = Math.max(0, Math.min(1, x / rect.width));
-                    setCurrentTime(Math.floor(percentage * videoDuration));
+                    const newTime = percentage * videoDuration;
+                    setCurrentTime(Math.round(newTime * 10) / 10); // 0.1秒精度
                   };
                   
                   updateTime(e.clientX);
@@ -242,6 +249,7 @@ export default function TimelineCanvas({
                   };
                   
                   const handleMouseUp = () => {
+                    setIsDragging(false);
                     document.removeEventListener('mousemove', handleMouseMove);
                     document.removeEventListener('mouseup', handleMouseUp);
                   };
