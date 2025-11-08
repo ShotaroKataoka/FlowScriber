@@ -7,51 +7,47 @@ mod core;
 mod commands;
 
 use core::recorder::ScreenRecorder;
+use core::click_detector::ClickDetector;
+use models::click::ClickEvent;
 
-#[derive(Clone, serde::Serialize)]
-struct ClickEvent {
-    timestamp: f64,
-    x: f64,
-    y: f64,
-}
-
-struct RecordingState {
-    is_recording: bool,
-    clicks: Vec<ClickEvent>,
+pub struct AppState {
+    pub recorder: Mutex<ScreenRecorder>,
+    pub click_detector: Mutex<ClickDetector>,
 }
 
 #[tauri::command]
-fn start_recording(state: State<Mutex<RecordingState>>) -> Result<String, String> {
-    let mut recording = state.lock().unwrap();
-    
-    if recording.is_recording {
-        return Err("Already recording".to_string());
-    }
-    
-    recording.is_recording = true;
-    recording.clicks.clear();
+fn start_recording(state: State<AppState>) -> Result<String, String> {
+    // Start click detection
+    state.click_detector
+        .lock()
+        .unwrap()
+        .start()
+        .map_err(|e| e.to_string())?;
     
     Ok("Recording started".to_string())
 }
 
 #[tauri::command]
-fn stop_recording(state: State<Mutex<RecordingState>>) -> Result<Vec<ClickEvent>, String> {
-    let mut recording = state.lock().unwrap();
+fn stop_recording(state: State<AppState>) -> Result<Vec<ClickEvent>, String> {
+    // Stop click detection and get clicks
+    let clicks = state.click_detector
+        .lock()
+        .unwrap()
+        .stop()
+        .map_err(|e| e.to_string())?;
     
-    if !recording.is_recording {
-        return Err("Not recording".to_string());
-    }
-    
-    recording.is_recording = false;
-    let clicks = recording.clicks.clone();
+    // Save clicks to JSON
+    let timestamp = chrono::Local::now().format("%Y%m%d_%H%M%S");
+    let filename = format!("../recordings/clicks_{}.json", timestamp);
+    let json = serde_json::to_string_pretty(&clicks).map_err(|e| e.to_string())?;
+    std::fs::write(&filename, json).map_err(|e| e.to_string())?;
     
     Ok(clicks)
 }
 
 #[tauri::command]
-fn get_click_count(state: State<Mutex<RecordingState>>) -> Result<usize, String> {
-    let recording = state.lock().unwrap();
-    let count = recording.clicks.len();
+fn get_click_count(state: State<AppState>) -> Result<usize, String> {
+    let count = state.click_detector.lock().unwrap().get_click_count();
     Ok(count)
 }
 
@@ -64,11 +60,10 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_log::Builder::new().build())
         .plugin(tauri_plugin_mic_recorder::init())
-        .manage(Mutex::new(RecordingState {
-            is_recording: false,
-            clicks: Vec::new(),
-        }))
-        .manage(Mutex::new(ScreenRecorder::new(output_dir)))
+        .manage(AppState {
+            recorder: Mutex::new(ScreenRecorder::new(output_dir)),
+            click_detector: Mutex::new(ClickDetector::new()),
+        })
         .invoke_handler(tauri::generate_handler![
             start_recording,
             stop_recording,

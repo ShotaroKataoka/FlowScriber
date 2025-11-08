@@ -1,0 +1,84 @@
+use crate::models::click::ClickEvent;
+use anyhow::Result;
+use rdev::{listen, Event, EventType};
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+pub struct ClickDetector {
+    clicks: Arc<Mutex<Vec<ClickEvent>>>,
+    is_detecting: Arc<Mutex<bool>>,
+    last_position: Arc<Mutex<(f64, f64)>>,
+}
+
+impl ClickDetector {
+    pub fn new() -> Self {
+        Self {
+            clicks: Arc::new(Mutex::new(Vec::new())),
+            is_detecting: Arc::new(Mutex::new(false)),
+            last_position: Arc::new(Mutex::new((0.0, 0.0))),
+        }
+    }
+
+    pub fn start(&self) -> Result<()> {
+        let mut is_detecting = self.is_detecting.lock().unwrap();
+        if *is_detecting {
+            return Err(anyhow::anyhow!("Already detecting"));
+        }
+        *is_detecting = true;
+
+        // Clear previous clicks
+        self.clicks.lock().unwrap().clear();
+
+        let clicks = Arc::clone(&self.clicks);
+        let is_detecting = Arc::clone(&self.is_detecting);
+        let last_position = Arc::clone(&self.last_position);
+
+        // Spawn listener thread (will be abandoned on stop)
+        std::thread::spawn(move || {
+            let callback = move |event: Event| {
+                if !*is_detecting.lock().unwrap() {
+                    return;
+                }
+
+                match event.event_type {
+                    EventType::MouseMove { x, y } => {
+                        *last_position.lock().unwrap() = (x, y);
+                    }
+                    EventType::ButtonPress(_) => {
+                        let timestamp = SystemTime::now()
+                            .duration_since(UNIX_EPOCH)
+                            .unwrap()
+                            .as_millis() as u64;
+
+                        let (x, y) = *last_position.lock().unwrap();
+                        let click = ClickEvent::new(timestamp, x, y);
+                        clicks.lock().unwrap().push(click);
+                    }
+                    _ => {}
+                }
+            };
+
+            if let Err(e) = listen(callback) {
+                eprintln!("Error in click detection: {:?}", e);
+            }
+        });
+
+        Ok(())
+    }
+
+    pub fn stop(&self) -> Result<Vec<ClickEvent>> {
+        let mut is_detecting = self.is_detecting.lock().unwrap();
+        if !*is_detecting {
+            return Err(anyhow::anyhow!("Not detecting"));
+        }
+        *is_detecting = false;
+
+        // Return collected clicks
+        let clicks = self.clicks.lock().unwrap().clone();
+        Ok(clicks)
+    }
+
+    pub fn get_click_count(&self) -> usize {
+        self.clicks.lock().unwrap().len()
+    }
+}
