@@ -312,3 +312,18 @@ const closestFrame = selectedFrames.reduce((prev, curr) => {
 - アクティブ: `bg-accent/20` + `border-accent` + グローシャドウ
 
 **Related commit**: `9adea11` - "✨ feat(ui-redesign-world-class): highlight active frame in list"
+
+
+### [2025-11-08 21:15] ヒント表示位置の改善
+
+**問題**: 
+- 右下: トースト通知と重なる
+- 左下: コンテンツと重なる可能性
+
+**解決策**: ヘッダーに統合
+- タイトルとボタンの間に配置
+- コンパクトな`⌘K`表記
+- 控えめなスタイル（`text-xs text-text-tertiary`）
+- コンテンツと重ならない
+
+**Related commit**: `8293c30` - "🎨 feat(ui-redesign-world-class): move hint to header"
