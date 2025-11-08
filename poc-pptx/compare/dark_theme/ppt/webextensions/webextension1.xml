@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<we:webextension xmlns:we="http://schemas.microsoft.com/office/webextensions/webextension/2010/11" id="{F31027CB-BA99-4849-AD2B-D501A617C772}"><we:reference id="wa200001625" version="1.0.0.8" store="en-US" storeType="OMEX"/><we:alternateReferences><we:reference id="wa200001625" version="1.0.0.8" store="wa200001625" storeType="OMEX"/></we:alternateReferences><we:properties/><we:bindings/><we:snapshot xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/></we:webextension>
