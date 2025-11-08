@@ -14,21 +14,9 @@ interface TimelineCanvasProps {
 export default function TimelineCanvas({ 
   onRecordingComplete,
 }: TimelineCanvasProps) {
-  const { isRecording, sessionId, stopSession, getStatus } = useSession();
+  const { sessionId } = useSession();
   const { frames, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint, isExporting } = useExport();
-  
-  // Get initial session status
-  useEffect(() => {
-    getStatus();
-    
-    // Poll status every 2 seconds
-    const interval = setInterval(() => {
-      getStatus();
-    }, 2000);
-    
-    return () => clearInterval(interval);
-  }, []);
   
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -59,17 +47,6 @@ export default function TimelineCanvas({
       frameElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }, [currentTime, selectedFrames]);
-
-  const handleStopRecording = async () => {
-    try {
-      await stopSession();
-      setToast({ message: '録画を停止しました', type: 'success' });
-      setTimeout(() => setToast(null), 3000);
-    } catch (err) {
-      setToast({ message: `停止エラー: ${err}`, type: 'error' });
-      setTimeout(() => setToast(null), 3000);
-    }
-  };
 
   const handleExport = async () => {
     if (!sessionId) {
@@ -156,13 +133,7 @@ export default function TimelineCanvas({
           )}
         </div>
         <div className="flex items-center gap-4">
-          {isRecording && (
-            <Button onClick={handleStopRecording} variant="secondary">
-              <Pause className="w-5 h-5 inline mr-2" />
-              録画停止
-            </Button>
-          )}
-          {!isRecording && frames.length > 0 && (
+          {frames.length > 0 && (
             <Button 
               onClick={handleExport}
               disabled={isExporting}
