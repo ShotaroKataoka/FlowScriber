@@ -20,47 +20,65 @@
 
 **完了**: 2025-11-09 17:10
 
-### 2. バックエンドパス修正 ✅ 完了
-- [x] `commands/video.rs` パス修正
-  - base_dir: `~/Movies/FlowScriber/`
-  - video: `recording.mp4`
-  - clicks: `.flowscriber/clicks.json`
-  - thumbnails: `.flowscriber/thumbnails/`
-- [x] `lib.rs` test_video_path削除
+### 2. バックエンド修正 ✅ 完了
+- [x] stopSession戻り値修正（SessionResult → session_id抽出）
+- [x] useFrames型修正（thumbnail_path → thumbnail_base64）
+- [x] VideoProcessor: base64エンコード実装
+- [x] FrameInfo: thumbnail_base64フィールド追加
+- [x] base64依存関係追加（0.22）
+- [x] VideoProcessorパス修正（session_dir直接渡す）
 - [x] ビルド確認
 
-**完了**: 2025-11-09 17:06
+**完了**: 2025-11-09 18:00
+
+### 3. フロントエンド修正 ✅ 完了
+- [x] TimelineCanvas: 絵文字 → 実画像表示
+- [x] useFrames: convertFileSrc削除、base64直接使用
+- [x] lastCapturedId state追加
+
+**完了**: 2025-11-09 17:55
 
 ---
 
 ## テストタスク
 
-### 3. フレーム表示テスト
-- [ ] アプリ再起動
-- [ ] 録画開始
-- [ ] 数回クリック
-- [ ] 録画停止
-- [ ] TimelineCanvas遷移確認
-- [ ] フレーム一覧表示確認 ← **今ここ**
-- [ ] サムネイル画像表示確認
-- [ ] 最近傍フレームハイライト確認
+### 4. フレーム表示テスト ✅ 完了
+- [x] アプリ再起動
+- [x] 録画開始
+- [x] 数回クリック
+- [x] 録画停止
+- [x] TimelineCanvas遷移確認
+- [x] フレーム一覧表示確認
+- [x] サムネイル画像表示確認
+- [x] 最近傍フレームハイライト確認
 
-### 4. デバッグ（必要に応じて）
-- [ ] ブラウザコンソールエラー確認
-- [ ] process_session_frames呼び出し確認
-- [ ] サムネイル生成確認（ファイルシステム）
-- [ ] パス問題の修正
+**完了**: 2025-11-09 18:00
 
 ---
 
 ## 完了基準
 
-- [ ] フレームが表示される
-- [ ] サムネイル画像が表示される
-- [ ] 最近傍フレームハイライトが動作
-- [ ] エラーなく動作
+- [x] フレームが表示される
+- [x] サムネイル画像が表示される
+- [x] 最近傍フレームハイライトが動作
+- [x] エラーなく動作
+
+---
+
+## 既知の問題・TODO
+
+### 画質
+- サムネイルサイズ: 160x90（画質が低い）
+- 改善: 小SPEC-14で対応可能
+
+### スケーラビリティ
+- Base64方式: 1000枚以上で問題の可能性
+- 改善: 小SPEC-18（PoC）で代替方式検討
+  - Option 1: Asset Protocol修正
+  - Option 2: HTTP Server
+  - Option 3: Custom Protocol
 
 ---
 
 **Created**: 2025-11-09
-**Updated**: 2025-11-09
+**Completed**: 2025-11-09
