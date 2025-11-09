@@ -171,7 +171,16 @@ export default function TimelineCanvas({
               <video
                 ref={videoRef}
                 src={convertFileSrc(videoPath)}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-contain cursor-pointer"
+                onClick={() => {
+                  if (videoRef.current) {
+                    if (isPlaying) {
+                      videoRef.current.pause();
+                    } else {
+                      videoRef.current.play();
+                    }
+                  }
+                }}
                 onLoadedMetadata={(e) => {
                   const video = e.currentTarget;
                   setVideoDuration(video.duration);
@@ -282,23 +291,33 @@ export default function TimelineCanvas({
             </button>
             
             {/* Playback Speed */}
-            <select
-              value={playbackSpeed}
-              onChange={(e) => {
-                const speed = parseFloat(e.target.value);
-                setPlaybackSpeed(speed);
-                if (videoRef.current) {
-                  videoRef.current.playbackRate = speed;
-                }
-              }}
-              className="bg-white/10 hover:bg-white/20 rounded px-3 py-1 text-sm transition-colors"
-            >
-              <option value="0.25">0.25x</option>
-              <option value="0.5">0.5x</option>
-              <option value="1">1x</option>
-              <option value="1.5">1.5x</option>
-              <option value="2">2x</option>
-            </select>
+            <div className="flex items-center gap-2">
+              {[0.25, 0.5, 1, 1.5, 2].map((speed) => (
+                <button
+                  key={speed}
+                  onClick={() => {
+                    setPlaybackSpeed(speed);
+                    if (videoRef.current) {
+                      videoRef.current.playbackRate = speed;
+                    }
+                  }}
+                  className={`
+                    relative px-3 py-1.5 rounded-lg
+                    transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]
+                    hover:scale-110 active:scale-95
+                    ${playbackSpeed === speed
+                      ? 'bg-accent text-white shadow-[0_0_20px_rgba(255,153,0,0.4)]'
+                      : 'bg-white/10 hover:bg-white/20 text-text-secondary'
+                    }
+                  `}
+                >
+                  <span className="text-sm font-medium">{speed}x</span>
+                  {playbackSpeed === speed && (
+                    <span className="absolute inset-0 bg-accent/20 rounded-lg animate-pulse" />
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
         </Card>
 
