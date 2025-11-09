@@ -83,6 +83,8 @@ pub fn run() {
             commands::session::get_session_status,
             commands::video::process_session_frames,
             commands::export::export_to_powerpoint,
+            commands::edits::save_session_edits,
+            commands::edits::load_session_edits,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -1,5 +1,6 @@
 use crate::core::{click_detector::ClickDetector, recorder::ScreenRecorder};
 use crate::models::session::{SessionId, SessionResult};
+use crate::models::edit::SessionEdits;
 use anyhow::Result;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -106,5 +107,42 @@ impl SessionManager {
 
     pub fn get_click_count(&self) -> usize {
         self.click_detector.get_click_count()
+    }
+
+    /// セッションディレクトリを取得
+    fn get_session_dir(session_id: &SessionId) -> PathBuf {
+        let home_dir = dirs::home_dir().expect("Failed to get home directory");
+        home_dir
+            .join("Movies")
+            .join("FlowScriber")
+            .join(&session_id.0)
+    }
+
+    /// edits.jsonを保存
+    pub fn save_edits(&self, session_id: &SessionId, edits: &SessionEdits) -> Result<()> {
+        let session_dir = Self::get_session_dir(session_id);
+        let flowscriber_dir = session_dir.join("flowscriber");
+        std::fs::create_dir_all(&flowscriber_dir)?;
+        
+        let edits_path = flowscriber_dir.join("edits.json");
+        let json = serde_json::to_string_pretty(edits)?;
+        std::fs::write(&edits_path, json)?;
+        
+        Ok(())
+    }
+
+    /// edits.jsonを読み込み
+    pub fn load_edits(&self, session_id: &SessionId) -> Result<Option<SessionEdits>> {
+        let session_dir = Self::get_session_dir(session_id);
+        let edits_path = session_dir.join("flowscriber").join("edits.json");
+        
+        if !edits_path.exists() {
+            return Ok(None);
+        }
+        
+        let json = std::fs::read_to_string(&edits_path)?;
+        let edits: SessionEdits = serde_json::from_str(&json)?;
+        
+        Ok(Some(edits))
     }
 }
