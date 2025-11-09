@@ -40,6 +40,100 @@ export default function TimelineCanvas({
     }
   }, [frames]);
 
+  // Keyboard controls
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if typing in input field
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+        return;
+      }
+
+      switch (e.key) {
+        case ' ': // Space: Play/Pause
+          e.preventDefault();
+          if (videoRef.current) {
+            if (isPlaying) {
+              videoRef.current.pause();
+            } else {
+              videoRef.current.play();
+            }
+          }
+          break;
+
+        case 'ArrowUp': // ↑: Previous frame
+          e.preventDefault();
+          if (frames.length > 0) {
+            // Find closest frame
+            let currentIndex = 0;
+            let minDiff = Math.abs(frames[0].timestamp - currentTime);
+            for (let i = 1; i < frames.length; i++) {
+              const diff = Math.abs(frames[i].timestamp - currentTime);
+              if (diff < minDiff) {
+                minDiff = diff;
+                currentIndex = i;
+              }
+            }
+            
+            const targetIndex = currentIndex - 1;
+            if (targetIndex >= 0) {
+              const prevFrame = frames[targetIndex];
+              setCurrentTime(prevFrame.timestamp);
+              if (videoRef.current) {
+                videoRef.current.currentTime = prevFrame.timestamp;
+              }
+            }
+          }
+          break;
+
+        case 'ArrowDown': // ↓: Next frame
+          e.preventDefault();
+          if (frames.length > 0) {
+            // Find closest frame
+            let currentIndex = 0;
+            let minDiff = Math.abs(frames[0].timestamp - currentTime);
+            for (let i = 1; i < frames.length; i++) {
+              const diff = Math.abs(frames[i].timestamp - currentTime);
+              if (diff < minDiff) {
+                minDiff = diff;
+                currentIndex = i;
+              }
+            }
+            
+            const targetIndex = currentIndex + 1;
+            if (targetIndex < frames.length) {
+              const nextFrame = frames[targetIndex];
+              setCurrentTime(nextFrame.timestamp);
+              if (videoRef.current) {
+                videoRef.current.currentTime = nextFrame.timestamp;
+              }
+            }
+          }
+          break;
+
+        case 'ArrowLeft': // ←: -0.1s
+          e.preventDefault();
+          if (videoRef.current) {
+            const newTime = Math.max(0, currentTime - 0.1);
+            videoRef.current.currentTime = newTime;
+            setCurrentTime(newTime);
+          }
+          break;
+
+        case 'ArrowRight': // →: +0.1s
+          e.preventDefault();
+          if (videoRef.current) {
+            const newTime = Math.min(videoDuration, currentTime + 0.1);
+            videoRef.current.currentTime = newTime;
+            setCurrentTime(newTime);
+          }
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [frames, isPlaying, currentTime, videoDuration]);
+
   // Update selected frames when frames load
   useEffect(() => {
     if (frames.length > 0) {
