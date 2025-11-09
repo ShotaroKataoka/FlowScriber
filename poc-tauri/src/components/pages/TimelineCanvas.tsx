@@ -29,6 +29,7 @@ export default function TimelineCanvas({
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [lastCapturedId, setLastCapturedId] = useState<string | null>(null);
   const [videoDuration, setVideoDuration] = useState(frames.length > 0 ? frames[frames.length - 1].timestamp : 120);
+  const [hoveredFrameId, setHoveredFrameId] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [isDragging, setIsDragging] = useState(false);
@@ -285,6 +286,45 @@ export default function TimelineCanvas({
     setToast({ message: 'Adjustment applied', type: 'success' });
   };
 
+  const cancelAdjustment = async (frameId: string) => {
+    const updatedFrames = selectedFrames.map(f => {
+      if (f.id === frameId && f.originalTimestamp !== undefined) {
+        setCurrentTime(f.originalTimestamp);
+        if (videoRef.current) {
+          videoRef.current.currentTime = f.originalTimestamp;
+        }
+        return {
+          ...f,
+          timestamp: f.originalTimestamp,
+          originalTimestamp: undefined
+        };
+      }
+      return f;
+    });
+    
+    setSelectedFrames(updatedFrames);
+    
+    // Save to edits.json
+    if (sessionId) {
+      const edits: SessionEdits = {
+        frames: updatedFrames.map(f => ({
+          frame_id: f.id,
+          original_timestamp: f.originalTimestamp !== undefined ? f.originalTimestamp : null,
+          adjusted_timestamp: f.timestamp,
+          deleted: false,
+        })),
+      };
+      
+      try {
+        await saveEdits(sessionId, edits);
+        setToast({ message: 'Adjustment cancelled', type: 'success' });
+      } catch (error) {
+        console.error('Failed to save edits:', error);
+        setToast({ message: 'Failed to cancel adjustment', type: 'error' });
+      }
+    }
+  };
+
   return (
     <div className="h-full flex flex-col p-8 animate-fade-in">
       {/* Header */}
@@ -358,25 +398,37 @@ export default function TimelineCanvas({
             </div>
             
             {/* Enhanced seekbar */}
-            <div className={`group relative h-3 bg-white/5 rounded-full overflow-hidden transition-all duration-200 ${isDragging ? 'h-4' : 'hover:h-4'}`}>
+            <div className={`group relative h-3 bg-white/5 rounded-full transition-all duration-200 ${isDragging ? 'h-4' : 'hover:h-4'}`}>
               {/* Background glow */}
-              <div className="absolute inset-0 bg-gradient-to-r from-accent/20 via-accent/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-r from-accent/20 via-accent/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-full" />
               
               {/* Progress with gradient */}
               <div 
-                className={`absolute top-0 left-0 h-full bg-gradient-to-r from-accent via-accent-hover to-accent rounded-full shadow-[0_0_10px_rgba(255,153,0,0.5)] ${isDragging ? '' : 'transition-all duration-200'}`}
+                className={`absolute top-0 left-0 h-full bg-gradient-to-r from-accent via-accent-hover to-accent rounded-l-full shadow-[0_0_10px_rgba(255,153,0,0.5)] ${isDragging ? '' : 'transition-all duration-200'}`}
                 style={{ width: `${(currentTime / videoDuration) * 100}%` }}
               />
               
               {/* Scrubber */}
               <div
-                className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3),0_0_0_2px_rgba(255,153,0,0.5)] cursor-pointer will-change-transform ${
+                className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.3)] cursor-pointer will-change-transform border-2 border-white/20 ${ 
                   isDragging 
-                    ? 'scale-125 shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]'
-                    : 'hover:scale-125 active:scale-110 transition-all duration-150 group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4),0_0_0_3px_rgba(255,153,0,0.6),0_0_20px_rgba(255,153,0,0.3)]'
+                    ? 'scale-125 shadow-[0_4px_12px_rgba(0,0,0,0.4)]'
+                    : 'hover:scale-125 active:scale-110 transition-all duration-150 group-hover:shadow-[0_4px_12px_rgba(0,0,0,0.4)]'
                 }`}
                 style={{ left: `calc(${(currentTime / videoDuration) * 100}% - 10px)` }}
               />
+              
+              {/* Hovered frame indicator */}
+              {hoveredFrameId && (() => {
+                const hoveredFrame = selectedFrames.find(f => f.id === hoveredFrameId);
+                if (!hoveredFrame) return null;
+                return (
+                  <div
+                    className="absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full animate-pulse shadow-[0_0_12px_rgba(255,255,255,0.9)] z-10"
+                    style={{ left: `calc(${(hoveredFrame.timestamp / videoDuration) * 100}% - 6px)` }}
+                  />
+                );
+              })()}
               
               {/* Draggable overlay */}
               <div
@@ -484,20 +536,25 @@ export default function TimelineCanvas({
                 <div
                   key={frame.id}
                   ref={(el) => (frameRefs.current[frame.id] = el)}
-                  className={`group rounded-lg p-3 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] relative hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_30px_rgba(255,255,255,0.08)] animate-fade-in will-change-transform ${
+                  onMouseEnter={() => setHoveredFrameId(frame.id)}
+                  onMouseLeave={() => setHoveredFrameId(null)}
+                  className={`group rounded-lg transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] relative hover:scale-105 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_30px_rgba(255,255,255,0.08)] animate-fade-in will-change-transform ${
                     frame.id === lastCapturedId
                       ? 'bg-status-success/20 border-2 border-status-success shadow-[0_0_30px_rgba(0,217,163,0.4)] scale-105'
                       : isClosest 
                         ? 'bg-accent/20 border-2 border-accent shadow-[0_0_20px_rgba(255,153,0,0.3)]' 
-                        : 'bg-white/5 hover:bg-white/10 border-2 border-transparent hover:border-white/20'
+                        : frame.originalTimestamp !== undefined
+                          ? 'bg-white/5 border-2 border-accent'
+                          : 'bg-white/5 hover:bg-white/10 border-2 border-transparent hover:border-white/20'
                   }`}
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                 <button
                   onClick={() => handleFrameClick(frame)}
-                  className="w-full"
+                  className="w-full p-2"
                 >
-                  <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 overflow-hidden transition-transform duration-300 group-hover:scale-[1.02]">
+                  {/* Thumbnail only - world-class simplicity */}
+                  <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded overflow-hidden">
                     {frame.thumbnail ? (
                       <img 
                         src={frame.thumbnail} 
@@ -510,20 +567,21 @@ export default function TimelineCanvas({
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-col gap-0.5 text-sm">
-                    <div className="flex justify-between items-center">
-                      <span className="text-text-secondary font-medium">Frame {index + 1}</span>
-                      <span className="text-text-tertiary font-mono text-xs">{formatTime(frame.timestamp)}</span>
-                    </div>
-                    {frame.originalTimestamp !== undefined && (
-                      <div className="text-right text-[10px] text-text-tertiary/60 font-mono">
-                        was {formatTime(frame.originalTimestamp)}
-                      </div>
-                    )}
-                  </div>
                 </button>
                 
-                {/* Adjustment controls - world-class design */}
+                {/* Delete button - top right, show on hover */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteFrame(frame.id);
+                  }}
+                  className="absolute top-2 right-2 w-7 h-7 bg-status-error/90 backdrop-blur-md hover:bg-status-error border border-status-error/20 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 shadow-lg shadow-status-error/20"
+                  title="削除"
+                >
+                  <X className="w-4 h-4 text-white" />
+                </button>
+                
+                {/* Adjustment controls - bottom, show on hover or when adjusted */}
                 <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
                   frame.originalTimestamp !== undefined 
                     ? 'opacity-100 pointer-events-auto' 
@@ -551,7 +609,35 @@ export default function TimelineCanvas({
                     <ChevronRight className="w-4 h-4 text-text-primary" />
                   </button>
                   
-                  {/* Apply button - always reserve space, control visibility with opacity */}
+                  {/* Delta display - always reserve space */}
+                  <span className={`text-xs font-mono text-text-secondary mx-2 min-w-[3rem] text-center ${
+                    frame.originalTimestamp !== undefined ? 'opacity-100' : 'opacity-0'
+                  }`}>
+                    {frame.originalTimestamp !== undefined && (() => {
+                      const delta = frame.timestamp - frame.originalTimestamp;
+                      return delta > 0 ? `+${delta.toFixed(1)}s` : `${delta.toFixed(1)}s`;
+                    })()}
+                  </span>
+                  
+                  {/* Cancel button - always reserve space */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (frame.originalTimestamp !== undefined) {
+                        cancelAdjustment(frame.id);
+                      }
+                    }}
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-lg will-change-transform ${
+                      frame.originalTimestamp !== undefined
+                        ? 'bg-status-error/90 backdrop-blur-md hover:bg-status-error border border-status-error/20 shadow-status-error/20 hover:scale-105 active:scale-95 opacity-100'
+                        : 'opacity-0 pointer-events-none'
+                    }`}
+                    title="キャンセル"
+                  >
+                    <X className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
+                  </button>
+                  
+                  {/* Apply button - always reserve space */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -559,7 +645,7 @@ export default function TimelineCanvas({
                         applyAdjustment(frame.id);
                       }
                     }}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-lg ml-1 will-change-transform ${
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-lg will-change-transform ${
                       frame.originalTimestamp !== undefined
                         ? 'bg-status-success/90 backdrop-blur-md hover:bg-status-success border border-status-success/20 shadow-status-success/20 hover:scale-105 active:scale-95 opacity-100'
                         : 'opacity-0 pointer-events-none'
@@ -569,15 +655,6 @@ export default function TimelineCanvas({
                     <Check className="w-4 h-4 text-white" strokeWidth={2.5} />
                   </button>
                 </div>
-                
-                {/* Delete button */}
-                <button
-                  onClick={() => handleDeleteFrame(frame.id)}
-                  className="absolute top-2 right-2 w-6 h-6 bg-status-error/80 hover:bg-status-error rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-200 hover:scale-110 active:scale-95"
-                  title="削除"
-                >
-                  <X className="w-4 h-4 text-white" />
-                </button>
               </div>
               );
             })}
@@ -588,13 +665,12 @@ export default function TimelineCanvas({
           </Button>
         </Card>
       </div>
-      
-      {/* Toast notification */}
+
       {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
+        <Toast 
+          message={toast.message} 
+          type={toast.type} 
+          onClose={() => setToast(null)} 
         />
       )}
     </div>
