@@ -82,6 +82,7 @@ pub fn run() {
             commands::session::stop_session,
             commands::session::get_session_status,
             commands::video::process_session_frames,
+            commands::video::extract_single_frame,
             commands::export::export_to_powerpoint,
             commands::edits::save_session_edits,
             commands::edits::load_session_edits,

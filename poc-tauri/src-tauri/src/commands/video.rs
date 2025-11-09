@@ -47,3 +47,31 @@ pub async fn process_session_frames(session_id: String) -> Result<SessionFramesR
         frames: result,
     })
 }
+
+#[tauri::command]
+pub async fn extract_single_frame(
+    session_id: String,
+    timestamp: f64,
+) -> Result<String, String> {
+    println!("=== Extracting single frame ===");
+    println!("Session ID: {}, Timestamp: {}", session_id, timestamp);
+    
+    let base_dir = dirs::video_dir()
+        .ok_or("Failed to get video directory")?
+        .join("FlowScriber");
+    
+    let session_dir = base_dir.join(&session_id);
+    let video_path = session_dir.join("recording.mp4");
+    
+    if !video_path.exists() {
+        return Err(format!("Video file not found: {:?}", video_path));
+    }
+    
+    let processor = VideoProcessor::new(session_dir.clone());
+    let thumbnail_path = processor.extract_frame_at_timestamp(&video_path, timestamp)
+        .map_err(|e| format!("Failed to extract frame: {}", e))?;
+    
+    println!("Frame extracted: {:?}", thumbnail_path);
+    
+    Ok(thumbnail_path.to_string_lossy().to_string())
+}

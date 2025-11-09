@@ -160,4 +160,21 @@ impl VideoProcessor {
         println!("Successfully processed {} frames", frames.len());
         Ok(frames)
     }
+
+    /// 指定タイムスタンプでフレームを抽出（Manual Frame Addition用）
+    pub fn extract_frame_at_timestamp(
+        &self,
+        video_path: &Path,
+        timestamp: f64,
+    ) -> Result<PathBuf> {
+        println!("Extracting frame at timestamp: {}", timestamp);
+        
+        // フレーム抽出
+        let frame_path = self.extract_frame(video_path, timestamp)?;
+        
+        // サムネイル生成
+        let thumbnail_path = self.generate_thumbnail(&frame_path)?;
+        
+        Ok(thumbnail_path)
+    }
 }

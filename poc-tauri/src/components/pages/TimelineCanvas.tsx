@@ -325,6 +325,70 @@ export default function TimelineCanvas({
     }
   };
 
+  const handleAddFrame = async () => {
+    if (!sessionId) return;
+    
+    // Check if frame already exists at this timestamp (within 1 frame at 30fps = 0.033s)
+    const existingFrame = selectedFrames.find(f => 
+      Math.abs(f.timestamp - currentTime) < 0.03
+    );
+    
+    if (existingFrame) {
+      setToast({ message: 'Frame already exists at this time', type: 'error' });
+      return;
+    }
+    
+    try {
+      // @ts-ignore
+      const thumbnailPath = await window.__TAURI__.core.invoke('extract_single_frame', {
+        sessionId,
+        timestamp: currentTime,
+      });
+      
+      // Create new frame
+      const newFrame: Frame = {
+        id: `frame-manual-${Date.now()}`,
+        timestamp: currentTime,
+        // @ts-ignore
+        thumbnail: window.__TAURI__.core.convertFileSrc(thumbnailPath),
+      };
+      
+      // Add to frames list (sorted by timestamp)
+      const updatedFrames = [...selectedFrames, newFrame].sort((a, b) => a.timestamp - b.timestamp);
+      setSelectedFrames(updatedFrames);
+      
+      // Save to edits.json
+      const edits: SessionEdits = {
+        frames: updatedFrames.map(f => ({
+          frame_id: f.id,
+          original_timestamp: f.originalTimestamp !== undefined ? f.originalTimestamp : null,
+          adjusted_timestamp: f.timestamp,
+          deleted: false,
+        })),
+      };
+      
+      await saveEdits(sessionId, edits);
+      setToast({ message: 'Frame added!', type: 'success' });
+      setLastCapturedId(newFrame.id);
+      
+      // Clear highlight after 3 seconds
+      setTimeout(() => {
+        setLastCapturedId(null);
+      }, 3000);
+      
+      // Scroll to new frame
+      setTimeout(() => {
+        const frameElement = frameRefs.current[newFrame.id];
+        if (frameElement) {
+          frameElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
+    } catch (error) {
+      console.error('Failed to add frame:', error);
+      setToast({ message: 'Failed to add frame', type: 'error' });
+    }
+  };
+
   return (
     <div className="h-full flex flex-col p-8 animate-fade-in">
       {/* Header */}
@@ -475,50 +539,61 @@ export default function TimelineCanvas({
           </div>
           
           {/* Controls */}
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => {
-                if (videoRef.current) {
-                  if (isPlaying) {
-                    videoRef.current.pause();
-                  } else {
-                    videoRef.current.play();
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => {
+                  if (videoRef.current) {
+                    if (isPlaying) {
+                      videoRef.current.pause();
+                    } else {
+                      videoRef.current.play();
+                    }
                   }
-                }
-              }}
-              className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 hover:scale-110 active:scale-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
-            >
-              {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
-            </button>
-            
-            {/* Playback Speed */}
-            <div className="flex items-center gap-2">
-              {[0.25, 0.5, 1, 1.5, 2].map((speed) => (
-                <button
-                  key={speed}
-                  onClick={() => {
-                    setPlaybackSpeed(speed);
-                    if (videoRef.current) {
-                      videoRef.current.playbackRate = speed;
-                    }
-                  }}
-                  className={`
-                    relative px-3 py-1.5 rounded-lg
-                    transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]
-                    hover:scale-110 active:scale-95
-                    ${playbackSpeed === speed
-                      ? 'bg-accent text-white shadow-[0_0_20px_rgba(255,153,0,0.4)]'
-                      : 'bg-white/10 hover:bg-white/20 text-text-secondary'
-                    }
-                  `}
-                >
-                  <span className="text-sm font-medium">{speed}x</span>
-                  {playbackSpeed === speed && (
-                    <span className="absolute inset-0 bg-accent/20 rounded-lg animate-pulse" />
-                  )}
-                </button>
-              ))}
+                }}
+                className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 hover:scale-110 active:scale-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+              >
+                {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+              </button>
+              
+              {/* Playback Speed */}
+              <div className="flex items-center gap-2">
+                {[0.25, 0.5, 1, 1.5, 2].map((speed) => (
+                  <button
+                    key={speed}
+                    onClick={() => {
+                      setPlaybackSpeed(speed);
+                      if (videoRef.current) {
+                        videoRef.current.playbackRate = speed;
+                      }
+                    }}
+                    className={`
+                      relative px-3 py-1.5 rounded-lg
+                      transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]
+                      hover:scale-110 active:scale-95
+                      ${playbackSpeed === speed
+                        ? 'bg-accent text-white shadow-[0_0_20px_rgba(255,153,0,0.4)]'
+                        : 'bg-white/10 hover:bg-white/20 text-text-secondary'
+                      }
+                    `}
+                  >
+                    <span className="text-sm font-medium">{speed}x</span>
+                    {playbackSpeed === speed && (
+                      <span className="absolute inset-0 bg-accent/20 rounded-lg animate-pulse" />
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
+            
+            {/* Add Frame Button */}
+            <button
+              onClick={handleAddFrame}
+              className="flex items-center gap-2 px-4 py-2 bg-accent/90 hover:bg-accent text-white rounded-lg transition-all duration-150 hover:scale-105 active:scale-95 font-medium shadow-lg"
+            >
+              <Plus className="w-4 h-4" />
+              Add
+            </button>
           </div>
         </Card>
 
