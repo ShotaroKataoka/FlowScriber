@@ -64,3 +64,26 @@ session_dir/flowscriber/edits.json
 
 **次のステップ**: R4（Manual Frame Addition）
 
+
+
+### [2025-11-09 23:26] R2 & R3完了、世界レベルUI改善前の状態
+
+**完了した機能**:
+- ✅ R1: edits.json管理（保存/読み込み）
+- ✅ R2: Timestamp Adjustment（±0.1秒ボタン + edits.json保存）
+- ✅ R3: Frame Deletion（Xボタン + edits.json保存）
+
+**UI改善**:
+- Lucide Icons使用（ChevronLeft, ChevronRight, Check）
+- 世界レベルのボタンデザイン（backdrop-blur, shadow, rounded-lg）
+- 確定ボタンの復活（モック、サムネイル再生成なし）
+- レイアウトシフト防止（確定ボタンのスペースを常に確保）
+- ホバー時のみ表示、調整後は常に表示
+
+**残課題**:
+- Frame Cardレイアウトの根本的な見直し
+- キャンセルボタンの追加
+- 世界を獲るレベルのデザイン
+
+**次のステップ**: Frame Card世界レベルデザイン（新SPEC Branch）
+

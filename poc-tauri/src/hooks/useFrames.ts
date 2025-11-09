@@ -44,7 +44,6 @@ export function useFrames(sessionId: string | null) {
       const loadedFrames: Frame[] = result.frames.map((frame, index) => ({
         id: `frame-${index}`,
         timestamp: frame.timestamp,
-        originalTimestamp: frame.timestamp,
         thumbnail: convertFileSrc(frame.thumbnail_path),
       }));
 

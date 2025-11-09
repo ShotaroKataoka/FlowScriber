@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Plus, Video, X, Download } from 'lucide-react';
+import { Play, Pause, Plus, Video, X, Download, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import Toast from '../common/Toast';
@@ -270,6 +270,21 @@ export default function TimelineCanvas({
     }
   };
 
+  const applyAdjustment = (frameId: string) => {
+    // Clear original timestamp to hide "was" text and adjustment controls
+    setSelectedFrames(selectedFrames.map(f => {
+      if (f.id === frameId) {
+        return {
+          ...f,
+          originalTimestamp: undefined
+        };
+      }
+      return f;
+    }));
+    
+    setToast({ message: 'Adjustment applied', type: 'success' });
+  };
+
   return (
     <div className="h-full flex flex-col p-8 animate-fade-in">
       {/* Header */}
@@ -508,8 +523,8 @@ export default function TimelineCanvas({
                   </div>
                 </button>
                 
-                {/* Adjustment controls - absolutely positioned, shown on hover or when adjusted */}
-                <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-2 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
+                {/* Adjustment controls - world-class design */}
+                <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
                   frame.originalTimestamp !== undefined 
                     ? 'opacity-100 pointer-events-auto' 
                     : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
@@ -519,10 +534,10 @@ export default function TimelineCanvas({
                       e.stopPropagation();
                       adjustTimestamp(frame.id, -0.1);
                     }}
-                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 will-change-transform"
+                    className="w-8 h-8 bg-surface-elevated/95 backdrop-blur-md hover:bg-surface-elevated border border-white/10 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 hover:border-white/20 shadow-lg will-change-transform"
                     title="0.1秒戻す"
                   >
-                    <span className="text-xs">◀</span>
+                    <ChevronLeft className="w-4 h-4 text-text-primary" />
                   </button>
                   
                   <button
@@ -530,10 +545,28 @@ export default function TimelineCanvas({
                       e.stopPropagation();
                       adjustTimestamp(frame.id, 0.1);
                     }}
-                    className="w-7 h-7 bg-black/60 backdrop-blur-sm hover:bg-black/80 border border-white/20 rounded flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 will-change-transform"
+                    className="w-8 h-8 bg-surface-elevated/95 backdrop-blur-md hover:bg-surface-elevated border border-white/10 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 hover:border-white/20 shadow-lg will-change-transform"
                     title="0.1秒進める"
                   >
-                    <span className="text-xs">▶</span>
+                    <ChevronRight className="w-4 h-4 text-text-primary" />
+                  </button>
+                  
+                  {/* Apply button - always reserve space, control visibility with opacity */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (frame.originalTimestamp !== undefined) {
+                        applyAdjustment(frame.id);
+                      }
+                    }}
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-lg ml-1 will-change-transform ${
+                      frame.originalTimestamp !== undefined
+                        ? 'bg-status-success/90 backdrop-blur-md hover:bg-status-success border border-status-success/20 shadow-status-success/20 hover:scale-105 active:scale-95 opacity-100'
+                        : 'opacity-0 pointer-events-none'
+                    }`}
+                    title="確定"
+                  >
+                    <Check className="w-4 h-4 text-white" strokeWidth={2.5} />
                   </button>
                 </div>
                 
