@@ -34,8 +34,8 @@ impl SessionManager {
         let session_path = self.base_dir.join(&session_id.0);
         std::fs::create_dir_all(&session_path)?;
 
-        // Create .flowscriber subdirectory for internal files
-        let flowscriber_dir = session_path.join(".flowscriber");
+        // Create flowscriber subdirectory for internal files
+        let flowscriber_dir = session_path.join("flowscriber");
         std::fs::create_dir_all(&flowscriber_dir)?;
 
         // 録画開始時刻を記録
@@ -74,9 +74,9 @@ impl SessionManager {
 
         // TODO: Stop audio recording
 
-        // Save clicks to .flowscriber subdirectory
+        // Save clicks to flowscriber subdirectory
         let session_path = self.base_dir.join(&session_id.0);
-        let flowscriber_dir = session_path.join(".flowscriber");
+        let flowscriber_dir = session_path.join("flowscriber");
         let clicks_path = flowscriber_dir.join("clicks.json");
         let json = serde_json::to_string_pretty(&clicks)?;
         std::fs::write(&clicks_path, json)?;

@@ -25,7 +25,7 @@ pub async fn process_session_frames(session_id: String) -> Result<Vec<FrameInfo>
         return Err(format!("Video file not found: {:?}", video_path));
     }
 
-    let clicks_path = session_dir.join(".flowscriber").join("clicks.json");
+    let clicks_path = session_dir.join("flowscriber").join("clicks.json");
     println!("Clicks path: {:?}", clicks_path);
     
     let clicks_json = std::fs::read_to_string(&clicks_path)

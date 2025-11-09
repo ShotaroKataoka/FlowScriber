@@ -12,7 +12,7 @@ export interface Frame {
 
 interface FrameInfo {
   timestamp: number;
-  thumbnail_base64: string;
+  thumbnail_path: string;
 }
 
 export function useFrames(sessionId: string | null) {
@@ -38,7 +38,7 @@ export function useFrames(sessionId: string | null) {
         id: `frame-${index}`,
         timestamp: frame.timestamp,
         originalTimestamp: frame.timestamp,
-        thumbnail: frame.thumbnail_base64,
+        thumbnail: convertFileSrc(frame.thumbnail_path),
       }));
 
       setFrames(loadedFrames);
