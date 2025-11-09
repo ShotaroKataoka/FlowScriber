@@ -133,3 +133,64 @@ recordings/
 
 #### 次のステップ
 Phase 5として録画ファイルパス修正が必要（推定30分）
+
+
+### [2025-11-09 17:04] Phase 5: 録画ファイルパス修正完了
+
+**実装内容**:
+1. ファイル構造の再設計
+   - 保存先: `~/Movies/FlowScriber/`（ユーザーアクセス可能）
+   - 構造: `session_YYYYMMDD_HHMMSS/recording.mp4`
+   - 内部ファイル: `.flowscriber/`サブディレクトリに隠蔽
+
+2. コード変更
+   - ScreenRecorder: `set_output_path()`メソッド追加
+   - ファイル名を`recording.mp4`に固定
+   - SessionManager: `.flowscriber/`サブディレクトリ作成
+   - clicks.json: `.flowscriber/clicks.json`に移動
+   - thumbnails: `.flowscriber/thumbnails/`に移動
+   - base_dir: `~/Movies/FlowScriber/`に変更
+   - dirs crateを追加
+
+3. 設計判断の根拠
+   - ターゲットユーザー: 技術者・エンジニア
+   - ユースケース: 録画動画を他ツールで活用（Slack共有、JIRA添付、ナレッジベース保存）
+   - 参考: Loom（隠蔽型）、OBS（アクセス型）、ScreenFlow（プロジェクト型）
+   - 結論: ユーザーアクセス型を採用
+
+**トラブルシューティング**:
+
+1. **問題**: 録画ファイルが作成されない
+   - 原因: 画面収録権限がない
+   - 症状: ffmpegが起動するがすぐに終了、`Configuration of video device failed`エラー
+   - 解決: システム設定 → プライバシーとセキュリティ → 画面収録 → `/Users/sktok/work/hobby/flowscriber/poc-tauri/src-tauri/target/debug/app`を追加
+
+2. **問題**: 古いffmpegプロセスが大量に残留
+   - 原因: 停止処理が正常に動作していなかった
+   - 症状: `ps aux | grep ffmpeg`で6個のプロセス
+   - 解決: `killall -9 ffmpeg`で全て停止
+
+3. **問題**: 録画ファイルパスが古い構造
+   - 原因: アプリを再起動していなかった
+   - 症状: `../recordings/recording_*.mp4`に保存
+   - 解決: アプリ再起動後、正しいパス（`~/Movies/FlowScriber/session_*/recording.mp4`）に保存
+
+**成功確認**:
+```
+/Users/sktok/Movies/FlowScriber/session_20251109_170253/:
+-rw-r--r--@ 1 sktok  staff  2263158 Nov  9 17:03 recording.mp4
+```
+✅ 録画ファイル作成成功（2.3MB）
+
+**現在の状態**:
+- ✅ 録画開始/停止動作
+- ✅ recording.mp4作成
+- ✅ clicks.json保存（`.flowscriber/`内）
+- ✅ ファイル構造正常
+- ❌ TimelineCanvasにフレーム表示されない
+
+**次のステップ**:
+Phase 6: フレーム抽出の修正
+- `process_session_frames`が動作していない
+- video.mp4 → recording.mp4のパス変更が必要
+- clicks.json → .flowscriber/clicks.jsonのパス変更が必要
