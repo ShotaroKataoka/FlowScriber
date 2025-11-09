@@ -42,3 +42,25 @@ session_dir/flowscriber/edits.json
 
 **次のステップ**: Timestamp Adjustment UI実装
 
+
+
+### [2025-11-09 22:20] R2 & R3完了 ✅
+
+**R2: Timestamp Adjustment**:
+- ±0.1秒ボタンで調整
+- 動画プレビューに即座に反映
+- edits.jsonに保存
+- 「was XX:XX」表示で元のタイムスタンプを記録
+
+**R3: Frame Deletion**:
+- Xボタンで削除
+- edits.jsonに保存（deleted: true）
+- Frame Listから削除
+
+**トラブルシューティング**:
+- AppState vs Mutex<SessionManager>: 他のコマンドと同じくAppStateを使用
+- キャメルケース vs スネークケース: Tauriが自動変換
+- videoRef.currentTime更新: adjustTimestamp内で追加
+
+**次のステップ**: R4（Manual Frame Addition）
+

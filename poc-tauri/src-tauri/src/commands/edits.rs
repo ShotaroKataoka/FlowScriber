@@ -1,16 +1,15 @@
-use crate::core::session_manager::SessionManager;
 use crate::models::edit::SessionEdits;
 use crate::models::session::SessionId;
+use crate::AppState;
 use tauri::State;
-use std::sync::Mutex;
 
 #[tauri::command]
 pub async fn save_session_edits(
     session_id: String,
     edits: SessionEdits,
-    state: State<'_, Mutex<SessionManager>>,
+    state: State<'_, AppState>,
 ) -> Result<(), String> {
-    let manager = state.lock().unwrap();
+    let manager = state.session_manager.lock().unwrap();
     let session_id = SessionId(session_id);
     
     manager
@@ -21,9 +20,9 @@ pub async fn save_session_edits(
 #[tauri::command]
 pub async fn load_session_edits(
     session_id: String,
-    state: State<'_, Mutex<SessionManager>>,
+    state: State<'_, AppState>,
 ) -> Result<Option<SessionEdits>, String> {
-    let manager = state.lock().unwrap();
+    let manager = state.session_manager.lock().unwrap();
     let session_id = SessionId(session_id);
     
     manager

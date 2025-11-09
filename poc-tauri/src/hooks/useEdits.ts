@@ -14,14 +14,14 @@ export interface SessionEdits {
 export function useEdits() {
   const saveEdits = async (sessionId: string, edits: SessionEdits): Promise<void> => {
     await invoke('save_session_edits', {
-      sessionId,
-      edits,
+      sessionId: sessionId,
+      edits: edits,
     });
   };
 
   const loadEdits = async (sessionId: string): Promise<SessionEdits | null> => {
     return await invoke('load_session_edits', {
-      sessionId,
+      sessionId: sessionId,
     });
   };
 

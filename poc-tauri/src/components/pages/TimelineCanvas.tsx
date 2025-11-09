@@ -5,6 +5,7 @@ import Card from '../common/Card';
 import Toast from '../common/Toast';
 import { useFrames, type Frame } from '../../hooks/useFrames';
 import { useExport } from '../../hooks/useExport';
+import { useEdits, type SessionEdits } from '../../hooks/useEdits';
 
 // @ts-ignore
 const { convertFileSrc } = window.__TAURI__.core;
@@ -20,6 +21,7 @@ export default function TimelineCanvas({
 }: TimelineCanvasProps) {
   const { frames, videoPath, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint, isExporting } = useExport();
+  const { saveEdits } = useEdits();
   
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -184,12 +186,42 @@ export default function TimelineCanvas({
     }
   };
 
-  const handleDeleteFrame = (frameId: string) => {
-    setSelectedFrames(selectedFrames.filter(f => f.id !== frameId));
+  const handleDeleteFrame = async (frameId: string) => {
+    const updatedFrames = selectedFrames.filter(f => f.id !== frameId);
+    setSelectedFrames(updatedFrames);
+    
+    // Save to edits.json
+    if (sessionId) {
+      const edits: SessionEdits = {
+        frames: [
+          ...updatedFrames.map(f => ({
+            frame_id: f.id,
+            original_timestamp: f.originalTimestamp !== undefined ? f.originalTimestamp : null,
+            adjusted_timestamp: f.timestamp,
+            deleted: false,
+          })),
+          // Mark deleted frame
+          {
+            frame_id: frameId,
+            original_timestamp: null,
+            adjusted_timestamp: 0,
+            deleted: true,
+          },
+        ],
+      };
+      
+      try {
+        await saveEdits(sessionId, edits);
+        setToast({ message: 'Frame deleted', type: 'success' });
+      } catch (error) {
+        console.error('Failed to save edits:', error);
+        setToast({ message: 'Failed to delete frame', type: 'error' });
+      }
+    }
   };
 
-  const adjustTimestamp = (frameId: string, delta: number) => {
-    setSelectedFrames(selectedFrames.map(f => {
+  const adjustTimestamp = async (frameId: string, delta: number) => {
+    const updatedFrames = selectedFrames.map(f => {
       if (f.id === frameId) {
         const newTimestamp = f.timestamp + delta;
         
@@ -199,10 +231,13 @@ export default function TimelineCanvas({
         }
         
         // Save original timestamp on first adjustment
-        const originalTimestamp = f.originalTimestamp ?? f.timestamp;
+        const originalTimestamp = f.originalTimestamp !== undefined ? f.originalTimestamp : f.timestamp;
         
         // Update current time to seek video
         setCurrentTime(newTimestamp);
+        if (videoRef.current) {
+          videoRef.current.currentTime = newTimestamp;
+        }
         
         return {
           ...f,
@@ -211,23 +246,28 @@ export default function TimelineCanvas({
         };
       }
       return f;
-    }));
-  };
-
-  const applyAdjustment = (frameId: string) => {
-    // Confirm adjustment (Phase 2: implement frame re-extraction)
-    setToast({ message: 'Timestamp adjusted!', type: 'success' });
+    });
     
-    // Clear original timestamp to hide "was" text
-    setSelectedFrames(selectedFrames.map(f => {
-      if (f.id === frameId) {
-        return {
-          ...f,
-          originalTimestamp: undefined
-        };
+    setSelectedFrames(updatedFrames);
+    
+    // Save to edits.json
+    if (sessionId) {
+      const edits: SessionEdits = {
+        frames: updatedFrames.map(f => ({
+          frame_id: f.id,
+          original_timestamp: f.originalTimestamp !== undefined ? f.originalTimestamp : null,
+          adjusted_timestamp: f.timestamp,
+          deleted: false,
+        })),
+      };
+      
+      try {
+        await saveEdits(sessionId, edits);
+      } catch (error) {
+        console.error('Failed to save edits:', error);
+        setToast({ message: 'Failed to save adjustment', type: 'error' });
       }
-      return f;
-    }));
+    }
   };
 
   return (
@@ -494,24 +534,6 @@ export default function TimelineCanvas({
                     title="0.1秒進める"
                   >
                     <span className="text-xs">▶</span>
-                  </button>
-                  
-                  {/* Always reserve space for apply button */}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (frame.originalTimestamp !== undefined) {
-                        applyAdjustment(frame.id);
-                      }
-                    }}
-                    className={`w-7 h-7 rounded flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ml-1 will-change-transform ${
-                      frame.originalTimestamp !== undefined
-                        ? 'bg-status-success/90 backdrop-blur-sm hover:bg-status-success border border-white/20 hover:scale-110 active:scale-95'
-                        : 'opacity-0 pointer-events-none'
-                    }`}
-                    title="確定"
-                  >
-                    <span className="text-xs">✓</span>
                   </button>
                 </div>
                 
