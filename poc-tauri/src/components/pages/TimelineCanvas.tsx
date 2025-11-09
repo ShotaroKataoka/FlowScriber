@@ -3,18 +3,18 @@ import { Play, Pause, Plus, Video, X, Download } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import Toast from '../common/Toast';
-import { useSession } from '../../hooks/useSession';
 import { useFrames, type Frame } from '../../hooks/useFrames';
 import { useExport } from '../../hooks/useExport';
 
 interface TimelineCanvasProps {
+  sessionId: string | null;
   onRecordingComplete: () => void;
 }
 
 export default function TimelineCanvas({ 
+  sessionId,
   onRecordingComplete,
 }: TimelineCanvasProps) {
-  const { sessionId } = useSession();
   const { frames, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint, isExporting } = useExport();
   
@@ -22,6 +22,7 @@ export default function TimelineCanvas({
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedFrames, setSelectedFrames] = useState<Frame[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const [lastCapturedId, setLastCapturedId] = useState<string | null>(null);
   const videoDuration = frames.length > 0 ? frames[frames.length - 1].timestamp : 120;
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [isDragging, setIsDragging] = useState(false);
@@ -126,7 +127,7 @@ export default function TimelineCanvas({
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-4">
           <h1 className="text-4xl font-bold tracking-tight">FlowScriber</h1>
-          {sessionId && (
+          {sessionId && typeof sessionId === 'string' && (
             <span className="text-sm text-text-tertiary">
               Session: {sessionId.slice(0, 8)}...
             </span>
@@ -264,8 +265,18 @@ export default function TimelineCanvas({
                   onClick={() => handleFrameClick(frame)}
                   className="w-full"
                 >
-                  <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-[1.02]">
-                    <span className="text-2xl">📸</span>
+                  <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded mb-2 overflow-hidden transition-transform duration-300 group-hover:scale-[1.02]">
+                    {frame.thumbnail ? (
+                      <img 
+                        src={frame.thumbnail} 
+                        alt={`Frame ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <span className="text-2xl">📸</span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-col gap-0.5 text-sm">
                     <div className="flex justify-between items-center">

@@ -5,7 +5,7 @@ import Card from '../common/Card';
 import { useSession } from '../../hooks/useSession';
 
 interface RecordingScreenProps {
-  onStop: () => void;
+  onStop: (sessionId: string) => void;
 }
 
 export default function RecordingScreen({ onStop }: RecordingScreenProps) {
@@ -35,12 +35,10 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
 
   const handleStop = async () => {
     try {
-      await stopSession();
-      onStop();
+      const id = await stopSession();
+      onStop(id);
     } catch (err) {
       console.error('Failed to stop recording:', err);
-      // Still transition to timeline even if stop fails
-      onStop();
     }
   };
 

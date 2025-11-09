@@ -8,12 +8,14 @@ type View = 'empty' | 'recording' | 'timeline';
 
 function App() {
   const [currentView, setCurrentView] = useState<View>('empty');
+  const [sessionId, setSessionId] = useState<string | null>(null);
 
   const handleRecordingStarted = () => {
     setCurrentView('recording');
   };
 
-  const handleRecordingStop = () => {
+  const handleRecordingStop = (id: string) => {
+    setSessionId(id);
     setCurrentView('timeline');
   };
 
@@ -28,7 +30,7 @@ function App() {
       case 'recording':
         return <RecordingScreen onStop={handleRecordingStop} />;
       case 'timeline':
-        return <TimelineCanvas onRecordingComplete={handleRecordingComplete} />;
+        return <TimelineCanvas sessionId={sessionId} onRecordingComplete={handleRecordingComplete} />;
     }
   };
 

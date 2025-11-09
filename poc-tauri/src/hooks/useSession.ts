@@ -28,7 +28,8 @@ export function useSession() {
   const stopSession = async () => {
     try {
       setError(null);
-      const id = await invoke<string>('stop_session');
+      const result = await invoke<{ session_id: string }>('stop_session');
+      const id = result.session_id;
       setSessionId(id);
       setIsRecording(false);
       return id;

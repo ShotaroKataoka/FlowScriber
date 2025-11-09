@@ -10,11 +10,9 @@ export interface Frame {
   thumbnail: string;
 }
 
-interface ProcessFramesResult {
-  frames: Array<{
-    timestamp: number;
-    frame_path: string;
-  }>;
+interface FrameInfo {
+  timestamp: number;
+  thumbnail_base64: string;
 }
 
 export function useFrames(sessionId: string | null) {
@@ -32,15 +30,15 @@ export function useFrames(sessionId: string | null) {
       setIsLoading(true);
       setError(null);
 
-      const result = await invoke<ProcessFramesResult>('process_session_frames', {
-        sessionId,
+      const result = await invoke<FrameInfo[]>('process_session_frames', {
+        sessionId: sessionId,
       });
 
-      const loadedFrames: Frame[] = result.frames.map((frame, index) => ({
+      const loadedFrames: Frame[] = result.map((frame, index) => ({
         id: `frame-${index}`,
         timestamp: frame.timestamp,
         originalTimestamp: frame.timestamp,
-        thumbnail: convertFileSrc(frame.frame_path),
+        thumbnail: frame.thumbnail_base64,
       }));
 
       setFrames(loadedFrames);

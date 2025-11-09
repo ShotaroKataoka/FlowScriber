@@ -149,11 +149,15 @@ impl VideoProcessor {
 
             // サムネイル生成
             let thumbnail_path = self.generate_thumbnail(&frame_path)?;
+            
+            // Base64エンコード
+            let thumbnail_data = std::fs::read(&thumbnail_path)?;
+            let thumbnail_base64 = format!("data:image/png;base64,{}", base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &thumbnail_data));
 
             frames.push(FrameInfo {
                 frame_number: idx,
                 timestamp: click.relative_time,
-                thumbnail_path,
+                thumbnail_base64,
             });
         }
 

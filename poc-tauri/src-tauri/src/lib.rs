@@ -82,7 +82,6 @@ pub fn run() {
             commands::session::stop_session,
             commands::session::get_session_status,
             commands::video::process_session_frames,
-            commands::video::test_video_path,
             commands::export::export_to_powerpoint,
         ])
         .run(tauri::generate_context!())
