@@ -1,9 +1,9 @@
 use crate::core::video_processor::VideoProcessor;
-use crate::models::{click::ClickEvent, frame::FrameInfo};
+use crate::models::{click::ClickEvent, frame::SessionFramesResult};
 use std::path::PathBuf;
 
 #[tauri::command]
-pub async fn process_session_frames(session_id: String) -> Result<Vec<FrameInfo>, String> {
+pub async fn process_session_frames(session_id: String) -> Result<SessionFramesResult, String> {
     println!("=== Starting process_session_frames ===");
     println!("Session ID: {}", session_id);
     
@@ -42,5 +42,8 @@ pub async fn process_session_frames(session_id: String) -> Result<Vec<FrameInfo>
         .map_err(|e| format!("Failed to process clicks: {}", e))?;
     
     println!("=== Finished process_session_frames ===");
-    Ok(result)
+    Ok(SessionFramesResult {
+        video_path,
+        frames: result,
+    })
 }

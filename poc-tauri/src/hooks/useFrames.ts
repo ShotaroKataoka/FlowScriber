@@ -15,14 +15,21 @@ interface FrameInfo {
   thumbnail_path: string;
 }
 
+interface SessionFramesResult {
+  video_path: string;
+  frames: FrameInfo[];
+}
+
 export function useFrames(sessionId: string | null) {
   const [frames, setFrames] = useState<Frame[]>([]);
+  const [videoPath, setVideoPath] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadFrames = async () => {
     if (!sessionId) {
       setFrames([]);
+      setVideoPath(null);
       return;
     }
 
@@ -30,11 +37,11 @@ export function useFrames(sessionId: string | null) {
       setIsLoading(true);
       setError(null);
 
-      const result = await invoke<FrameInfo[]>('process_session_frames', {
+      const result = await invoke<SessionFramesResult>('process_session_frames', {
         sessionId: sessionId,
       });
 
-      const loadedFrames: Frame[] = result.map((frame, index) => ({
+      const loadedFrames: Frame[] = result.frames.map((frame, index) => ({
         id: `frame-${index}`,
         timestamp: frame.timestamp,
         originalTimestamp: frame.timestamp,
@@ -42,6 +49,7 @@ export function useFrames(sessionId: string | null) {
       }));
 
       setFrames(loadedFrames);
+      setVideoPath(result.video_path);
     } catch (err) {
       setError(err as string);
       console.error('Failed to load frames:', err);
@@ -58,6 +66,7 @@ export function useFrames(sessionId: string | null) {
 
   return {
     frames,
+    videoPath,
     isLoading,
     error,
     loadFrames,

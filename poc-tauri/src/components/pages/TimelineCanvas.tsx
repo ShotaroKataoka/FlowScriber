@@ -6,6 +6,9 @@ import Toast from '../common/Toast';
 import { useFrames, type Frame } from '../../hooks/useFrames';
 import { useExport } from '../../hooks/useExport';
 
+// @ts-ignore
+const { convertFileSrc } = window.__TAURI__.core;
+
 interface TimelineCanvasProps {
   sessionId: string | null;
   onRecordingComplete: () => void;
@@ -15,7 +18,7 @@ export default function TimelineCanvas({
   sessionId,
   onRecordingComplete,
 }: TimelineCanvasProps) {
-  const { frames, isLoading } = useFrames(sessionId);
+  const { frames, videoPath, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint, isExporting } = useExport();
   
   const [currentTime, setCurrentTime] = useState(0);
@@ -23,10 +26,19 @@ export default function TimelineCanvas({
   const [selectedFrames, setSelectedFrames] = useState<Frame[]>([]);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [lastCapturedId, setLastCapturedId] = useState<string | null>(null);
-  const videoDuration = frames.length > 0 ? frames[frames.length - 1].timestamp : 120;
+  const [videoDuration, setVideoDuration] = useState(frames.length > 0 ? frames[frames.length - 1].timestamp : 120);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [isDragging, setIsDragging] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+
+  // Update videoDuration when frames change
+  useEffect(() => {
+    if (frames.length > 0 && !videoRef.current) {
+      setVideoDuration(frames[frames.length - 1].timestamp);
+    }
+  }, [frames]);
 
   // Update selected frames when frames load
   useEffect(() => {
@@ -73,6 +85,9 @@ export default function TimelineCanvas({
 
   const handleFrameClick = (frame: Frame) => {
     setCurrentTime(frame.timestamp);
+    if (videoRef.current) {
+      videoRef.current.currentTime = frame.timestamp;
+    }
   };
 
   const handleDeleteFrame = (frameId: string) => {
@@ -151,12 +166,30 @@ export default function TimelineCanvas({
         {/* Video Preview with Timeline */}
         <Card className="flex-1 p-6 flex flex-col">
           {/* Video Preview */}
-          <div className="flex-1 bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded-lg mb-6 flex items-center justify-center">
-            <div className="text-center">
-              <div className="text-6xl mb-4">🎬</div>
-              <p className="text-text-secondary">Video Preview</p>
-              <p className="text-text-primary text-2xl font-mono mt-2">{formatTime(currentTime)}</p>
-            </div>
+          <div className="flex-1 bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded-lg mb-6 flex items-center justify-center overflow-hidden">
+            {videoPath ? (
+              <video
+                ref={videoRef}
+                src={convertFileSrc(videoPath)}
+                className="w-full h-full object-contain"
+                onLoadedMetadata={(e) => {
+                  const video = e.currentTarget;
+                  setVideoDuration(video.duration);
+                }}
+                onTimeUpdate={(e) => {
+                  const video = e.currentTarget;
+                  setCurrentTime(video.currentTime);
+                }}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+              />
+            ) : (
+              <div className="text-center">
+                <div className="text-6xl mb-4">🎬</div>
+                <p className="text-text-secondary">Video Preview</p>
+                <p className="text-text-primary text-2xl font-mono mt-2">{formatTime(currentTime)}</p>
+              </div>
+            )}
           </div>
           
           {/* Timeline Seekbar */}
@@ -201,7 +234,11 @@ export default function TimelineCanvas({
                     const x = clientX - rect.left;
                     const percentage = Math.max(0, Math.min(1, x / rect.width));
                     const newTime = percentage * videoDuration;
-                    setCurrentTime(Math.round(newTime * 10) / 10);
+                    const roundedTime = Math.round(newTime * 10) / 10;
+                    setCurrentTime(roundedTime);
+                    if (videoRef.current) {
+                      videoRef.current.currentTime = roundedTime;
+                    }
                   };
                   
                   updateTime(e.clientX);
@@ -230,11 +267,38 @@ export default function TimelineCanvas({
           {/* Controls */}
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setIsPlaying(!isPlaying)}
+              onClick={() => {
+                if (videoRef.current) {
+                  if (isPlaying) {
+                    videoRef.current.pause();
+                  } else {
+                    videoRef.current.play();
+                  }
+                }
+              }}
               className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 hover:scale-110 active:scale-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
             >
               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
             </button>
+            
+            {/* Playback Speed */}
+            <select
+              value={playbackSpeed}
+              onChange={(e) => {
+                const speed = parseFloat(e.target.value);
+                setPlaybackSpeed(speed);
+                if (videoRef.current) {
+                  videoRef.current.playbackRate = speed;
+                }
+              }}
+              className="bg-white/10 hover:bg-white/20 rounded px-3 py-1 text-sm transition-colors"
+            >
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1">1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
           </div>
         </Card>
 
