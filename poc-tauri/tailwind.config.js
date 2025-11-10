@@ -39,6 +39,7 @@ export default {
         'pulse-glow': 'pulse-glow 2s ease-in-out infinite',
         'flash': 'flash 0.3s ease-out',
         'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'pulse-once': 'pulse-once 0.5s ease-in-out 1',
       },
       keyframes: {
         'fade-in': {
@@ -69,6 +70,10 @@ export default {
         'shimmer': {
           '0%': { transform: 'translateX(-100%)' },
           '100%': { transform: 'translateX(100%)' },
+        },
+        'pulse-once': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.8' },
         },
       },
     },

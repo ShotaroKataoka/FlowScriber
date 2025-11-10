@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Plus, Video, X, Download, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { Play, Pause, Plus, Video, X, Download, ChevronLeft, ChevronRight, Check, Loader2, FolderOpen } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import Toast from '../common/Toast';
@@ -9,6 +9,10 @@ import { useEdits, type SessionEdits } from '../../hooks/useEdits';
 
 // @ts-ignore
 const { convertFileSrc } = window.__TAURI__.core;
+// @ts-ignore
+const { open } = window.__TAURI__.shell;
+
+type ExportState = 'idle' | 'exporting' | 'success' | 'error';
 
 interface TimelineCanvasProps {
   sessionId: string | null;
@@ -35,6 +39,20 @@ export default function TimelineCanvas({
   const [isDragging, setIsDragging] = useState(false);
   const [isClicking, setIsClicking] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  
+  // Export state
+  const [exportState, setExportState] = useState<ExportState>('idle');
+  const [exportedPath, setExportedPath] = useState<string | null>(null);
+  const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cleanup timeouts on unmount
+  useEffect(() => {
+    return () => {
+      if (successTimeoutRef.current) {
+        clearTimeout(successTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Update videoDuration when frames change
   useEffect(() => {
@@ -160,17 +178,61 @@ export default function TimelineCanvas({
 
   const handleExport = async () => {
     if (!sessionId) {
-      setToast({ message: 'セッションIDがありません', type: 'error' });
+      setToast({ message: 'Session ID is missing', type: 'error' });
       return;
     }
 
     try {
-      await exportToPowerPoint(sessionId);
-      setToast({ message: 'PowerPointを生成しました', type: 'success' });
-      setTimeout(() => setToast(null), 3000);
+      // Set loading state
+      setExportState('exporting');
+
+      // Export to PowerPoint
+      const result = await exportToPowerPoint(sessionId);
+      
+      if (!result) {
+        // User cancelled
+        setExportState('idle');
+        return;
+      }
+
+      // Set success state
+      setExportState('success');
+      setExportedPath(result);
+      setToast({ 
+        message: 'PowerPoint exported successfully!', 
+        type: 'success' 
+      });
+
+      // Reset after 3 seconds
+      successTimeoutRef.current = setTimeout(() => {
+        setExportState('idle');
+        setExportedPath(null);
+      }, 3000);
+
     } catch (err) {
-      setToast({ message: `Export エラー: ${err}`, type: 'error' });
-      setTimeout(() => setToast(null), 3000);
+      // Set error state
+      setExportState('error');
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      setToast({ 
+        message: `Failed to export: ${errorMessage}`, 
+        type: 'error' 
+      });
+      
+      // Reset after toast
+      setTimeout(() => setExportState('idle'), 500);
+    }
+  };
+
+  const handleOpenFile = async () => {
+    if (!exportedPath) return;
+    
+    try {
+      await open(exportedPath);
+    } catch (err) {
+      setToast({ 
+        message: 'Failed to open file', 
+        type: 'error' 
+      });
     }
   };
 
@@ -403,13 +465,41 @@ export default function TimelineCanvas({
         </div>
         <div className="flex items-center gap-4">
           {frames.length > 0 && (
-            <Button 
-              onClick={handleExport}
-              disabled={isExporting}
-            >
-              <Download className="w-5 h-5 inline mr-2" />
-              {isExporting ? 'Exporting...' : 'Export to PowerPoint'}
-            </Button>
+            <>
+              <Button 
+                onClick={handleExport}
+                disabled={exportState === 'exporting'}
+                className={exportState === 'success' ? 'bg-green-500 hover:bg-green-600 animate-pulse-once' : exportState === 'exporting' ? 'opacity-70' : ''}
+              >
+                {exportState === 'exporting' ? (
+                  <>
+                    <Loader2 className="w-5 h-5 inline mr-2 animate-spin" />
+                    Exporting...
+                  </>
+                ) : exportState === 'success' ? (
+                  <>
+                    <Check className="w-5 h-5 inline mr-2" />
+                    Exported!
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-5 h-5 inline mr-2" />
+                    Export to PowerPoint
+                  </>
+                )}
+              </Button>
+              
+              {exportedPath && (
+                <Button 
+                  onClick={handleOpenFile}
+                  variant="secondary"
+                  className="animate-fade-in"
+                >
+                  <FolderOpen className="w-5 h-5 inline mr-2" />
+                  Open File
+                </Button>
+              )}
+            </>
           )}
         </div>
       </div>
