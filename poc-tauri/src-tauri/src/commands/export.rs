@@ -39,7 +39,7 @@ pub async fn export_to_powerpoint(
         .filter(|f| !f.deleted)
         .map(|f| {
             session_dir.join(format!(
-                "flowscriber/thumbnails/thumb_frame_{:.3}.png",
+                "flowscriber/thumbnails/frame_{:.3}.png",
                 f.adjusted_timestamp
             ))
         })
