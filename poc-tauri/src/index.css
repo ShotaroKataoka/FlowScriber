@@ -59,6 +59,16 @@
   box-sizing: border-box;
 }
 
+/* Scrollbar hide utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+}
+
 /* GPU acceleration for smooth animations */
 .animate-fade-in,
 .glass-hover,
