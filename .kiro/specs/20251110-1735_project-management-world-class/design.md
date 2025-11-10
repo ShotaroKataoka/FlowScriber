@@ -135,10 +135,10 @@ ProjectDashboard
    - No overloading
 
 2. **Navigation & Controls**:
-   - Prominent arrows/chevrons
-   - Progress indicators (dots/thumbnails)
+   - Prominent arrows/chevrons (on hover)
+   - Progress indicators (dots)
    - Easy manual control
-   - No endless loop feeling
+   - Visual cue for more content (gradient)
 
 3. **Hover States** (Desktop):
    - Reveal extra details on hover
@@ -146,35 +146,57 @@ ProjectDashboard
    - Quick actions (delete, rename)
    - Smooth transitions
 
-4. **Responsiveness**:
-   - Seamless scaling
-   - Readable text at all sizes
-   - Easy-to-tap controls
-   - Fluid adjustments
+4. **Microinteractions**:
+   - Search input focus animation
+   - Card hover lift + glow
+   - Arrow button fade in/out
+   - Smooth scroll with momentum
+   - Progress dot highlight
 
-**Current Issues to Fix**:
-- ❌ No navigation arrows
-- ❌ No progress indicators
-- ❌ Search/sort too prominent (should be subtle)
-- ❌ Cards lack hover polish
-- ❌ No visual cue for "more content"
-
-**Proposed Improvements**:
-
-**Navigation**:
-- Add left/right arrow buttons (subtle, appear on hover)
-- Add progress dots below carousel
-- Add right-edge gradient (indicates more content)
-
-**Card Design**:
-- Enhance hover state (lift + glow + scale)
-- Add quick actions overlay on hover
-- Show frame count badge
-- Show duration badge
+**Revised Design**:
 
 **Header**:
-- Make search/sort more subtle (icons only?)
-- Or remove entirely (keep it simple)
+- Title: "Recent Projects" (left)
+- Search: Small, subtle (right) - **Keep** (users name projects intentionally)
+- Sort: **Remove** (date order is natural)
+
+**Navigation**:
+- Left/Right arrows: Appear on container hover, subtle
+- Progress dots: Below carousel, small, subtle
+- Right-edge gradient: Indicates more content
+
+**Card Enhancements**:
+- Hover: Lift (-translate-y-2) + Glow (shadow-xl) + Scale (1.02)
+- Badges: Frame count, duration (bottom-right)
+- Quick actions: Delete, rename (top-right, on hover)
+
+**Microinteractions Spec**:
+
+1. **Search Input**:
+   - Focus: Border color accent, subtle glow
+   - Type: Debounced filter (300ms)
+   - Clear: X button appears on input
+
+2. **Navigation Arrows**:
+   - Container hover: Fade in (opacity 0 → 1, 200ms)
+   - Button hover: Scale 1.1, background lighten
+   - Click: Scale 0.95, smooth scroll
+
+3. **Progress Dots**:
+   - Active: Larger, accent color
+   - Inactive: Small, gray
+   - Hover: Scale 1.2
+   - Transition: 200ms ease-out
+
+4. **Card Hover**:
+   - Enter: Lift + glow + scale (300ms ease-out)
+   - Exit: Return to normal (200ms ease-out)
+   - Stagger: Delay based on index
+
+5. **Scroll Behavior**:
+   - Smooth: scroll-behavior smooth
+   - Momentum: Natural deceleration
+   - Snap: Optional (scroll-snap-type)
 
 **Layout**:
 - Container: px-8, py-6

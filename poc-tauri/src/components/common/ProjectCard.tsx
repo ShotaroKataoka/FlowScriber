@@ -49,10 +49,10 @@ export default function ProjectCard({
       className="
         group relative overflow-hidden cursor-pointer
         transition-all duration-300 ease-out
-        hover:-translate-y-1
-        hover:shadow-xl hover:shadow-accent/20
-        hover:scale-[1.01]
-        hover:border-accent/30
+        hover:-translate-y-2
+        hover:shadow-xl hover:shadow-accent/30
+        hover:scale-[1.02]
+        hover:border-accent/50
         active:scale-98
         animate-fade-in
       "

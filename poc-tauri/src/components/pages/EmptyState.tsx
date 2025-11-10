@@ -1,5 +1,5 @@
-import { Circle, Search } from 'lucide-react';
-import { useState } from 'react';
+import { Circle, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState, useRef } from 'react';
 import Toast from '../common/Toast';
 import { useSession } from '../../hooks/useSession';
 import { useProjects } from '../../hooks/useProjects';
@@ -26,6 +26,8 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   const [isStarting, setIsStarting] = useState(false);
   const [showError, setShowError] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [isHoveringCarousel, setIsHoveringCarousel] = useState(false);
+  const carouselRef = useRef<HTMLDivElement>(null);
 
   const handleStartRecording = async () => {
     try {
@@ -53,6 +55,13 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
       setDeleteConfirm(sessionId);
       setTimeout(() => setDeleteConfirm(null), 3000);
     }
+  };
+
+  const scrollCarousel = (direction: 'left' | 'right') => {
+    if (!carouselRef.current) return;
+    const scrollAmount = 260; // Card width (240) + gap (16) + padding
+    const newScrollLeft = carouselRef.current.scrollLeft + (direction === 'right' ? scrollAmount : -scrollAmount);
+    carouselRef.current.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
   };
 
   // Loading state
@@ -155,59 +164,83 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
             Recent Projects
           </h2>
 
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
-              <input
-                type="text"
-                placeholder="Search..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="
-                  w-48 pl-10 pr-4 py-2 text-sm
-                  bg-white/5 border border-white/10
-                  rounded-lg text-text-primary placeholder-text-tertiary
-                  focus:outline-none focus:border-accent
-                  transition-colors duration-200
-                "
-              />
-            </div>
-
-            {/* Sort */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'date' | 'name' | 'frames')}
+          {/* Search Only */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
+            <input
+              type="text"
+              placeholder="Search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               className="
-                px-3 py-2 text-sm
+                w-48 pl-10 pr-4 py-2 text-sm
                 bg-white/5 border border-white/10
-                rounded-lg text-text-primary
-                focus:outline-none focus:border-accent
-                transition-colors duration-200
+                rounded-lg text-text-primary placeholder-text-tertiary
+                focus:outline-none focus:border-accent focus:shadow-sm focus:shadow-accent/20
+                transition-all duration-200
               "
-            >
-              <option value="date">Date</option>
-              <option value="name">Name</option>
-              <option value="frames">Frames</option>
-            </select>
+            />
           </div>
         </div>
 
-        {/* Horizontal Scroll Carousel */}
-        <div className="overflow-x-auto scroll-smooth scrollbar-hide">
-          <div className="flex gap-4 pb-2">
-            {projects.map((project, index) => (
-              <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
-                <ProjectCard
-                  project={project}
-                  index={index}
-                  onClick={() => onProjectSelect(project.sessionId)}
-                  onDelete={() => handleDelete(project.sessionId)}
-                  onRename={(newName) => renameProject(project.sessionId, newName)}
-                />
-              </div>
-            ))}
+        {/* Carousel Container with Navigation */}
+        <div 
+          className="relative"
+          onMouseEnter={() => setIsHoveringCarousel(true)}
+          onMouseLeave={() => setIsHoveringCarousel(false)}
+        >
+          {/* Left Arrow */}
+          <button
+            onClick={() => scrollCarousel('left')}
+            className={`
+              absolute left-0 top-1/2 -translate-y-1/2 z-10
+              w-10 h-10 bg-black/80 hover:bg-black/90 rounded-full
+              flex items-center justify-center
+              transition-all duration-200
+              hover:scale-110 active:scale-95
+              ${isHoveringCarousel ? 'opacity-100' : 'opacity-0'}
+            `}
+          >
+            <ChevronLeft className="w-6 h-6 text-white" />
+          </button>
+
+          {/* Right Arrow */}
+          <button
+            onClick={() => scrollCarousel('right')}
+            className={`
+              absolute right-0 top-1/2 -translate-y-1/2 z-10
+              w-10 h-10 bg-black/80 hover:bg-black/90 rounded-full
+              flex items-center justify-center
+              transition-all duration-200
+              hover:scale-110 active:scale-95
+              ${isHoveringCarousel ? 'opacity-100' : 'opacity-0'}
+            `}
+          >
+            <ChevronRight className="w-6 h-6 text-white" />
+          </button>
+
+          {/* Horizontal Scroll Carousel */}
+          <div 
+            ref={carouselRef}
+            className="overflow-x-auto scroll-smooth scrollbar-hide"
+          >
+            <div className="flex gap-4 pb-2">
+              {projects.map((project, index) => (
+                <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
+                  <ProjectCard
+                    project={project}
+                    index={index}
+                    onClick={() => onProjectSelect(project.sessionId)}
+                    onDelete={() => handleDelete(project.sessionId)}
+                    onRename={(newName) => renameProject(project.sessionId, newName)}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
+
+          {/* Right Edge Gradient - More Content Indicator */}
+          <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-background to-transparent pointer-events-none" />
         </div>
       </div>
 
