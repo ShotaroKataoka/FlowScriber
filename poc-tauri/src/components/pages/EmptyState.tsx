@@ -1,18 +1,33 @@
-import { Plus, FolderOpen } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
-import { useSession } from '../../hooks/useSession';
+import ProjectCard from '../common/ProjectCard';
 import Toast from '../common/Toast';
+import { useSession } from '../../hooks/useSession';
+import { useProjects } from '../../hooks/useProjects';
 import { useState } from 'react';
 
 interface EmptyStateProps {
   onRecordingStarted: () => void;
+  onProjectSelect: (sessionId: string) => void;
 }
 
-export default function EmptyState({ onRecordingStarted }: EmptyStateProps) {
+export default function EmptyState({ onRecordingStarted, onProjectSelect }: EmptyStateProps) {
   const { startSession, error } = useSession();
+  const {
+    projects,
+    isLoading,
+    deleteProject,
+    renameProject,
+    searchQuery,
+    setSearchQuery,
+    sortBy,
+    setSortBy,
+  } = useProjects();
+
   const [isStarting, setIsStarting] = useState(false);
   const [showError, setShowError] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   const handleStartRecording = async () => {
     try {
@@ -28,68 +43,128 @@ export default function EmptyState({ onRecordingStarted }: EmptyStateProps) {
     }
   };
 
-  return (
-    <div className="h-screen flex items-center justify-center p-8">
-      <Card className="max-w-2xl w-full p-12 text-center animate-scale-in">
-        {/* Icon */}
-        <div className="flex justify-center mb-6">
-          <div className="text-8xl">📹</div>
-        </div>
+  const handleDelete = async (sessionId: string) => {
+    if (deleteConfirm === sessionId) {
+      try {
+        await deleteProject(sessionId);
+        setDeleteConfirm(null);
+      } catch (err) {
+        console.error('Failed to delete project:', err);
+      }
+    } else {
+      setDeleteConfirm(sessionId);
+      setTimeout(() => setDeleteConfirm(null), 3000);
+    }
+  };
 
-        {/* Title */}
-        <h1 className="text-4xl font-bold mb-4 text-text-primary">
-          FlowScriber へようこそ
+  return (
+    <div className="h-screen flex flex-col overflow-hidden">
+      {/* Hero Section */}
+      <div className="h-[30vh] flex flex-col items-center justify-center px-8">
+        <h1
+          className="
+            text-7xl font-bold mb-4
+            bg-gradient-to-r from-white via-white to-accent
+            bg-clip-text text-transparent
+            animate-fade-in
+          "
+        >
+          FlowScriber
         </h1>
 
-        {/* Description */}
-        <p className="text-lg text-text-secondary mb-8 max-w-md mx-auto">
-          画面録画からPowerPointを自動生成。
-          録画を開始しましょう。
+        <p
+          className="text-2xl text-text-secondary mb-8 animate-fade-in"
+          style={{ animationDelay: '100ms' }}
+        >
+          画面録画から PowerPoint を、一瞬で。
         </p>
 
-        {/* Actions */}
-        <div className="flex gap-4 justify-center mb-8">
-          <Button 
-            onClick={handleStartRecording}
-            disabled={isStarting}
-          >
-            <Plus className="w-5 h-5 inline mr-2" />
-            {isStarting ? '開始中...' : '録画開始'}
-          </Button>
-        </div>
+        <Button
+          size="lg"
+          onClick={handleStartRecording}
+          disabled={isStarting}
+          className="px-8 py-4 text-lg animate-fade-in"
+          style={{ animationDelay: '200ms' } as React.CSSProperties}
+        >
+          <Plus className="w-6 h-6 mr-2" />
+          {isStarting ? '開始中...' : '新規録画'}
+        </Button>
+      </div>
 
-        {/* Features */}
-        <div className="grid grid-cols-3 gap-6 mt-12 text-left">
-          <div className="bg-white/5 rounded-lg p-4 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2)] animate-fade-in" style={{ animationDelay: '0.1s' }}>
-            <div className="text-3xl mb-2">🎬</div>
-            <h3 className="font-semibold text-text-primary mb-1">画面録画</h3>
-            <p className="text-sm text-text-tertiary">
-              クリック位置を自動記録
-            </p>
-          </div>
-          <div className="bg-white/5 rounded-lg p-4 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2)] animate-fade-in" style={{ animationDelay: '0.2s' }}>
-            <div className="text-3xl mb-2">✂️</div>
-            <h3 className="font-semibold text-text-primary mb-1">フレーム選択</h3>
-            <p className="text-sm text-text-tertiary">
-              タイムラインから簡単選択
-            </p>
-          </div>
-          <div className="bg-white/5 rounded-lg p-4 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_20px_rgba(0,0,0,0.2)] animate-fade-in" style={{ animationDelay: '0.3s' }}>
-            <div className="text-3xl mb-2">📊</div>
-            <h3 className="font-semibold text-text-primary mb-1">PPT生成</h3>
-            <p className="text-sm text-text-tertiary">
-              ワンクリックでエクスポート
-            </p>
-          </div>
-        </div>
+      {/* Projects Section */}
+      <div className="flex-1 px-8 pb-8 overflow-y-auto">
+        {isLoading ? (
+          <ProjectGridSkeleton />
+        ) : projects.length === 0 && !searchQuery ? (
+          <EmptyProjectsState />
+        ) : (
+          <>
+            {/* Search & Sort */}
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-semibold text-text-primary">
+                Recent Projects
+              </h2>
 
-        {/* Keyboard hint */}
-        <p className="text-text-tertiary text-sm mt-8">
-          <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Cmd</kbd> + 
-          <kbd className="px-2 py-1 bg-white/10 rounded mx-1">K</kbd> 
-          でコマンドパレットを開く
-        </p>
-      </Card>
+              <div className="flex items-center gap-4">
+                {/* Search */}
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
+                  <input
+                    type="text"
+                    placeholder="Search projects..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="
+                      pl-10 pr-4 py-2
+                      bg-white/5 border border-white/10
+                      rounded-lg text-text-primary placeholder-text-tertiary
+                      focus:outline-none focus:border-accent
+                      transition-colors duration-200
+                    "
+                  />
+                </div>
+
+                {/* Sort */}
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as 'date' | 'name' | 'frames')}
+                  className="
+                    px-4 py-2
+                    bg-white/5 border border-white/10
+                    rounded-lg text-text-primary
+                    focus:outline-none focus:border-accent
+                    transition-colors duration-200
+                  "
+                >
+                  <option value="date">Sort by Date</option>
+                  <option value="name">Sort by Name</option>
+                  <option value="frames">Sort by Frames</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Project Grid */}
+            {projects.length === 0 ? (
+              <div className="text-center py-20 text-text-tertiary">
+                No projects found matching "{searchQuery}"
+              </div>
+            ) : (
+              <div className="grid grid-cols-4 gap-6">
+                {projects.slice(0, 8).map((project, index) => (
+                  <ProjectCard
+                    key={project.sessionId}
+                    project={project}
+                    index={index}
+                    onClick={() => onProjectSelect(project.sessionId)}
+                    onDelete={() => handleDelete(project.sessionId)}
+                    onRename={(newName) => renameProject(project.sessionId, newName)}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       {/* Error Toast */}
       {showError && error && (
@@ -99,6 +174,73 @@ export default function EmptyState({ onRecordingStarted }: EmptyStateProps) {
           onClose={() => setShowError(false)}
         />
       )}
+
+      {/* Delete Confirmation Toast */}
+      {deleteConfirm && (
+        <Toast
+          message="Click delete again to confirm"
+          type="info"
+          onClose={() => setDeleteConfirm(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+function ProjectGridSkeleton() {
+  return (
+    <div className="grid grid-cols-4 gap-6">
+      {[...Array(8)].map((_, i) => (
+        <div
+          key={i}
+          className="bg-white/5 rounded-xl overflow-hidden animate-pulse"
+        >
+          <div className="aspect-video bg-white/10" />
+          <div className="p-4 space-y-2">
+            <div className="h-4 bg-white/10 rounded w-3/4" />
+            <div className="h-3 bg-white/10 rounded w-1/2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function EmptyProjectsState() {
+  return (
+    <div className="text-center py-20 animate-fade-in">
+      <div className="text-9xl mb-8">🎬</div>
+      <h2 className="text-3xl font-bold text-text-primary mb-4">
+        まだプロジェクトがありません
+      </h2>
+      <p className="text-lg text-text-secondary mb-12 max-w-md mx-auto">
+        録画を開始して、最初のプロジェクトを作成しましょう
+      </p>
+
+      {/* Feature Cards */}
+      <div className="grid grid-cols-3 gap-6 max-w-3xl mx-auto">
+        <Card key="feature-1" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.1s' } as React.CSSProperties}>
+          <div className="text-4xl mb-3">🎬</div>
+          <h3 className="font-semibold text-text-primary mb-2">画面録画</h3>
+          <p className="text-sm text-text-tertiary">
+            クリック位置を自動記録
+          </p>
+        </Card>
+        <Card key="feature-2" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.2s' } as React.CSSProperties}>
+          <div className="text-4xl mb-3">✂️</div>
+          <h3 className="font-semibold text-text-primary mb-2">フレーム選択</h3>
+          <p className="text-sm text-text-tertiary">
+            タイムラインから簡単選択
+          </p>
+        </Card>
+        <Card key="feature-3" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.3s' } as React.CSSProperties}>
+          <div className="text-4xl mb-3">📊</div>
+          <h3 className="font-semibold text-text-primary mb-2">PPT生成</h3>
+          <p className="text-sm text-text-tertiary">
+            ワンクリックでエクスポート
+          </p>
+        </Card>
+      </div>
     </div>
   );
 }
