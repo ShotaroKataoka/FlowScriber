@@ -6,6 +6,8 @@
   "permissions": [
     "core:default",
     "log:default",
-    "mic-recorder:default"
+    "mic-recorder:default",
+    "dialog:allow-save",
+    "shell:allow-open"
   ]
 }

@@ -9,8 +9,6 @@ import { useEdits, type SessionEdits } from '../../hooks/useEdits';
 
 // @ts-ignore
 const { convertFileSrc } = window.__TAURI__.core;
-// @ts-ignore
-const { open } = window.__TAURI__.shell;
 
 type ExportState = 'idle' | 'exporting' | 'success' | 'error';
 
@@ -227,6 +225,8 @@ export default function TimelineCanvas({
     if (!exportedPath) return;
     
     try {
+      // @ts-ignore
+      const { open } = window.__TAURI__.shell;
       await open(exportedPath);
     } catch (err) {
       setToast({ 
@@ -464,43 +464,7 @@ export default function TimelineCanvas({
           )}
         </div>
         <div className="flex items-center gap-4">
-          {frames.length > 0 && (
-            <>
-              <Button 
-                onClick={handleExport}
-                disabled={exportState === 'exporting'}
-                className={exportState === 'success' ? 'bg-green-500 hover:bg-green-600 animate-pulse-once' : exportState === 'exporting' ? 'opacity-70' : ''}
-              >
-                {exportState === 'exporting' ? (
-                  <>
-                    <Loader2 className="w-5 h-5 inline mr-2 animate-spin" />
-                    Exporting...
-                  </>
-                ) : exportState === 'success' ? (
-                  <>
-                    <Check className="w-5 h-5 inline mr-2" />
-                    Exported!
-                  </>
-                ) : (
-                  <>
-                    <Download className="w-5 h-5 inline mr-2" />
-                    Export to PowerPoint
-                  </>
-                )}
-              </Button>
-              
-              {exportedPath && (
-                <Button 
-                  onClick={handleOpenFile}
-                  variant="secondary"
-                  className="animate-fade-in"
-                >
-                  <FolderOpen className="w-5 h-5 inline mr-2" />
-                  Open File
-                </Button>
-              )}
-            </>
-          )}
+          {/* Header actions can go here if needed */}
         </div>
       </div>
 
@@ -862,9 +826,42 @@ export default function TimelineCanvas({
             )}
           </div>
           
-          <Button className="w-full" disabled={selectedFrames.length === 0}>
-            Export to PPT
-          </Button>
+          {/* Export Button */}
+          <div className="mt-4 space-y-2">
+            <Button 
+              onClick={handleExport}
+              disabled={exportState === 'exporting' || frames.length === 0}
+              className={`w-full ${exportState === 'success' ? 'bg-green-500 hover:bg-green-600 animate-pulse-once' : exportState === 'exporting' ? 'opacity-70' : ''}`}
+            >
+              {exportState === 'exporting' ? (
+                <>
+                  <Loader2 className="w-5 h-5 inline mr-2 animate-spin" />
+                  Exporting...
+                </>
+              ) : exportState === 'success' ? (
+                <>
+                  <Check className="w-5 h-5 inline mr-2" />
+                  Exported!
+                </>
+              ) : (
+                <>
+                  <Download className="w-5 h-5 inline mr-2" />
+                  Export to PowerPoint
+                </>
+              )}
+            </Button>
+            
+            {exportedPath && (
+              <Button 
+                onClick={handleOpenFile}
+                variant="secondary"
+                className="w-full animate-fade-in"
+              >
+                <FolderOpen className="w-5 h-5 inline mr-2" />
+                Open File
+              </Button>
+            )}
+          </div>
         </Card>
       </div>
 
