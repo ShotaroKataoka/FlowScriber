@@ -15,12 +15,11 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   const {
     projects,
     isLoading,
+    error: projectsError,
     deleteProject,
     renameProject,
     searchQuery,
     setSearchQuery,
-    sortBy,
-    setSortBy,
   } = useProjects();
 
   const [isStarting, setIsStarting] = useState(false);
@@ -66,9 +65,41 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
 
   // Loading state
   if (isLoading) {
-    return <div className="h-screen flex items-center justify-center">
-      <div className="text-text-secondary">Loading...</div>
-    </div>;
+    return (
+      <div className="h-screen flex flex-col items-center justify-center">
+        <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-4" />
+        <div className="text-text-secondary">Loading projects...</div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (projectsError) {
+    return (
+      <div className="h-screen flex flex-col items-center justify-center px-8">
+        <div className="text-6xl mb-4">⚠️</div>
+        <h2 className="text-2xl font-bold text-text-primary mb-2">
+          Failed to load projects
+        </h2>
+        <p className="text-text-secondary mb-6 text-center max-w-md">
+          {projectsError}
+        </p>
+        <button
+          onClick={() => window.location.reload()}
+          className="
+            px-6 py-3
+            bg-white hover:bg-white/90
+            text-gray-900 font-medium
+            rounded-lg
+            shadow-md hover:shadow-lg
+            transition-all duration-200
+            hover:-translate-y-1
+          "
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   // Screen A: First Launch (0 projects)

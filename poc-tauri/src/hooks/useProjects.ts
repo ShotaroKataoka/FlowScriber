@@ -7,9 +7,8 @@ export function useProjects() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  // Search & Sort
+  // Search
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<'date' | 'name' | 'frames'>('date');
 
   const loadProjects = async () => {
     try {
@@ -61,16 +60,9 @@ export function useProjects() {
     p.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Sort
+  // Sort by date (newest first)
   const filteredProjects = [...filteredBySearch].sort((a, b) => {
-    if (sortBy === 'date') {
-      return (b.createdAt || '').localeCompare(a.createdAt || '');
-    }
-    if (sortBy === 'name') {
-      return a.name.localeCompare(b.name);
-    }
-    // frames
-    return b.frameCount - a.frameCount;
+    return (b.createdAt || '').localeCompare(a.createdAt || '');
   });
 
   return {
@@ -82,7 +74,5 @@ export function useProjects() {
     renameProject,
     searchQuery,
     setSearchQuery,
-    sortBy,
-    setSortBy,
   };
 }
