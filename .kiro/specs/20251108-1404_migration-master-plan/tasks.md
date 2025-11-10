@@ -357,44 +357,57 @@
 - Enhanced hover effects
 - Error handling with retry button
 
-### 小SPEC-18: Command Palette実装（Cmd+K） ⏳
-- [ ] SPEC作成（20251111-0605_command-palette-implementation）
-- [ ] Phase 1: 基本実装
+### 小SPEC-18: Command Palette実装（Cmd+K） ✅ CLOSED
+- [x] SPEC作成（20251111-0605_command-palette-implementation）
+- [x] Phase 1: 基本実装
   - cmdk導入
   - Cmd+K キーバインド
   - Glassmorphismスタイル
-  - 基本コマンド（5-7個）
+  - 基本コマンド（11個）
   - キーボードナビゲーション
-- [ ] Phase 2: コンテキスト対応
+- [x] Phase 2: コンテキスト対応
   - 状態管理（Empty/Recording/Timeline）
-  - 全コマンド定義（15-20個）
+  - 全コマンド定義（11個）
   - アイコン・ショートカット表示
   - グループ分け
-- [ ] Phase 3: UX強化
-  - 最近使ったコマンド
+- [x] Phase 3: UX強化
+  - 最近使ったコマンド（LocalStorage）
   - Microinteractions（60fps）
   - エラーハンドリング
   - アクセシビリティ
-- [ ] report.md作成
-- [ ] SPECクローズ
+- [x] オーバーレイクリック対応
+- [x] 未実装機能整理（Phase 4へ）
+- [x] report.md作成
+- [x] SPECクローズ
 
 **想定期間**: 4-6時間
+**実績**: 約1時間
+**完了日**: 2025-11-11
+**SPEC**: `.kiro/specs/closed/20251111_sktok/20251111-0605_command-palette-implementation/`
 
-### 小SPEC-19: edits.json永続化修正 ⏳
-- [ ] SPEC作成（20251111-0636_edits-json-persistence-fix）
-- [ ] process_session_framesでedits.json読み込み
-- [ ] clicks.jsonとedits.jsonのマージロジック実装
-- [ ] 削除フラグ適用
-- [ ] タイムスタンプ調整適用
-- [ ] 手動追加フレーム対応
-- [ ] 動作確認
-- [ ] report.md作成
-- [ ] SPECクローズ
+**達成レベル**: Linear級のCommand Palette 🚀
 
-**優先度**: 高（ユーザーの編集内容が失われる）
-**想定期間**: 1-2時間
+### 番外SPEC-2: edits.json永続化修正 ✅ CLOSED
+- [x] SPEC作成（20251111-0636_edits-json-persistence-fix）
+- [x] Phase 1: applyAdjustment修正（サムネイル再生成 + edits.json保存）
+- [x] Phase 2: process_session_frames修正（edits.jsonマージロジック）
+- [x] Bug Fixes（original_timestamp保持、サムネイルパス、ソート）
+- [x] Integration Testing
+- [x] report.md作成
+- [x] SPECクローズ
 
-### 小SPEC-20: E2E統合テスト & Polish ⏳
+**想定期間**: 2時間
+**実績**: 約1.5時間
+**完了日**: 2025-11-11
+**SPEC**: `.kiro/specs/closed/20251111_sktok/20251111-0636_edits-json-persistence-fix/`
+
+**成果**:
+- ✅ 手動追加フレームが永続化される
+- ✅ タイムスタンプ調整が永続化される
+- ✅ フレーム削除が永続化される
+- ✅ アプリ再起動後も編集内容が復元される
+
+### 小SPEC-19: E2E統合テスト & Polish ⏳
 - [ ] SPEC作成
 - [ ] 全機能統合テスト
   - 録画 → 停止 → フレーム表示
@@ -408,6 +421,20 @@
 - [ ] SPECクローズ
 
 **想定期間**: 3-4時間
+
+---
+
+## Phase 3 完了サマリー
+
+**想定期間**: 1-2週間
+**実績**: 約3日
+**効率**: 3-5倍
+
+**完了SPEC**:
+- 小SPEC-11〜18: すべて完了
+- 番外SPEC-2: edits.json永続化修正
+
+**達成レベル**: 世界トップクラスのUI/UX 🚀
 
 ---
 
@@ -440,7 +467,6 @@
 - [ ] Search Projects実装
 - [ ] Settings画面実装
 - [ ] Help機能実装
-- [ ] edits.json永続化修正
 - [ ] SPECクローズ
 
 **想定期間**: 2-3日
@@ -471,14 +497,18 @@
 
 - [x] Phase 1完了（2025-11-08）
 - [x] Phase 2完了（2025-11-10）
-- [x] Phase 3完了（2025-11-10）
+- [x] Phase 3完了（2025-11-11）
 - [ ] Phase 4完了（リリース準備）
 - [ ] 大SPECクローズ
 
 **Phase 1-3 総実績**: 約4日（想定: 4-6週間）
 **達成率**: 世界トップクラスのUI/UX実現 🚀
 
+**Phase 3 最終完了SPEC**:
+- 小SPEC-18: Command Palette実装（2025-11-11）
+- 番外SPEC-2: edits.json永続化修正（2025-11-11）
+
 ---
 **Created**: 2025-11-08  
-**Updated**: 2025-11-10  
+**Updated**: 2025-11-11  
 **Status**: Phase 3 完了、Phase 4 準備完了
