@@ -12,6 +12,124 @@
 - **Intuitive interactions**: 直感的なインタラクション
 - **Surprising details**: 驚きのディテール
 
+### Linear Analysis (World-Class Reference)
+
+**Key Principles**:
+1. **Minimalism** - 黒・白・グレーのパレット、最小限の要素
+2. **Smooth, Natural Transitions** - 過剰ではなく、心地よいアニメーション
+3. **Action-driven CTA** - "Start Building"（明確、シンプル）
+4. **Subtle Motion** - テキストblurアニメーション、控えめ
+5. **High-performance Feel** - 洗練された、軽量な印象
+6. **Purposeful Motion** - 全てのアニメーションが計算され、滑らか
+
+**CTA Strategy**:
+- Primary CTA: アクション駆動、即座のエンゲージメント
+- Secondary CTA: 既存ユーザー向け、継続的進化
+
+**Visual Hierarchy**:
+- Clear, direct messaging
+- No ambiguity
+- Strong hierarchy and visual balance
+
+---
+
+## Revised Design Specification (World-Class)
+
+### Hero Section
+
+**Layout**:
+```
+[Large vertical space]
+  FlowScriber (大きなタイトル、控えめなグラデーション)
+  画面録画から PowerPoint を、一瞬で。(サブタイトル)
+  
+  [録画を開始] (Primary CTA - シンプル、白、控えめ)
+[Large vertical space]
+```
+
+**Primary CTA Design**:
+- **Color**: White background, subtle shadow
+- **Size**: Medium (px-8 py-3, text-base) - 大きすぎない
+- **Icon**: 小さな Circle icon (w-4 h-4)、左側
+- **Text**: "録画を開始" - シンプル、明確
+- **Hover**: Subtle lift (-translate-y-1), shadow increase
+- **Active**: Subtle scale (scale-98)
+- **Animation**: Smooth (duration-200)
+
+**Typography**:
+- Title: text-6xl (小さく)、font-bold
+- Subtitle: text-xl (小さく)、text-text-secondary
+- Spacing: 控えめ (mb-3, mb-6)
+
+**Color Palette**:
+- Background: Dark (existing)
+- Text: White, Grey
+- Accent: Minimal use, only for subtle highlights
+- No bright colors, no gradients on buttons
+
+### Empty Projects State
+
+**Hero Icon**:
+- **Remove**: 大きなグラデーション背景
+- **Keep**: シンプルなVideo icon
+- **Style**: 
+  - Small size (w-16 h-16)
+  - Subtle border (border border-white/10)
+  - Minimal padding (p-4)
+  - Rounded (rounded-2xl)
+  - No blur effects
+
+**Feature Cards**:
+- **Icon Container**: 
+  - Smaller (w-10 h-10)
+  - Subtle background (bg-white/5)
+  - No gradients
+  - Simple rounded (rounded-lg)
+- **Icons**: 
+  - Smaller (w-5 h-5)
+  - Monochrome (text-text-secondary)
+  - No color variations
+- **Hover**: 
+  - Subtle (hover:bg-white/10)
+  - Small lift (hover:-translate-y-0.5)
+
+### Project Card
+
+**Current Design** (Keep):
+- Thumbnail with Play overlay ✅
+- Hover effects (Lift, Glow, Scale) ✅
+- Delete button on hover ✅
+- Inline rename ✅
+
+**Refinements**:
+- **Shadow**: Reduce intensity (shadow-lg → shadow-md)
+- **Hover Scale**: Reduce (1.02 → 1.01)
+- **Border**: More subtle (border-white/10 → border-white/5)
+- **Glow**: Reduce (shadow-accent/30 → shadow-accent/20)
+
+### Animations
+
+**Principles**:
+- **Smooth**: All transitions 200-300ms
+- **Natural**: Ease-out timing
+- **Subtle**: Small movements (1-2px)
+- **Purposeful**: Every animation has a reason
+
+**Stagger Animation**:
+- Delay: 50ms (keep)
+- Duration: 300ms (increase from 200ms)
+- Easing: ease-out
+
+**Fade In**:
+- Duration: 400ms (increase from 300ms)
+- Opacity: 0 → 1
+- Transform: translateY(10px) → translateY(0)
+
+**Page Transition**:
+- Duration: 200ms (keep)
+- Opacity: 1 → 0 → 1
+- No scale, no transform
+
 ---
 
 ## Architecture
