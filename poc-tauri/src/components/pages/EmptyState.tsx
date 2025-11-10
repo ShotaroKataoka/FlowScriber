@@ -148,9 +148,9 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
       </div>
 
       {/* Project Carousel - Single Row */}
-      <div className="px-8 py-6">
+      <div className="px-8 py-4">
         {/* Section Header */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-3">
           <h2 className="text-xl font-semibold text-text-primary">
             Recent Projects
           </h2>
@@ -195,7 +195,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
 
         {/* Horizontal Scroll Carousel */}
         <div className="overflow-x-auto scroll-smooth scrollbar-hide">
-          <div className="flex gap-4 pb-4">
+          <div className="flex gap-4 pb-2">
             {projects.map((project, index) => (
               <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
                 <ProjectCard
