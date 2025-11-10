@@ -175,12 +175,12 @@
 - [x] prefers-reduced-motion対応
 
 ### Task 4.4: Page Transition
-- [ ] App.tsx: isTransitioning state追加
-- [ ] handleProjectSelect: トランジション実装
-  - [ ] setIsTransitioning(true)
-  - [ ] 200ms後にview切り替え
-  - [ ] setIsTransitioning(false)
-- [ ] EmptyState: トランジションクラス追加
+- [x] App.tsx: isTransitioning state追加
+- [x] handleProjectSelect: トランジション実装
+  - [x] setIsTransitioning(true)
+  - [x] 200ms後にview切り替え
+  - [x] setIsTransitioning(false)
+- [x] EmptyState: トランジションクラス追加（App.tsxで実装）
 
 ---
 

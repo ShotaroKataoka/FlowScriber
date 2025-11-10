@@ -9,6 +9,7 @@ type View = 'empty' | 'recording' | 'timeline';
 function App() {
   const [currentView, setCurrentView] = useState<View>('empty');
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   const handleRecordingStarted = () => {
     setCurrentView('recording');
@@ -20,8 +21,12 @@ function App() {
   };
 
   const handleProjectSelect = (id: string) => {
-    setSessionId(id);
-    setCurrentView('timeline');
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setSessionId(id);
+      setCurrentView('timeline');
+      setIsTransitioning(false);
+    }, 200);
   };
 
   const handleRecordingComplete = () => {
@@ -47,7 +52,7 @@ function App() {
   return (
     <>
       <Background />
-      <div className="h-screen">
+      <div className={`h-screen transition-opacity duration-200 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
         {renderView()}
       </div>
     </>
