@@ -122,3 +122,36 @@ Phase 1（Backend）からPhase 4（Integration & Animations）までの実装�
 - Phase 6: Documentation & Cleanup
 
 **次のステップ**: Phase 5（Polish & Testing）に進み、実際の動作確認とビジュアル調整を行う。
+
+
+### [2025-11-10 22:13] サムネイル表示問題の解決
+
+Recent Projectsでサムネイルが表示されない問題を発見し、解決した。
+
+**問題**:
+- ProjectCardで`project.thumbnailPath`が`undefined`
+- Rust側は`thumbnail_path`（snake_case）で返していた
+- TypeScript側は`thumbnailPath`（camelCase）を期待
+
+**原因**:
+- Rustの`Project`構造体に`#[serde(rename_all = "camelCase")]`が欠けていた
+- serdeがデフォルトでsnake_caseのまま返していた
+
+**解決策**:
+1. `src-tauri/src/models/project.rs`に`#[serde(rename_all = "camelCase")]`を追加
+2. `window.__TAURI__.core.convertFileSrc`を使用（TimelineCanvasと同じ実装）
+
+**技術的判断**:
+- Tauri v2では`convertFileSrc`のインポートパスが変更されている
+- `@tauri-apps/api/core`や`@tauri-apps/api/tauri`ではなく、`window.__TAURI__.core`を使用するのが正しい
+- 既存のTimelineCanvasの実装を参考にした
+
+**結果**:
+- サムネイルが正常に表示されるようになった
+- プロジェクトカードのビジュアルが完成
+
+**Related commits**: 
+- `e07b29c`: convertFileSrcのインポート修正（失敗）
+- `ebaf216`: window.__TAURI__.core使用に変更
+- `f571808`: 重複import削除
+- `d79a872`: camelCase serialization追加（解決）
