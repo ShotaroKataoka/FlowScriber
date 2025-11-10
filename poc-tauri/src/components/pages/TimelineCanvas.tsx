@@ -315,11 +315,12 @@ export default function TimelineCanvas({
   };
 
   const handleDeleteFrame = async (frameId: string) => {
+    const deletedFrame = selectedFrames.find(f => f.id === frameId);
     const updatedFrames = selectedFrames.filter(f => f.id !== frameId);
     setSelectedFrames(updatedFrames);
     
     // Save to edits.json
-    if (sessionId) {
+    if (sessionId && deletedFrame) {
       const edits: SessionEdits = {
         frames: [
           ...updatedFrames.map(f => ({
@@ -328,11 +329,11 @@ export default function TimelineCanvas({
             adjusted_timestamp: f.timestamp,
             deleted: false,
           })),
-          // Mark deleted frame
+          // Mark deleted frame (preserve original_timestamp)
           {
             frame_id: frameId,
-            original_timestamp: null,
-            adjusted_timestamp: 0,
+            original_timestamp: deletedFrame.originalTimestamp !== undefined ? deletedFrame.originalTimestamp : null,
+            adjusted_timestamp: deletedFrame.timestamp,
             deleted: true,
           },
         ],
@@ -398,19 +399,56 @@ export default function TimelineCanvas({
     }
   };
 
-  const applyAdjustment = (frameId: string) => {
-    // Clear original timestamp to hide "was" text and adjustment controls
-    setSelectedFrames(selectedFrames.map(f => {
-      if (f.id === frameId) {
-        return {
-          ...f,
-          originalTimestamp: undefined
-        };
-      }
-      return f;
-    }));
+  const applyAdjustment = async (frameId: string) => {
+    if (!sessionId) return;
     
-    setToast({ message: 'Adjustment applied', type: 'success' });
+    const frame = selectedFrames.find(f => f.id === frameId);
+    if (!frame) return;
+    
+    // Preserve original timestamp before clearing
+    const originalTimestamp = frame.originalTimestamp;
+    
+    try {
+      // 1. Regenerate thumbnail with new timestamp
+      // @ts-ignore
+      const thumbnailPath = await window.__TAURI__.core.invoke('extract_single_frame', {
+        sessionId,
+        timestamp: frame.timestamp,
+      });
+      
+      // 2. Update frame (clear originalTimestamp + new thumbnail)
+      const updatedFrames = selectedFrames.map(f => {
+        if (f.id === frameId) {
+          return {
+            ...f,
+            originalTimestamp: undefined,
+            // @ts-ignore
+            thumbnail: window.__TAURI__.core.convertFileSrc(thumbnailPath),
+          };
+        }
+        return f;
+      });
+      
+      setSelectedFrames(updatedFrames);
+      
+      // 3. Save to edits.json (preserve original_timestamp)
+      const edits: SessionEdits = {
+        frames: updatedFrames.map(f => ({
+          frame_id: f.id,
+          original_timestamp: f.id === frameId && originalTimestamp !== undefined 
+            ? originalTimestamp 
+            : (f.originalTimestamp !== undefined ? f.originalTimestamp : null),
+          adjusted_timestamp: f.timestamp,
+          deleted: false,
+        })),
+      };
+      
+      await saveEdits(sessionId, edits);
+      setToast({ message: 'Adjustment applied', type: 'success' });
+    } catch (error) {
+      console.error('Failed to apply adjustment:', error);
+      setToast({ message: 'Failed to apply adjustment', type: 'error' });
+    }
   };
 
   const cancelAdjustment = async (frameId: string) => {
@@ -756,7 +794,12 @@ export default function TimelineCanvas({
                 フレームがありません
               </div>
             ) : (
-              selectedFrames.map((frame, index) => {
+              [...selectedFrames].sort((a, b) => {
+                // Use originalTimestamp if adjusting (not confirmed), otherwise use current timestamp
+                const aTime = a.originalTimestamp !== undefined ? a.originalTimestamp : a.timestamp;
+                const bTime = b.originalTimestamp !== undefined ? b.originalTimestamp : b.timestamp;
+                return aTime - bTime;
+              }).map((frame, index) => {
               // Check if this is the closest frame to current time
               const isClosest = selectedFrames.reduce((prev, curr) => {
                 return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;

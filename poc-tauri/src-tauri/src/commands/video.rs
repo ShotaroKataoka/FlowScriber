@@ -35,18 +35,27 @@ pub async fn process_session_frames(session_id: String) -> Result<SessionFramesR
     
     println!("Loaded {} clicks", clicks.len());
 
+    // Generate frames from clicks
     let processor = VideoProcessor::new(session_dir.clone());
-    
-    let result = processor
+    let click_frames = processor
         .process_clicks(&video_path, &clicks)
         .map_err(|e| format!("Failed to process clicks: {}", e))?;
     
-    // Generate edits.json if it doesn't exist
+    // Load edits.json (if exists)
     let edits_path = session_dir.join("flowscriber").join("edits.json");
-    if !edits_path.exists() {
+    let edits = if edits_path.exists() {
+        println!("Loading edits.json");
+        let edits_json = std::fs::read_to_string(&edits_path)
+            .map_err(|e| format!("Failed to read edits.json: {}", e))?;
+        let parsed_edits = serde_json::from_str::<SessionEdits>(&edits_json)
+            .map_err(|e| format!("Failed to parse edits.json: {}", e))?;
+        println!("Loaded {} edits", parsed_edits.frames.len());
+        parsed_edits
+    } else {
+        // Create initial edits.json
         println!("Creating initial edits.json");
         let edits = SessionEdits {
-            frames: result.iter().enumerate().map(|(i, frame)| {
+            frames: click_frames.iter().enumerate().map(|(i, frame)| {
                 FrameEdit {
                     frame_id: format!("frame-{}", i),
                     original_timestamp: Some(frame.timestamp),
@@ -61,12 +70,69 @@ pub async fn process_session_frames(session_id: String) -> Result<SessionFramesR
         std::fs::write(&edits_path, edits_json)
             .map_err(|e| format!("Failed to write edits.json: {}", e))?;
         println!("Created edits.json with {} frames", edits.frames.len());
+        
+        edits
+    };
+    
+    // Merge frames
+    let mut result_frames = Vec::new();
+    
+    // Add frames from clicks.json (if not deleted)
+    for (i, click_frame) in click_frames.iter().enumerate() {
+        let frame_id = format!("frame-{}", i);
+        
+        if let Some(edit) = edits.frames.iter().find(|e| e.frame_id == frame_id) {
+            if !edit.deleted {
+                // Check if timestamp was adjusted
+                let thumbnail_path = if edit.adjusted_timestamp != edit.original_timestamp.unwrap_or(edit.adjusted_timestamp) {
+                    // Timestamp adjusted - use new thumbnail (format with 3 decimal places)
+                    session_dir
+                        .join("flowscriber")
+                        .join("thumbnails")
+                        .join(format!("thumb_frame_{:.3}.png", edit.adjusted_timestamp))
+                } else {
+                    // No adjustment - use original thumbnail
+                    PathBuf::from(&click_frame.thumbnail_path)
+                };
+                
+                result_frames.push(crate::models::frame::FrameInfo {
+                    frame_number: i,
+                    timestamp: edit.adjusted_timestamp,
+                    thumbnail_path,
+                });
+            }
+        }
     }
     
-    println!("=== Finished process_session_frames ===");
+    // Add manual frames (original_timestamp: null AND frame_id starts with "frame-manual-")
+    let manual_frame_start = click_frames.len();
+    for (idx, edit) in edits.frames.iter().enumerate() {
+        if edit.original_timestamp.is_none() && edit.frame_id.starts_with("frame-manual-") && !edit.deleted {
+            // Manual frame - find thumbnail (format with 3 decimal places)
+            let thumbnail_path = session_dir
+                .join("flowscriber")
+                .join("thumbnails")
+                .join(format!("thumb_frame_{:.3}.png", edit.adjusted_timestamp));
+            
+            if thumbnail_path.exists() {
+                result_frames.push(crate::models::frame::FrameInfo {
+                    frame_number: manual_frame_start + idx,
+                    timestamp: edit.adjusted_timestamp,
+                    thumbnail_path,
+                });
+            } else {
+                println!("Warning: Manual frame thumbnail not found: {:?}", thumbnail_path);
+            }
+        }
+    }
+    
+    // Sort by timestamp
+    result_frames.sort_by(|a, b| a.timestamp.partial_cmp(&b.timestamp).unwrap());
+    
+    println!("=== Finished process_session_frames: {} frames ===", result_frames.len());
     Ok(SessionFramesResult {
         video_path,
-        frames: result,
+        frames: result_frames,
     })
 }
 
