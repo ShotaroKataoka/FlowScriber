@@ -1,0 +1,235 @@
+use crate::models::click::ClickEvent;
+use crate::models::edit::SessionEdits;
+use crate::models::project::{Project, ProjectMetadata};
+use chrono::{DateTime, Utc};
+use std::fs;
+use std::path::PathBuf;
+use tauri::command;
+
+fn get_base_path() -> PathBuf {
+    let home = std::env::var("HOME").expect("HOME not set");
+    PathBuf::from(home).join("Movies").join("FlowScriber")
+}
+
+#[command]
+pub async fn list_projects() -> Result<Vec<Project>, String> {
+    let base_path = get_base_path();
+
+    if !base_path.exists() {
+        return Ok(Vec::new());
+    }
+
+    let mut projects = Vec::new();
+
+    let entries = fs::read_dir(&base_path).map_err(|e| format!("Failed to read directory: {}", e))?;
+
+    for entry in entries {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+
+        if path.is_dir() {
+            if let Some(dir_name) = path.file_name().and_then(|n| n.to_str()) {
+                if dir_name.starts_with("session_") {
+                    match extract_project_info(&path) {
+                        Ok(project) => projects.push(project),
+                        Err(e) => eprintln!("Failed to extract project info for {}: {}", dir_name, e),
+                    }
+                }
+            }
+        }
+    }
+
+    // Sort by created_at descending
+    projects.sort_by(|a, b| b.created_at.cmp(&a.created_at));
+
+    Ok(projects)
+}
+
+#[command(rename_all = "camelCase")]
+pub async fn delete_project(session_id: String) -> Result<(), String> {
+    eprintln!("delete_project called with session_id: {}", session_id);
+    let base_path = get_base_path();
+    let session_path = base_path.join(&session_id);
+
+    if !session_path.exists() {
+        return Err(format!("Project not found: {}", session_id));
+    }
+
+    fs::remove_dir_all(&session_path)
+        .map_err(|e| format!("Failed to delete project: {}", e))?;
+
+    Ok(())
+}
+
+#[command(rename_all = "camelCase")]
+pub async fn rename_project(session_id: String, new_name: String) -> Result<(), String> {
+    let base_path = get_base_path();
+    let session_path = base_path.join(&session_id);
+
+    if !session_path.exists() {
+        return Err(format!("Project not found: {}", session_id));
+    }
+
+    let flowscriber_path = session_path.join("flowscriber");
+    fs::create_dir_all(&flowscriber_path)
+        .map_err(|e| format!("Failed to create flowscriber directory: {}", e))?;
+
+    let project_json_path = flowscriber_path.join("project.json");
+    let metadata = ProjectMetadata { name: new_name };
+
+    let json = serde_json::to_string_pretty(&metadata)
+        .map_err(|e| format!("Failed to serialize metadata: {}", e))?;
+
+    fs::write(&project_json_path, json)
+        .map_err(|e| format!("Failed to write project.json: {}", e))?;
+
+    Ok(())
+}
+
+fn extract_project_info(session_path: &PathBuf) -> Result<Project, String> {
+    let session_id = session_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("Invalid session directory name")?
+        .to_string();
+
+    // Load name from project.json or generate default
+    let name = load_project_name(session_path, &session_id);
+
+    // Get created_at
+    let metadata = fs::metadata(session_path)
+        .map_err(|e| format!("Failed to get metadata: {}", e))?;
+    let created_at = metadata
+        .created()
+        .map_err(|e| format!("Failed to get created time: {}", e))?;
+    let created_at: DateTime<Utc> = created_at.into();
+    let created_at = created_at.to_rfc3339();
+
+    // Get thumbnail path (optional)
+    let thumbnail_path = find_first_thumbnail(session_path).unwrap_or_default();
+
+    // Get frame count and duration
+    let (frame_count, duration) = get_session_stats(session_path).unwrap_or((0, 0.0));
+
+    Ok(Project {
+        session_id,
+        name,
+        created_at,
+        thumbnail_path,
+        frame_count,
+        duration,
+    })
+}
+
+fn load_project_name(session_path: &PathBuf, session_id: &str) -> String {
+    let project_json_path = session_path.join("flowscriber").join("project.json");
+
+    if project_json_path.exists() {
+        if let Ok(content) = fs::read_to_string(&project_json_path) {
+            if let Ok(metadata) = serde_json::from_str::<ProjectMetadata>(&content) {
+                return metadata.name;
+            }
+        }
+    }
+
+    // Generate default name from session_id
+    format_session_name(session_id)
+}
+
+fn format_session_name(session_id: &str) -> String {
+    // session_20251109_080417 → Recording 2025-11-09 08:04
+    if let Some(date_time) = session_id.strip_prefix("session_") {
+        if date_time.len() >= 15 {
+            let date = &date_time[0..8];
+            let time = &date_time[9..15];
+
+            let year = &date[0..4];
+            let month = &date[4..6];
+            let day = &date[6..8];
+            let hour = &time[0..2];
+            let minute = &time[2..4];
+
+            return format!("Recording {}-{}-{} {}:{}", year, month, day, hour, minute);
+        }
+    }
+
+    format!("Recording {}", session_id)
+}
+
+fn find_first_thumbnail(session_path: &PathBuf) -> Result<String, String> {
+    let thumbnail_dir = session_path.join("flowscriber").join("thumbnails");
+
+    eprintln!("Looking for thumbnails in: {:?}", thumbnail_dir);
+
+    if !thumbnail_dir.exists() {
+        eprintln!("Thumbnail directory not found");
+        return Err("Thumbnail directory not found".to_string());
+    }
+
+    let mut thumbnails: Vec<_> = fs::read_dir(&thumbnail_dir)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .filter(|e| {
+            e.path()
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .map(|ext| ext == "png")
+                .unwrap_or(false)
+        })
+        .collect();
+
+    eprintln!("Found {} thumbnails", thumbnails.len());
+
+    thumbnails.sort_by_key(|e| e.file_name());
+
+    let result = thumbnails
+        .first()
+        .and_then(|e| e.path().to_str().map(|s| s.to_string()))
+        .ok_or("No thumbnails found".to_string());
+
+    eprintln!("First thumbnail: {:?}", result);
+    result
+}
+
+fn get_session_stats(session_path: &PathBuf) -> Result<(usize, f64), String> {
+    let edits_path = session_path.join("flowscriber").join("edits.json");
+
+    if edits_path.exists() {
+        let content = fs::read_to_string(&edits_path)
+            .map_err(|e| format!("Failed to read edits.json: {}", e))?;
+        let edits: SessionEdits = serde_json::from_str(&content)
+            .map_err(|e| format!("Failed to parse edits.json: {}", e))?;
+
+        let frame_count = edits.frames.iter().filter(|f| !f.deleted).count();
+        let duration = edits
+            .frames
+            .iter()
+            .filter(|f| !f.deleted)
+            .map(|f| f.adjusted_timestamp)
+            .max_by(|a, b| a.partial_cmp(b).unwrap())
+            .unwrap_or(0.0);
+
+        Ok((frame_count, duration))
+    } else {
+        // Fallback to clicks.json
+        let clicks_path = session_path.join("flowscriber").join("clicks.json");
+
+        if clicks_path.exists() {
+            let content = fs::read_to_string(&clicks_path)
+                .map_err(|e| format!("Failed to read clicks.json: {}", e))?;
+            let clicks: Vec<ClickEvent> = serde_json::from_str(&content)
+                .map_err(|e| format!("Failed to parse clicks.json: {}", e))?;
+
+            let frame_count = clicks.len();
+            let duration = clicks
+                .iter()
+                .map(|c| c.relative_time)
+                .max_by(|a, b| a.partial_cmp(b).unwrap())
+                .unwrap_or(0.0);
+
+            Ok((frame_count, duration))
+        } else {
+            Ok((0, 0.0))
+        }
+    }
+}

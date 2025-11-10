@@ -86,6 +86,9 @@ pub fn run() {
             commands::export::export_to_powerpoint,
             commands::edits::save_session_edits,
             commands::edits::load_session_edits,
+            commands::projects::list_projects,
+            commands::projects::delete_project,
+            commands::projects::rename_project,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

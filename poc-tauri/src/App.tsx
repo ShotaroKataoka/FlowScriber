@@ -19,6 +19,11 @@ function App() {
     setCurrentView('timeline');
   };
 
+  const handleProjectSelect = (id: string) => {
+    setSessionId(id);
+    setCurrentView('timeline');
+  };
+
   const handleRecordingComplete = () => {
     // Stay on timeline view
   };
@@ -26,7 +31,12 @@ function App() {
   const renderView = () => {
     switch (currentView) {
       case 'empty':
-        return <EmptyState onRecordingStarted={handleRecordingStarted} />;
+        return (
+          <EmptyState
+            onRecordingStarted={handleRecordingStarted}
+            onProjectSelect={handleProjectSelect}
+          />
+        );
       case 'recording':
         return <RecordingScreen onStop={handleRecordingStop} />;
       case 'timeline':

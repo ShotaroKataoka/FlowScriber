@@ -3,4 +3,5 @@ pub mod click;
 pub mod session;
 pub mod frame;
 pub mod edit;
+pub mod project;
 

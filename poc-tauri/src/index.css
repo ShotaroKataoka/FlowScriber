@@ -157,6 +157,10 @@ body {
   }
 }
 
+.animate-fade-in {
+  animation: fade-in 300ms ease-out forwards;
+}
+
 @keyframes pulse-glow {
   0%, 100% { box-shadow: 0 0 20px rgba(255, 59, 48, 0.6); }
   50% { box-shadow: 0 0 40px rgba(255, 59, 48, 0.9); }
