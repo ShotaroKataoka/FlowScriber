@@ -107,7 +107,7 @@ impl VideoProcessor {
                 "-i",
                 frame_path.to_str().unwrap(),
                 "-vf",
-                "scale=160:90",
+                "scale=320:180",
                 "-y",
                 thumbnail_path.to_str().unwrap(),
             ])
