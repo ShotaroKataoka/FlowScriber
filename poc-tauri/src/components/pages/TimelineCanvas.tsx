@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Plus, Video, X, Download, ChevronLeft, ChevronRight, Check, Loader2, FolderOpen } from 'lucide-react';
+import { Play, Pause, Plus, Video, X, Download, ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import Toast from '../common/Toast';
@@ -40,7 +40,6 @@ export default function TimelineCanvas({
   
   // Export state
   const [exportState, setExportState] = useState<ExportState>('idle');
-  const [exportedPath, setExportedPath] = useState<string | null>(null);
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Cleanup timeouts on unmount
@@ -195,7 +194,6 @@ export default function TimelineCanvas({
 
       // Set success state
       setExportState('success');
-      setExportedPath(result);
       setToast({ 
         message: 'PowerPoint exported successfully!', 
         type: 'success' 
@@ -204,7 +202,6 @@ export default function TimelineCanvas({
       // Reset after 3 seconds
       successTimeoutRef.current = setTimeout(() => {
         setExportState('idle');
-        setExportedPath(null);
       }, 3000);
 
     } catch (err) {
@@ -218,21 +215,6 @@ export default function TimelineCanvas({
       
       // Reset after toast
       setTimeout(() => setExportState('idle'), 500);
-    }
-  };
-
-  const handleOpenFile = async () => {
-    if (!exportedPath) return;
-    
-    try {
-      // @ts-ignore
-      const { open } = window.__TAURI__.shell;
-      await open(exportedPath);
-    } catch (err) {
-      setToast({ 
-        message: 'Failed to open file', 
-        type: 'error' 
-      });
     }
   };
 
@@ -827,7 +809,7 @@ export default function TimelineCanvas({
           </div>
           
           {/* Export Button */}
-          <div className="mt-4 space-y-2">
+          <div className="mt-4">
             <Button 
               onClick={handleExport}
               disabled={exportState === 'exporting' || frames.length === 0}
@@ -850,14 +832,7 @@ export default function TimelineCanvas({
                 </>
               )}
             </Button>
-            
-            {exportedPath && (
-              <Button 
-                onClick={handleOpenFile}
-                variant="secondary"
-                className="w-full animate-fade-in"
-              >
-                <FolderOpen className="w-5 h-5 inline mr-2" />
+          </div>
                 Open File
               </Button>
             )}

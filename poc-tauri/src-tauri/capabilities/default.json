@@ -7,7 +7,6 @@
     "core:default",
     "log:default",
     "mic-recorder:default",
-    "dialog:allow-save",
-    "shell:allow-open"
+    "dialog:allow-save"
   ]
 }
