@@ -6,131 +6,359 @@
 
 **"Delightful Efficiency"** - 効率性と喜びの両立
 
-世界トップクラスのアプリ（Linear, Notion, Stripe, Figma）から学んだ設計原則:
+世界トップクラスのアプリ（Linear, Notion, Stripe, Figma, Arc, Netflix, Spotify）から学んだ設計原則:
 - **Beautiful by default**: デフォルトで美しい
 - **Fast by design**: 設計段階から高速
 - **Intuitive interactions**: 直感的なインタラクション
 - **Surprising details**: 驚きのディテール
+- **Action-first**: 最優先アクションを前面に
 
-### Linear Analysis (World-Class Reference)
+### Empty State UX Principles
 
-**Key Principles**:
-1. **Minimalism** - 黒・白・グレーのパレット、最小限の要素
-2. **Smooth, Natural Transitions** - 過剰ではなく、心地よいアニメーション
-3. **Action-driven CTA** - "Start Building"（明確、シンプル）
-4. **Subtle Motion** - テキストblurアニメーション、控えめ
-5. **High-performance Feel** - 洗練された、軽量な印象
-6. **Purposeful Motion** - 全てのアニメーションが計算され、滑らか
+**Best Practices**:
+1. **"What now?"に答える** - ユーザーの次のアクションを明確に
+2. **Match the message to the moment** - 状況に応じた画面設計
+3. **Action-oriented** - 最初のステップを前面に
+4. **No unnecessary explanation** - 使えばわかる（Feature Cards不要）
 
-**CTA Strategy**:
-- Primary CTA: アクション駆動、即座のエンゲージメント
-- Secondary CTA: 既存ユーザー向け、継続的進化
-
-**Visual Hierarchy**:
-- Clear, direct messaging
-- No ambiguity
-- Strong hierarchy and visual balance
+**Key Insight**:
+- Empty State（プロジェクト0件）と Normal State（プロジェクトあり）は**完全に異なる画面**として設計すべき
+- 両方の状態で同じレイアウトを使うのは UX の基本原則違反
 
 ---
 
-## Revised Design Specification (World-Class)
+## Architecture: Two Distinct Screens
 
-### Hero Section
+### Screen A: First Launch（プロジェクト0件）
+
+**Purpose**: 
+- 初回起動時の体験
+- 最速で録画を開始させる
+- 説明不要、アクション最優先
 
 **Layout**:
 ```
-[Large vertical space]
-  FlowScriber (大きなタイトル、控えめなグラデーション)
-  画面録画から PowerPoint を、一瞬で。(サブタイトル)
+[Full screen, centered vertically]
+
+  FlowScriber (大きく)
+  画面録画から PowerPoint を、一瞬で。
   
-  [録画を開始] (Primary CTA - シンプル、白、控えめ)
-[Large vertical space]
+  [大きな録画ボタン]
+  
+  (Feature Cards なし、説明なし)
 ```
 
-**Primary CTA Design**:
-- **Color**: White background, subtle shadow
-- **Size**: Medium (px-8 py-3, text-base) - 大きすぎない
-- **Icon**: 小さな Circle icon (w-4 h-4)、左側
-- **Text**: "録画を開始" - シンプル、明確
-- **Hover**: Subtle lift (-translate-y-1), shadow increase
-- **Active**: Subtle scale (scale-98)
-- **Animation**: Smooth (duration-200)
+**Design Specs**:
+- **Title**: text-6xl, font-bold, subtle gradient
+- **Subtitle**: text-xl, text-text-secondary, mb-8
+- **CTA Button**: 
+  - Size: px-8 py-3
+  - Color: White background
+  - Icon: Small Circle (w-4 h-4)
+  - Text: "録画を開始"
+  - Shadow: subtle (shadow-md)
+  - Hover: -translate-y-1, shadow-lg
+- **Spacing**: Large vertical space, centered
 
-**Typography**:
-- Title: text-6xl (小さく)、font-bold
-- Subtitle: text-xl (小さく)、text-text-secondary
-- Spacing: 控えめ (mb-3, mb-6)
+---
 
-**Color Palette**:
-- Background: Dark (existing)
-- Text: White, Grey
-- Accent: Minimal use, only for subtle highlights
-- No bright colors, no gradients on buttons
+### Screen B: Project Dashboard（プロジェクトあり）
 
-### Empty Projects State
+**Purpose**:
+- プロジェクト一覧の表示
+- 新規録画への即座のアクセス
+- Netflix/Spotify/Arc的なモダンな体験
 
-**Hero Icon**:
-- **Remove**: 大きなグラデーション背景
-- **Keep**: シンプルなVideo icon
-- **Style**: 
-  - Small size (w-16 h-16)
-  - Subtle border (border border-white/10)
-  - Minimal padding (p-4)
-  - Rounded (rounded-2xl)
-  - No blur effects
+**Layout**:
+```
+┌─────────────────────────────────────────┐
+│ [Top Bar - Fixed height]                │
+│ FlowScriber              [録画を開始]    │
+├─────────────────────────────────────────┤
+│ [Main Area - Full height]               │
+│ Recent Projects                    →    │
+│ ┌────┐ ┌────┐ ┌────┐ ┌────┐ ┌────┐    │
+│ │ P1 │ │ P2 │ │ P3 │ │ P4 │ │ P5 │... │
+│ └────┘ └────┘ └────┘ └────┘ └────┘    │
+│                                         │
+│ (横スクロール可能)                       │
+└─────────────────────────────────────────┘
+```
 
-**Feature Cards**:
-- **Icon Container**: 
-  - Smaller (w-10 h-10)
-  - Subtle background (bg-white/5)
-  - No gradients
-  - Simple rounded (rounded-lg)
-- **Icons**: 
-  - Smaller (w-5 h-5)
-  - Monochrome (text-text-secondary)
-  - No color variations
-- **Hover**: 
-  - Subtle (hover:bg-white/10)
-  - Small lift (hover:-translate-y-0.5)
+**Component Structure**:
+```
+ProjectDashboard
+├── TopBar
+│   ├── Logo (FlowScriber - 小さく、左)
+│   └── RecordButton (大きく、右)
+│
+└── ProjectCarousel
+    ├── SectionHeader (Recent Projects + 検索・ソート)
+    └── HorizontalScroll
+        └── ProjectCard × N
+```
 
-### Project Card
+---
 
-**Current Design** (Keep):
+## Component Specifications
+
+### TopBar
+
+**Layout**:
+- Height: 固定（例: h-20）
+- Padding: px-8
+- Flex: justify-between, items-center
+- Border: border-b border-white/5
+
+**Logo**:
+- Size: text-2xl, font-bold
+- Color: text-text-primary
+- Position: Left
+
+**Record Button**:
+- Same as Screen A
+- Position: Right
+- Always accessible
+
+---
+
+### ProjectCarousel (Horizontal Scroll)
+
+**Design Pattern**: Netflix/Spotify/Arc Browser
+
+**Layout**:
+- Container: px-8, py-6
+- Scroll: overflow-x-auto, smooth scroll
+- Gap: gap-4 (16px between cards)
+- Snap: scroll-snap-type-x mandatory (optional)
+
+**Card Size**:
+- Width: 固定 280px
+- Height: auto (aspect-video + info)
+- Flex: flex-shrink-0
+
+**Scroll Behavior**:
+- Mouse wheel: 横スクロール
+- Drag: マウス/タッチドラッグ対応
+- Indicator: 右端にグラデーション or 矢印
+
+**Visual Cues**:
+- Right gradient: 右端に薄いグラデーション（more content）
+- Scrollbar: 非表示 or 薄く表示
+
+---
+
+### ProjectCard (Refined)
+
+**Current Design** (Keep most):
 - Thumbnail with Play overlay ✅
-- Hover effects (Lift, Glow, Scale) ✅
+- Hover effects ✅
 - Delete button on hover ✅
 - Inline rename ✅
 
-**Refinements**:
-- **Shadow**: Reduce intensity (shadow-lg → shadow-md)
-- **Hover Scale**: Reduce (1.02 → 1.01)
-- **Border**: More subtle (border-white/10 → border-white/5)
-- **Glow**: Reduce (shadow-accent/30 → shadow-accent/20)
+**Refinements for Carousel**:
+- **Width**: 固定 280px
+- **Shadow**: shadow-md (控えめ)
+- **Hover Scale**: 1.01 (小さく)
+- **Border**: border-white/5 (subtle)
+- **Glow**: shadow-accent/20 (控えめ)
 
-### Animations
+---
+
+### SectionHeader
+
+**Layout**:
+- Flex: justify-between, items-center
+- Margin: mb-4
+
+**Left Side**:
+- Title: "Recent Projects"
+- Font: text-2xl, font-semibold
+
+**Right Side**:
+- Search: 小さく（optional）
+- Sort: ドロップダウン（optional）
+
+**Note**: 横スクロールの場合、検索・ソートは優先度低い（全プロジェクトが見える）
+
+---
+
+## Interaction Design
+
+### Horizontal Scroll
+
+**Mouse**:
+- Wheel: 横スクロール（shift不要）
+- Drag: クリック&ドラッグでスクロール
+
+**Touch**:
+- Swipe: 左右スワイプ
+
+**Keyboard**:
+- Arrow keys: 左右スクロール（optional）
+
+**Smooth Scroll**:
+```css
+scroll-behavior: smooth;
+```
+
+**Drag Implementation**:
+- `onMouseDown`: ドラッグ開始
+- `onMouseMove`: スクロール位置更新
+- `onMouseUp`: ドラッグ終了
+- Cursor: `cursor-grab` → `cursor-grabbing`
+
+---
+
+## Visual Design
+
+### Color Palette
+
+**Primary**:
+- Background: Dark (existing)
+- Text: White, Grey
+- Accent: AWS Orange (差し色として使用)
+
+**Usage**:
+- Accent: Hover states, active elements, subtle highlights
+- No bright colors on buttons
+- Minimal gradients
+
+### Typography
+
+**Screen A (First Launch)**:
+- Title: text-6xl, font-bold
+- Subtitle: text-xl
+- Button: text-base, font-medium
+
+**Screen B (Dashboard)**:
+- Logo: text-2xl, font-bold
+- Section Title: text-2xl, font-semibold
+- Button: text-base, font-medium
+
+### Spacing
+
+**Screen A**:
+- Large vertical space (centered)
+- mb-3 (title → subtitle)
+- mb-8 (subtitle → button)
+
+**Screen B**:
+- TopBar: h-20, px-8
+- Main: px-8, py-6
+- Card gap: gap-4
+
+---
+
+## Animations
 
 **Principles**:
-- **Smooth**: All transitions 200-300ms
-- **Natural**: Ease-out timing
-- **Subtle**: Small movements (1-2px)
+- **Smooth**: 200-400ms
+- **Natural**: ease-out
+- **Subtle**: 1-2px movements
 - **Purposeful**: Every animation has a reason
 
-**Stagger Animation**:
-- Delay: 50ms (keep)
-- Duration: 300ms (increase from 200ms)
-- Easing: ease-out
-
 **Fade In**:
-- Duration: 400ms (increase from 300ms)
+- Duration: 400ms
 - Opacity: 0 → 1
 - Transform: translateY(10px) → translateY(0)
 
+**Stagger Animation** (Carousel):
+- Delay: 50ms × index
+- Duration: 300ms
+- Easing: ease-out
+
+**Hover Effects**:
+- Duration: 200ms
+- Transform: -translate-y-1, scale-1.01
+- Shadow: shadow-md → shadow-lg
+
+**Scroll**:
+- Behavior: smooth
+- Duration: Auto (browser default)
+
 **Page Transition**:
-- Duration: 200ms (keep)
+- Duration: 200ms
 - Opacity: 1 → 0 → 1
-- No scale, no transform
 
 ---
+
+## Responsive Design
+
+**Desktop** (Primary):
+- Card width: 280px
+- Cards visible: 4-5 cards
+- Scroll: Mouse wheel + drag
+
+**Tablet** (Optional):
+- Card width: 240px
+- Cards visible: 3-4 cards
+- Scroll: Touch swipe
+
+**Mobile** (Optional):
+- Card width: 200px
+- Cards visible: 1-2 cards
+- Scroll: Touch swipe
+
+---
+
+## Implementation Notes
+
+### Screen Switching Logic
+
+```typescript
+if (projects.length === 0) {
+  return <FirstLaunchScreen />;
+} else {
+  return <ProjectDashboard />;
+}
+```
+
+### Horizontal Scroll Container
+
+```tsx
+<div className="overflow-x-auto scroll-smooth">
+  <div className="flex gap-4">
+    {projects.map((project, index) => (
+      <ProjectCard key={project.sessionId} project={project} index={index} />
+    ))}
+  </div>
+</div>
+```
+
+### Drag Scroll Hook
+
+```typescript
+const useDragScroll = (ref) => {
+  // Mouse drag implementation
+  // onMouseDown, onMouseMove, onMouseUp
+  // Update scrollLeft
+};
+```
+
+---
+
+## References
+
+**Horizontal Scroll Pattern**:
+- Netflix: Content carousel
+- Spotify: Playlist carousel
+- Arc Browser: Tab carousel
+- Apple TV+: Show carousel
+
+**Empty State Pattern**:
+- Linear: Minimal, action-first
+- Notion: Clean, centered
+- Figma: Simple, clear CTA
+
+**Design System**:
+- Tailwind CSS
+- Lucide Icons
+- Custom animations
+
+---
+**Created**: 2025-11-10
+**Updated**: 2025-11-10 22:31 - 2画面分離 + 横スクロール設計に全面改訂
 
 ## Architecture
 
