@@ -5,7 +5,6 @@ import type { Project } from '../../types/project';
 import { formatRelativeTime, formatDuration } from '../../utils/format';
 
 const { convertFileSrc } = window.__TAURI__.core;
-import { formatRelativeTime, formatDuration } from '../../utils/format';
 
 interface ProjectCardProps {
   project: Project;
