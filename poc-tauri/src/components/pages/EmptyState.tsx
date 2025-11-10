@@ -121,9 +121,9 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   // Screen B: Project Dashboard (has projects)
   return (
     <div className="h-screen flex flex-col">
-      {/* Hero Section with Record Button */}
-      <div className="px-8 py-12 flex flex-col items-center border-b border-white/5">
-        <h1 className="text-3xl font-bold text-text-primary mb-6">FlowScriber</h1>
+      {/* Hero Section with Record Button - 70% */}
+      <div className="flex-[7] px-8 flex flex-col items-center justify-center border-b border-white/5">
+        <h1 className="text-4xl font-bold text-text-primary mb-8">FlowScriber</h1>
         
         <button
           onClick={handleStartRecording}
@@ -147,8 +147,8 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
         </button>
       </div>
 
-      {/* Project Carousel - Single Row */}
-      <div className="px-8 py-4">
+      {/* Project Carousel - 30% */}
+      <div className="flex-[3] px-8 py-4 flex flex-col">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-xl font-semibold text-text-primary">
