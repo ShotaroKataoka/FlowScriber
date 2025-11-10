@@ -122,26 +122,26 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   return (
     <div className="h-screen flex flex-col">
       {/* Top Bar */}
-      <div className="h-20 px-8 flex items-center justify-between border-b border-white/5">
+      <div className="h-24 px-8 flex items-center justify-between border-b border-white/5">
         <h1 className="text-2xl font-bold text-text-primary">FlowScriber</h1>
         
         <button
           onClick={handleStartRecording}
           disabled={isStarting}
           className="
-            px-8 py-3
+            px-10 py-4 text-lg
             bg-white hover:bg-white/90
-            text-gray-900 font-medium
+            text-gray-900 font-semibold
             rounded-lg
-            shadow-md hover:shadow-lg
+            shadow-lg hover:shadow-xl
             transition-all duration-200
             hover:-translate-y-1
             active:scale-98
             disabled:opacity-50 disabled:cursor-not-allowed
           "
         >
-          <div className="flex items-center gap-2">
-            <Circle className="w-4 h-4 fill-gray-900" />
+          <div className="flex items-center gap-3">
+            <Circle className="w-5 h-5 fill-gray-900" />
             <span>{isStarting ? '開始中...' : '録画を開始'}</span>
           </div>
         </button>
