@@ -357,11 +357,49 @@
 - Enhanced hover effects
 - Error handling with retry button
 
-### 小SPEC-18: E2E統合テスト & Polish ⏳
+### 小SPEC-18: Command Palette実装（Cmd+K） ⏳
+- [ ] SPEC作成（20251111-0605_command-palette-implementation）
+- [ ] Phase 1: 基本実装
+  - cmdk導入
+  - Cmd+K キーバインド
+  - Glassmorphismスタイル
+  - 基本コマンド（5-7個）
+  - キーボードナビゲーション
+- [ ] Phase 2: コンテキスト対応
+  - 状態管理（Empty/Recording/Timeline）
+  - 全コマンド定義（15-20個）
+  - アイコン・ショートカット表示
+  - グループ分け
+- [ ] Phase 3: UX強化
+  - 最近使ったコマンド
+  - Microinteractions（60fps）
+  - エラーハンドリング
+  - アクセシビリティ
+- [ ] report.md作成
+- [ ] SPECクローズ
+
+**想定期間**: 4-6時間
+
+### 小SPEC-19: edits.json永続化修正 ⏳
+- [ ] SPEC作成（20251111-0636_edits-json-persistence-fix）
+- [ ] process_session_framesでedits.json読み込み
+- [ ] clicks.jsonとedits.jsonのマージロジック実装
+- [ ] 削除フラグ適用
+- [ ] タイムスタンプ調整適用
+- [ ] 手動追加フレーム対応
+- [ ] 動作確認
+- [ ] report.md作成
+- [ ] SPECクローズ
+
+**優先度**: 高（ユーザーの編集内容が失われる）
+**想定期間**: 1-2時間
+
+### 小SPEC-20: E2E統合テスト & Polish ⏳
 - [ ] SPEC作成
 - [ ] 全機能統合テスト
   - 録画 → 停止 → フレーム表示
   - フレーム編集 → Export
+  - Command Palette（全コマンド）
   - エラーケース確認
 - [ ] エラーハンドリング強化
 - [ ] UX改善（ローディング、トースト）

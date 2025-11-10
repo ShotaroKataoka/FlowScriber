@@ -1,0 +1,97 @@
+/* Command Palette Styles */
+
+/* Keyframe animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Screen reader only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.command-root {
+  @apply bg-transparent;
+}
+
+/* Smooth animations with GPU acceleration */
+[cmdk-item] {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, background-color, box-shadow;
+}
+
+[cmdk-item]:hover {
+  transform: scale(1.02);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[cmdk-item][data-selected="true"] {
+  background: rgba(255, 107, 0, 0.1);
+  box-shadow: 
+    0 0 0 1px rgba(255, 107, 0, 0.2),
+    0 0 20px rgba(255, 107, 0, 0.1);
+  transform: scale(1.02);
+}
+
+/* Active state */
+[cmdk-item]:active {
+  transform: scale(0.98);
+}
+
+/* Input focus */
+[cmdk-input]:focus {
+  outline: none;
+}
+
+/* List scrollbar - macOS style */
+[cmdk-list]::-webkit-scrollbar {
+  width: 8px;
+}
+
+[cmdk-list]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[cmdk-list]::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+[cmdk-list]::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Group heading */
+[cmdk-group-heading] {
+  transition: color 0.2s ease;
+}
+
+/* Empty state */
+[cmdk-empty] {
+  animation: fadeIn 0.3s ease;
+}

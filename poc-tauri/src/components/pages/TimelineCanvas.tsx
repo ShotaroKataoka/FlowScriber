@@ -15,11 +15,20 @@ type ExportState = 'idle' | 'exporting' | 'success' | 'error';
 interface TimelineCanvasProps {
   sessionId: string | null;
   onRecordingComplete: () => void;
+  setCommandCallbacks?: (callbacks: {
+    onCaptureFrame?: () => void;
+    onExport?: () => void;
+    onPlayPause?: () => void;
+    onDeleteFrame?: () => void;
+    onNextFrame?: () => void;
+    onPrevFrame?: () => void;
+  }) => void;
 }
 
 export default function TimelineCanvas({ 
   sessionId,
   onRecordingComplete,
+  setCommandCallbacks,
 }: TimelineCanvasProps) {
   const { frames, videoPath, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint, isExporting } = useExport();
@@ -57,6 +66,80 @@ export default function TimelineCanvas({
       setVideoDuration(frames[frames.length - 1].timestamp);
     }
   }, [frames]);
+
+  // Initialize selectedFrames from frames
+  useEffect(() => {
+    if (frames.length > 0 && selectedFrames.length === 0) {
+      setSelectedFrames(frames);
+    }
+  }, [frames]);
+
+  // Register command callbacks
+  useEffect(() => {
+    if (setCommandCallbacks) {
+      setCommandCallbacks({
+        onCaptureFrame: () => handleAddFrame(),
+        onExport: () => handleExport(),
+        onPlayPause: () => {
+          if (videoRef.current) {
+            if (isPlaying) {
+              videoRef.current.pause();
+            } else {
+              videoRef.current.play();
+            }
+          }
+        },
+        onDeleteFrame: () => {
+          // Delete first selected frame (if any)
+          if (selectedFrames.length > 0) {
+            handleDeleteFrame(selectedFrames[0].id);
+          }
+        },
+        onNextFrame: () => {
+          if (frames.length > 0) {
+            let currentIndex = 0;
+            let minDiff = Math.abs(frames[0].timestamp - currentTime);
+            for (let i = 1; i < frames.length; i++) {
+              const diff = Math.abs(frames[i].timestamp - currentTime);
+              if (diff < minDiff) {
+                minDiff = diff;
+                currentIndex = i;
+              }
+            }
+            const targetIndex = currentIndex + 1;
+            if (targetIndex < frames.length) {
+              const nextFrame = frames[targetIndex];
+              setCurrentTime(nextFrame.timestamp);
+              if (videoRef.current) {
+                videoRef.current.currentTime = nextFrame.timestamp;
+              }
+            }
+          }
+        },
+        onPrevFrame: () => {
+          if (frames.length > 0) {
+            let currentIndex = 0;
+            let minDiff = Math.abs(frames[0].timestamp - currentTime);
+            for (let i = 1; i < frames.length; i++) {
+              const diff = Math.abs(frames[i].timestamp - currentTime);
+              if (diff < minDiff) {
+                minDiff = diff;
+                currentIndex = i;
+              }
+            }
+            const targetIndex = currentIndex - 1;
+            if (targetIndex >= 0) {
+              const prevFrame = frames[targetIndex];
+              setCurrentTime(prevFrame.timestamp);
+              if (videoRef.current) {
+                videoRef.current.currentTime = prevFrame.timestamp;
+              }
+            }
+          }
+        },
+      });
+    }
+  }, [setCommandCallbacks, isPlaying, selectedFrames, frames, currentTime]);
 
   // Keyboard controls
   useEffect(() => {
