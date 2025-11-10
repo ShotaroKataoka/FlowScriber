@@ -147,7 +147,7 @@ export default function ProjectCard({
           </div>
         ) : (
           <div className="flex items-center gap-2 mb-1 group/title">
-            <h3 className="flex-1 font-semibold text-text-primary truncate">
+            <h3 className="flex-1 font-semibold text-text-primary line-clamp-2">
               {project.name}
             </h3>
             <button
