@@ -197,7 +197,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
         <div className="overflow-x-auto scroll-smooth scrollbar-hide">
           <div className="flex gap-4 pb-4">
             {projects.map((project, index) => (
-              <div key={project.sessionId} className="flex-shrink-0 w-[280px]">
+              <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
                 <ProjectCard
                   project={project}
                   index={index}
