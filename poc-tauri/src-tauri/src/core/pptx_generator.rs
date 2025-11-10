@@ -16,25 +16,68 @@ impl PowerPointGenerator {
         Self { template_path }
     }
 
+    /// 画像の解像度を取得（EMU単位で返す）
+    fn get_image_dimensions_emu(&self, image_path: &Path) -> Result<(i64, i64)> {
+        // ffprobeで画像の解像度を取得
+        let output = std::process::Command::new("ffprobe")
+            .args(&[
+                "-v", "error",
+                "-select_streams", "v:0",
+                "-show_entries", "stream=width,height",
+                "-of", "csv=p=0",
+                image_path.to_str().unwrap(),
+            ])
+            .output()?;
+
+        let output_str = String::from_utf8_lossy(&output.stdout);
+        let parts: Vec<&str> = output_str.trim().split(',').collect();
+        
+        if parts.len() != 2 {
+            return Err(anyhow::anyhow!("Failed to parse image dimensions"));
+        }
+
+        let width: i64 = parts[0].parse()?;
+        let height: i64 = parts[1].parse()?;
+
+        // ピクセルをEMUに変換（96 DPI基準）
+        // 1 inch = 914400 EMU
+        // 1 inch = 96 pixels (at 96 DPI)
+        // 1 pixel = 914400 / 96 = 9525 EMU
+        let width_emu = width * 9525;
+        let height_emu = height * 9525;
+
+        println!("Image dimensions: {}x{} pixels = {}x{} EMU", width, height, width_emu, height_emu);
+
+        Ok((width_emu, height_emu))
+    }
+
     pub fn generate(&self, image_paths: &[PathBuf], output_path: &Path) -> Result<()> {
         let temp_dir = std::env::temp_dir().join("flowscriber_pptx");
 
         // 1. Extract template
         self.extract_template(&temp_dir)?;
 
-        // 2. Generate slides
-        self.generate_slides(image_paths, &temp_dir)?;
+        // 2. Get image dimensions from first image
+        let (width_emu, height_emu) = if !image_paths.is_empty() {
+            self.get_image_dimensions_emu(&image_paths[0])?
+        } else {
+            // Default to 16:9 (1920x1080)
+            (1920 * 9525, 1080 * 9525)
+        };
 
-        // 3. Update presentation.xml
-        self.update_presentation(image_paths.len(), &temp_dir)?;
+        // 3. Generate slides
+        self.generate_slides(image_paths, &temp_dir, width_emu, height_emu)?;
 
-        // 4. Update presentation.xml.rels
+        // 4. Update presentation.xml
+        self.update_presentation(image_paths.len(), &temp_dir, width_emu, height_emu)?;
+
+        // 5. Update presentation.xml.rels
         self.update_presentation_rels(image_paths.len(), &temp_dir)?;
 
-        // 5. Update Content_Types.xml
+        // 6. Update Content_Types.xml
         self.update_content_types(image_paths.len(), &temp_dir)?;
 
-        // 6. Create PPTX
+        // 7. Create PPTX
         self.create_pptx(&temp_dir, output_path)?;
 
         // 7. Cleanup
@@ -66,7 +109,7 @@ impl PowerPointGenerator {
         Ok(())
     }
 
-    fn generate_slides(&self, image_paths: &[PathBuf], temp_dir: &Path) -> Result<()> {
+    fn generate_slides(&self, image_paths: &[PathBuf], temp_dir: &Path, width_emu: i64, height_emu: i64) -> Result<()> {
         // Create directories
         fs::create_dir_all(temp_dir.join("ppt/media"))?;
         fs::create_dir_all(temp_dir.join("ppt/slides"))?;
@@ -100,7 +143,7 @@ impl PowerPointGenerator {
 <a:stretch><a:fillRect/></a:stretch>
 </p:blipFill>
 <p:spPr>
-<a:xfrm><a:off x="0" y="0"/><a:ext cx="9144000" cy="6858000"/></a:xfrm>
+<a:xfrm><a:off x="0" y="0"/><a:ext cx="{}" cy="{}"/></a:xfrm>
 <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
 </p:spPr>
 </p:pic>
@@ -108,7 +151,7 @@ impl PowerPointGenerator {
 </p:cSld>
 <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sld>"#,
-                slide_num
+                slide_num, width_emu, height_emu
             );
 
             fs::write(
@@ -135,7 +178,7 @@ impl PowerPointGenerator {
         Ok(())
     }
 
-    fn update_presentation(&self, slide_count: usize, temp_dir: &Path) -> Result<()> {
+    fn update_presentation(&self, slide_count: usize, temp_dir: &Path, width_emu: i64, height_emu: i64) -> Result<()> {
         let slide_ids: Vec<String> = (0..slide_count)
             .map(|i| format!(r#"<p:sldId id="{}" r:id="rId{}"/>"#, 256 + i, i + 2))
             .collect();
@@ -147,10 +190,14 @@ impl PowerPointGenerator {
 <p:sldIdLst>
 {}
 </p:sldIdLst>
-<p:sldSz cx="9144000" cy="6858000"/>
-<p:notesSz cx="6858000" cy="9144000"/>
+<p:sldSz cx="{}" cy="{}"/>
+<p:notesSz cx="{}" cy="{}"/>
 </p:presentation>"#,
-            slide_ids.join("\n")
+            slide_ids.join("\n"),
+            width_emu,
+            height_emu,
+            height_emu,
+            width_emu
         );
 
         fs::write(temp_dir.join("ppt/presentation.xml"), xml)?;

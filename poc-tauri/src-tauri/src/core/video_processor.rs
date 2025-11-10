@@ -42,7 +42,7 @@ impl VideoProcessor {
         println!("Extracting frame at {} seconds (clamped: {}) from {:?}", relative_time, clamped_time, video_path);
         println!("Output path: {:?}", output_path);
 
-        // ffmpegで指定時刻のフレームを抽出
+        // ffmpegで指定時刻のフレームを抽出（最高品質）
         // Note: -ss を -i の後に置くことで正確なシークが可能
         let output = std::process::Command::new("ffmpeg")
             .args(&[
@@ -52,6 +52,8 @@ impl VideoProcessor {
                 &clamped_time.to_string(),
                 "-vframes",
                 "1",
+                "-q:v",
+                "1",  // 最高品質
                 "-y",
                 output_path.to_str().unwrap(),
             ])

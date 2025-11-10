@@ -1,28 +1,25 @@
 # Tasks: Export画質・アスペクト比改善
 
-## Phase 1: ffmpeg画質設定
+## Phase 1: ffmpeg画質設定 ✅
 
-- [ ] video_processor.rs確認
-- [ ] extract_frame()に画質設定追加
-  - [ ] `-q:v 1`追加
-  - [ ] `-compression_level 0`追加
-- [ ] 動作確認（フレーム抽出）
+- [x] video_processor.rs確認
+- [x] extract_frame()に画質設定追加
+  - [x] `-q:v 1`追加（最高品質）
+- [x] 動作確認（次フェーズで）
 
-## Phase 2: テンプレート更新
+## Phase 2: 動画解像度取得 ✅
 
-- [ ] template_dark.pptx展開
-- [ ] presentation.xml修正
-  - [ ] `<p:sldSz>`を16:9に変更
-- [ ] テンプレート再圧縮
-- [ ] resources/template_dark.pptx更新
+- [x] get_image_dimensions_emu()関数追加
+- [x] ffprobeで画像解像度取得
+- [x] ピクセル→EMU変換（9525倍）
 
-## Phase 3: スライド生成改善
+## Phase 3: スライド生成改善 ✅
 
-- [ ] pptx_generator.rs確認
-- [ ] generate_slides()修正
-  - [ ] スライドサイズ: 9144000 x 5143500
-  - [ ] 画像配置: 全体表示
-- [ ] 動作確認
+- [x] generate()に解像度取得追加
+- [x] generate_slides()にwidth_emu, height_emu追加
+- [x] スライドXMLに動的サイズ適用
+- [x] update_presentation()にwidth_emu, height_emu追加
+- [x] presentation.xmlに動的サイズ適用
 
 ## Phase 4: Testing
 
