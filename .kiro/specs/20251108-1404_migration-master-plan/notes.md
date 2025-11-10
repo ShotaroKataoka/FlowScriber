@@ -324,3 +324,33 @@ recordings/
 - ✅ 動画録画・サムネイル生成正常動作
 
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1729_fix-app-crash/`
+
+
+### [2025-11-10 12:52] Hotfix SPEC作成（録画ファイル待機処理）
+
+**問題発見**:
+録画停止直後にTimelineCanvasに遷移すると、以下のエラーが発生:
+```
+Failed to load frames: "Video file not found: /Users/sktok/Movies/FlowScriber/session_20251110_124603/recording.mp4"
+```
+
+**原因**:
+- ffmpegプロセスは終了するが、ファイルの書き込みが完了していない
+- フロントエンドが即座に`process_session_frames`を呼び出すため、ファイルが見つからない
+
+**修正内容**:
+- `ScreenRecorder::stop()`にファイル作成待機処理を追加
+- 最大3秒間、100msごとにファイル存在とサイズを確認
+- デバッグログ追加（ffmpeg停止プロセスの追跡）
+- 終了確認の改善（terminated フラグ）
+
+**完了タスク**:
+- ✅ Rust側修正完了
+- ✅ 動作確認完了
+
+**未完了タスク**:
+- ⏳ 処理待ちUI実装（RecordingScreen）
+
+**SPEC**: `.kiro/specs/20251110-1252_hotfix-recording-file-wait/`
+
+**関連**: Phase 2の品質改善として記録

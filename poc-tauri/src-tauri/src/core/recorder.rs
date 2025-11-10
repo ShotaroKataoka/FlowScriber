@@ -77,21 +77,31 @@ impl ScreenRecorder {
 
         // ffmpegプロセスを停止
         if let Some(mut child) = self.ffmpeg_process.take() {
+            println!("Stopping ffmpeg process...");
+            
             // qキーを送信してffmpegを正常終了させる
             // ffmpegは標準入力で'q'を受け取ると正常終了する
             if let Some(mut stdin) = child.stdin.take() {
                 use std::io::Write;
+                println!("Sending 'q' to ffmpeg stdin");
                 let _ = stdin.write_all(b"q");
                 let _ = stdin.flush();
+            } else {
+                println!("Warning: stdin not available");
             }
             
             // プロセスの終了を待つ（最大5秒）
             use std::time::Duration;
             use std::thread;
             
-            for _ in 0..50 {
+            let mut terminated = false;
+            for i in 0..50 {
                 match child.try_wait() {
-                    Ok(Some(_)) => break,
+                    Ok(Some(status)) => {
+                        println!("ffmpeg exited with status: {:?}", status);
+                        terminated = true;
+                        break;
+                    }
                     Ok(None) => thread::sleep(Duration::from_millis(100)),
                     Err(e) => {
                         eprintln!("Error waiting for ffmpeg: {}", e);
@@ -101,7 +111,11 @@ impl ScreenRecorder {
             }
             
             // まだ終了していない場合は強制終了
-            let _ = child.kill();
+            if !terminated {
+                println!("ffmpeg did not terminate, killing...");
+                let _ = child.kill();
+                let _ = child.wait();
+            }
         }
 
         // 録画時間を計算
@@ -117,6 +131,21 @@ impl ScreenRecorder {
 
         let file_path = self.current_file.take()
             .ok_or_else(|| anyhow::anyhow!("No recording file"))?;
+
+        // ファイルが作成されるまで待つ（最大3秒）
+        use std::time::Duration;
+        use std::thread;
+        
+        for _ in 0..30 {
+            if file_path.exists() && file_path.metadata()?.len() > 0 {
+                break;
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+        
+        if !file_path.exists() {
+            anyhow::bail!("Recording file was not created: {:?}", file_path);
+        }
 
         // 状態をIdleに戻す
         self.state = RecordingState::Idle;

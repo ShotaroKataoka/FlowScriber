@@ -601,7 +601,43 @@ export default function TimelineCanvas({
         <Card className="w-80 p-6">
           <h2 className="text-xl font-semibold mb-4 tracking-tight">Selected ({selectedFrames.length})</h2>
           <div className="space-y-3 mb-6 max-h-[600px] overflow-y-auto">
-            {selectedFrames.map((frame, index) => {
+            {isLoading ? (
+              <div className="space-y-3">
+                {/* Skeleton loading with stagger animation */}
+                {[...Array(3)].map((_, index) => (
+                  <div
+                    key={index}
+                    className="animate-fade-in"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                  >
+                    <div className="bg-white/5 rounded-lg p-2 border-2 border-white/10">
+                      {/* Skeleton thumbnail */}
+                      <div className="aspect-video bg-gradient-to-br from-white/10 to-white/5 rounded overflow-hidden relative">
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent animate-[shimmer_2s_infinite]" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                
+                {/* Loading message */}
+                <div className="text-center py-8 animate-fade-in" style={{ animationDelay: '300ms' }}>
+                  <div className="relative w-10 h-10 mx-auto mb-4">
+                    <div className="absolute inset-0 border-4 border-white/10 border-t-accent rounded-full animate-spin" />
+                  </div>
+                  <p className="text-text-secondary text-sm font-medium mb-1">
+                    フレームを生成中
+                  </p>
+                  <p className="text-text-tertiary text-xs">
+                    動画は再生できます
+                  </p>
+                </div>
+              </div>
+            ) : selectedFrames.length === 0 ? (
+              <div className="text-center text-text-tertiary text-sm py-20 animate-fade-in">
+                フレームがありません
+              </div>
+            ) : (
+              selectedFrames.map((frame, index) => {
               // Check if this is the closest frame to current time
               const isClosest = selectedFrames.reduce((prev, curr) => {
                 return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;
@@ -732,7 +768,8 @@ export default function TimelineCanvas({
                 </div>
               </div>
               );
-            })}
+            })
+            )}
           </div>
           
           <Button className="w-full" disabled={selectedFrames.length === 0}>

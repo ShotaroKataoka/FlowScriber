@@ -1,5 +1,5 @@
 use crate::core::video_processor::VideoProcessor;
-use crate::models::{click::ClickEvent, frame::SessionFramesResult};
+use crate::models::{click::ClickEvent, edit::{FrameEdit, SessionEdits}, frame::SessionFramesResult};
 use std::path::PathBuf;
 
 #[tauri::command]
@@ -40,6 +40,28 @@ pub async fn process_session_frames(session_id: String) -> Result<SessionFramesR
     let result = processor
         .process_clicks(&video_path, &clicks)
         .map_err(|e| format!("Failed to process clicks: {}", e))?;
+    
+    // Generate edits.json if it doesn't exist
+    let edits_path = session_dir.join("flowscriber").join("edits.json");
+    if !edits_path.exists() {
+        println!("Creating initial edits.json");
+        let edits = SessionEdits {
+            frames: result.iter().enumerate().map(|(i, frame)| {
+                FrameEdit {
+                    frame_id: format!("frame-{}", i),
+                    original_timestamp: Some(frame.timestamp),
+                    adjusted_timestamp: frame.timestamp,
+                    deleted: false,
+                }
+            }).collect(),
+        };
+        
+        let edits_json = serde_json::to_string_pretty(&edits)
+            .map_err(|e| format!("Failed to serialize edits: {}", e))?;
+        std::fs::write(&edits_path, edits_json)
+            .map_err(|e| format!("Failed to write edits.json: {}", e))?;
+        println!("Created edits.json with {} frames", edits.frames.len());
+    }
     
     println!("=== Finished process_session_frames ===");
     Ok(SessionFramesResult {

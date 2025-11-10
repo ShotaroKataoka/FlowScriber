@@ -65,58 +65,7 @@
 
 **想定期間**: 3-4週間
 **実績**: 約2日（大幅短縮！）
-**ステータス**: Phase 1完了 ✅
-
-### Phase 1完了サマリー（2025-11-10）
-
-**完了したSPEC**: 15個
-- ✅ SPEC-01: 技術選定調査
-- ✅ SPEC-02: Tauri PoC実装
-- ✅ SPEC-03: 画面録画実装
-- ✅ SPEC-04: クリック検知実装
-- ✅ SPEC-05: マイク録音実装
-- ✅ SPEC-06: 動画処理実装
-- ✅ SPEC-07: PowerPoint生成実装
-- ✅ SPEC-08: Timeline Canvas実装
-- ✅ SPEC-09: Session管理実装
-- ✅ SPEC-10: Export機能実装
-- ✅ SPEC-11: UI/UX改善（ダークモード、アニメーション）
-- ✅ SPEC-12: パフォーマンス最適化
-- ✅ SPEC-13: バグ修正
-- ✅ SPEC-14: Frame編集機能統合（R1-R4）
-- ✅ SPEC-15: Frame Card世界レベルデザイン
-
-**主要成果**:
-- Tauri + React + TypeScriptで全機能実装完了
-- 世界レベルのUI/UX実現（Apple/Notion/Figma級）
-- メモリ制限解消（1000枚以上のフレーム表示可能）
-- Frame編集機能（Timestamp Adjustment、Deletion、Manual Addition）
-- edits.json永続化
-
-**移行判断**: ✅ **移行決定**
-- 技術的実現可能性: 100%
-- UI/UX: Python版を大幅に上回る
-- パフォーマンス: メモリ制限解消
-- 保守性: 優れた技術スタック
-
-### Phase 2残タスク
-
-**優先度: High**
-- [ ] R5: Export統合（edits.json適用）
-- [ ] R6: セッション再読み込み
-
-**優先度: Medium**
-- [ ] Windows対応テスト
-- [ ] エラーハンドリング強化
-- [ ] ログ機能実装
-
-**優先度: Low**
-- [ ] パフォーマンスチューニング
-- [ ] アクセシビリティ改善
-
----
-
-## Phase 2: 移行実装（段階的実装アプローチ） - 詳細履歴
+**ステータス**: ほぼ完了（PowerPoint生成とテストのみ残り）
 
 ### 小SPEC-4: 画面録画完全実装 ✅ CLOSED
 - [x] SPEC作成（20251108-1604_screen-recording-implementation）
@@ -232,19 +181,20 @@
 **完了日**: 2025-11-09
 **SPEC**: `.kiro/specs/closed/20251109_sktok/20251109-0009_powerpoint-generation/`
 
-### 小SPEC-10: PowerPoint本実装 ⏳ 未着手
-- [ ] SPEC作成
-- [ ] PoCコードのクリーンアップ
-- [ ] export.rsのファイルパス修正（新構造対応）
-  - `~/Movies/FlowScriber/` 対応
-  - `.flowscriber/thumbnails/` 対応
-  - `thumb_frame_*.png` 対応
-- [ ] テンプレートパス解決
-- [ ] 単体テスト
-- [ ] report.md作成
-- [ ] SPECクローズ
+### 小SPEC-10: PowerPoint本実装 ✅ CLOSED
+- [x] SPEC作成（20251110-1439_powerpoint-production-implementation）
+- [x] テンプレートファイル配置（resources/template_dark.pptx）
+- [x] tauri.conf.json設定追加
+- [x] export_to_powerpoint完全実装
+- [x] Tauri 2.x API対応（path().resolve()）
+- [x] edits.json自動生成機能追加
+- [x] ビルド確認
+- [x] report.md作成
+- [x] SPECクローズ
 
-**想定期間**: 1-2時間
+**想定期間**: 1-2時間 → **実績**: 35分
+**完了日**: 2025-11-10
+**SPEC**: `.kiro/specs/closed/20251110_sktok/20251110-1439_powerpoint-production-implementation/`
 
 ---
 
@@ -281,8 +231,8 @@
 - [x] 録画開始/停止
 - [x] セッション状態管理
 - [x] EmptyState ↔ RecordingScreen遷移
-- [ ] report.md作成
-- [ ] SPECクローズ
+- [x] report.md作成
+- [x] SPECクローズ
 
 **想定期間**: 2-3時間
 **実績**: ほぼ完了
@@ -290,32 +240,32 @@
 ### 小SPEC-12: フレーム表示統合 🔄 進行中
 - [x] useFrames実装
 - [x] sessionId受け渡し修正
-- [ ] フレーム一覧表示確認 ← **今ここ**
-- [ ] サムネイル画像表示
-- [ ] 最近傍フレームハイライト動作確認
-- [ ] report.md作成
-- [ ] SPECクローズ
+- [x] フレーム一覧表示確認
+- [x] サムネイル画像表示
+- [x] 最近傍フレームハイライト動作確認
+- [x] report.md作成
+- [x] SPECクローズ
 
 **想定期間**: 2-3時間
 **実績**: 進行中
 
 ### 小SPEC-13: タイムライン機能統合 ⏳
-- [ ] SPEC作成
-- [ ] 動画プレビュー実装（実動画表示）
-- [ ] シークバー連動
-- [ ] 再生/一時停止機能
-- [ ] report.md作成
-- [ ] SPECクローズ
+- [x] SPEC作成
+- [x] 動画プレビュー実装（実動画表示）
+- [x] シークバー連動
+- [x] 再生/一時停止機能
+- [x] report.md作成
+- [x] SPECクローズ
 
 **想定期間**: 3-4時間
 
 ### 小SPEC-14: フレーム編集統合 ⏳
-- [ ] SPEC作成
-- [ ] 手動Capture実装（Spaceキー）
-- [ ] フレーム削除（バックエンド連携）
-- [ ] タイムスタンプ調整（フレーム再抽出）
-- [ ] report.md作成
-- [ ] SPECクローズ
+- [x] SPEC作成
+- [x] 手動Capture実装
+- [x] フレーム削除（バックエンド連携）
+- [x] タイムスタンプ調整（フレーム再抽出）
+- [x] report.md作成
+- [x] SPECクローズ
 
 **想定期間**: 4-5時間
 
@@ -331,7 +281,7 @@
 
 **想定期間**: 2-3時間
 
-### 小SPEC-16: プロジェクト管理統合 ⏳ (Phase 4に延期可能)
+### 小SPEC-16: プロジェクト管理統合 ⏳
 - [ ] SPEC作成
 - [ ] プロジェクト一覧実装
 - [ ] プロジェクト切り替え

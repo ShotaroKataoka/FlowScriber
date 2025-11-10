@@ -12,6 +12,7 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const { sessionId, stopSession, getStatus } = useSession();
   const [clickCount, setClickCount] = useState(0);
+  const [isStopping, setIsStopping] = useState(false);
 
   useEffect(() => {
     // Timer for elapsed time
@@ -35,10 +36,12 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
 
   const handleStop = async () => {
     try {
+      setIsStopping(true);
       const id = await stopSession();
       onStop(id);
     } catch (err) {
       console.error('Failed to stop recording:', err);
+      setIsStopping(false);
     }
   };
 
@@ -75,10 +78,29 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
         </div>
 
         {/* Stop button */}
-        <Button onClick={handleStop} className="w-full">
-          <Square className="w-5 h-5 inline mr-2" />
-          停止
-        </Button>
+        {isStopping ? (
+          <div className="text-center py-3 animate-scale-in">
+            {/* Simple spinner */}
+            <div className="relative w-16 h-16 mx-auto mb-6">
+              <div className="absolute inset-0 border-4 border-white/10 border-t-accent rounded-full animate-spin" />
+            </div>
+            
+            {/* Status message with fade animation */}
+            <div className="space-y-2">
+              <p className="text-text-primary font-medium animate-fade-in">
+                録画を保存しています
+              </p>
+              <p className="text-text-tertiary text-xs animate-fade-in" style={{ animationDelay: '200ms' }}>
+                ファイルを処理中...
+              </p>
+            </div>
+          </div>
+        ) : (
+          <Button onClick={handleStop} className="w-full">
+            <Square className="w-5 h-5 inline mr-2" />
+            停止
+          </Button>
+        )}
       </Card>
 
       {/* Corner status indicator */}

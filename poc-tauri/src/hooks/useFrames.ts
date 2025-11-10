@@ -37,6 +37,14 @@ export function useFrames(sessionId: string | null) {
       setIsLoading(true);
       setError(null);
 
+      // Construct video path immediately (standard location)
+      // Format: ~/Movies/FlowScriber/{sessionId}/recording.mp4
+      // We know the path structure, so set it immediately without waiting
+      const homeDir = '/Users/sktok'; // TODO: Get dynamically if needed
+      const immediateVideoPath = `${homeDir}/Movies/FlowScriber/${sessionId}/recording.mp4`;
+      setVideoPath(immediateVideoPath);
+
+      // Now process frames (video is already loading)
       const result = await invoke<SessionFramesResult>('process_session_frames', {
         sessionId: sessionId,
       });
@@ -48,7 +56,6 @@ export function useFrames(sessionId: string | null) {
       }));
 
       setFrames(loadedFrames);
-      setVideoPath(result.video_path);
     } catch (err) {
       setError(err as string);
       console.error('Failed to load frames:', err);

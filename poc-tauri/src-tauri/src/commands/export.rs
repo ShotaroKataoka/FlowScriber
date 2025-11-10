@@ -1,50 +1,80 @@
 use crate::core::pptx_generator::PowerPointGenerator;
+use crate::models::edit::SessionEdits;
+use std::fs;
 use std::path::PathBuf;
+use tauri::Manager;
 
 #[tauri::command]
 pub async fn export_to_powerpoint(
+    app_handle: tauri::AppHandle,
     session_id: String,
     output_path: String,
 ) -> Result<String, String> {
-    // Get template path (relative to binary)
-    let template_path = PathBuf::from("templates/dark_theme.pptx");
-    
-    if !template_path.exists() {
-        return Err("Template file not found".to_string());
-    }
+    // 1. Get session directory
+    let home_dir = dirs::home_dir().ok_or("Failed to get home directory")?;
+    let session_dir = home_dir
+        .join("Movies")
+        .join("FlowScriber")
+        .join(&session_id);
 
-    // Get frame paths from session
-    // TODO: Get actual frame paths from session manager
-    let recordings_dir = PathBuf::from("../recordings");
-    let session_dir = recordings_dir.join(&session_id);
-    
     if !session_dir.exists() {
         return Err(format!("Session not found: {}", session_id));
     }
 
-    // Get all frame images
-    let mut frame_paths = Vec::new();
-    if let Ok(entries) = std::fs::read_dir(session_dir.join("frames")) {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.extension().and_then(|s| s.to_str()) == Some("png") {
-                frame_paths.push(path);
-            }
+    // 2. Read edits.json
+    let edits_path = session_dir.join("flowscriber/edits.json");
+    if !edits_path.exists() {
+        return Err("edits.json not found".to_string());
+    }
+
+    let edits_content = fs::read_to_string(&edits_path)
+        .map_err(|e| format!("Failed to read edits.json: {}", e))?;
+    let edits: SessionEdits = serde_json::from_str(&edits_content)
+        .map_err(|e| format!("Failed to parse edits.json: {}", e))?;
+
+    // 3. Get non-deleted frame thumbnails
+    let thumbnails: Vec<PathBuf> = edits
+        .frames
+        .iter()
+        .filter(|f| !f.deleted)
+        .map(|f| {
+            session_dir.join(format!(
+                "flowscriber/thumbnails/thumb_frame_{:.3}.png",
+                f.adjusted_timestamp
+            ))
+        })
+        .collect();
+
+    if thumbnails.is_empty() {
+        return Err("No frames to export".to_string());
+    }
+
+    // Verify all thumbnails exist
+    for thumb in &thumbnails {
+        if !thumb.exists() {
+            return Err(format!("Thumbnail not found: {:?}", thumb));
         }
     }
 
-    if frame_paths.is_empty() {
-        return Err("No frames found in session".to_string());
+    // 4. Resolve template path (Tauri 2.x API)
+    let template_path = app_handle
+        .path()
+        .resolve("resources/template_dark.pptx", tauri::path::BaseDirectory::Resource)
+        .map_err(|e| format!("Failed to resolve template path: {}", e))?;
+
+    if !template_path.exists() {
+        return Err(format!("Template does not exist: {:?}", template_path));
     }
 
-    // Sort by filename
-    frame_paths.sort();
-
-    // Generate PowerPoint
+    // 5. Generate PowerPoint
     let generator = PowerPointGenerator::new(template_path);
     generator
-        .generate(&frame_paths, &PathBuf::from(&output_path))
+        .generate(&thumbnails, &PathBuf::from(&output_path))
         .map_err(|e| format!("Failed to generate PowerPoint: {}", e))?;
 
-    Ok(format!("PowerPoint exported successfully: {}", output_path))
+    Ok(format!(
+        "PowerPoint exported successfully: {} ({} slides)",
+        output_path,
+        thumbnails.len()
+    ))
 }
