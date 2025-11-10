@@ -126,6 +126,56 @@ ProjectDashboard
 
 **Design Pattern**: Netflix/Spotify/Arc Browser
 
+**World-Class Carousel Best Practices**:
+
+1. **Visual Hierarchy**:
+   - Clear focus on each card
+   - High-contrast elements
+   - Concise messaging
+   - No overloading
+
+2. **Navigation & Controls**:
+   - Prominent arrows/chevrons
+   - Progress indicators (dots/thumbnails)
+   - Easy manual control
+   - No endless loop feeling
+
+3. **Hover States** (Desktop):
+   - Reveal extra details on hover
+   - Subtle zoom effects
+   - Quick actions (delete, rename)
+   - Smooth transitions
+
+4. **Responsiveness**:
+   - Seamless scaling
+   - Readable text at all sizes
+   - Easy-to-tap controls
+   - Fluid adjustments
+
+**Current Issues to Fix**:
+- ❌ No navigation arrows
+- ❌ No progress indicators
+- ❌ Search/sort too prominent (should be subtle)
+- ❌ Cards lack hover polish
+- ❌ No visual cue for "more content"
+
+**Proposed Improvements**:
+
+**Navigation**:
+- Add left/right arrow buttons (subtle, appear on hover)
+- Add progress dots below carousel
+- Add right-edge gradient (indicates more content)
+
+**Card Design**:
+- Enhance hover state (lift + glow + scale)
+- Add quick actions overlay on hover
+- Show frame count badge
+- Show duration badge
+
+**Header**:
+- Make search/sort more subtle (icons only?)
+- Or remove entirely (keep it simple)
+
 **Layout**:
 - Container: px-8, py-6
 - Scroll: overflow-x-auto, smooth scroll
