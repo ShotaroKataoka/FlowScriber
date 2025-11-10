@@ -97,18 +97,21 @@ export default function TimelineCanvas({
         },
         onNextFrame: () => {
           if (frames.length > 0) {
+            // Sort by timestamp
+            const sortedFrames = [...selectedFrames].sort((a, b) => a.timestamp - b.timestamp);
+            
             let currentIndex = 0;
-            let minDiff = Math.abs(frames[0].timestamp - currentTime);
-            for (let i = 1; i < frames.length; i++) {
-              const diff = Math.abs(frames[i].timestamp - currentTime);
+            let minDiff = Math.abs(sortedFrames[0].timestamp - currentTime);
+            for (let i = 1; i < sortedFrames.length; i++) {
+              const diff = Math.abs(sortedFrames[i].timestamp - currentTime);
               if (diff < minDiff) {
                 minDiff = diff;
                 currentIndex = i;
               }
             }
             const targetIndex = currentIndex + 1;
-            if (targetIndex < frames.length) {
-              const nextFrame = frames[targetIndex];
+            if (targetIndex < sortedFrames.length) {
+              const nextFrame = sortedFrames[targetIndex];
               setCurrentTime(nextFrame.timestamp);
               if (videoRef.current) {
                 videoRef.current.currentTime = nextFrame.timestamp;
@@ -117,11 +120,14 @@ export default function TimelineCanvas({
           }
         },
         onPrevFrame: () => {
-          if (frames.length > 0) {
+          if (selectedFrames.length > 0) {
+            // Sort by timestamp
+            const sortedFrames = [...selectedFrames].sort((a, b) => a.timestamp - b.timestamp);
+            
             let currentIndex = 0;
-            let minDiff = Math.abs(frames[0].timestamp - currentTime);
-            for (let i = 1; i < frames.length; i++) {
-              const diff = Math.abs(frames[i].timestamp - currentTime);
+            let minDiff = Math.abs(sortedFrames[0].timestamp - currentTime);
+            for (let i = 1; i < sortedFrames.length; i++) {
+              const diff = Math.abs(sortedFrames[i].timestamp - currentTime);
               if (diff < minDiff) {
                 minDiff = diff;
                 currentIndex = i;
@@ -129,7 +135,7 @@ export default function TimelineCanvas({
             }
             const targetIndex = currentIndex - 1;
             if (targetIndex >= 0) {
-              const prevFrame = frames[targetIndex];
+              const prevFrame = sortedFrames[targetIndex];
               setCurrentTime(prevFrame.timestamp);
               if (videoRef.current) {
                 videoRef.current.currentTime = prevFrame.timestamp;
@@ -163,12 +169,15 @@ export default function TimelineCanvas({
 
         case 'ArrowUp': // ↑: Previous frame
           e.preventDefault();
-          if (frames.length > 0) {
+          if (selectedFrames.length > 0) {
+            // Sort by timestamp
+            const sortedFrames = [...selectedFrames].sort((a, b) => a.timestamp - b.timestamp);
+            
             // Find closest frame
             let currentIndex = 0;
-            let minDiff = Math.abs(frames[0].timestamp - currentTime);
-            for (let i = 1; i < frames.length; i++) {
-              const diff = Math.abs(frames[i].timestamp - currentTime);
+            let minDiff = Math.abs(sortedFrames[0].timestamp - currentTime);
+            for (let i = 1; i < sortedFrames.length; i++) {
+              const diff = Math.abs(sortedFrames[i].timestamp - currentTime);
               if (diff < minDiff) {
                 minDiff = diff;
                 currentIndex = i;
@@ -177,7 +186,7 @@ export default function TimelineCanvas({
             
             const targetIndex = currentIndex - 1;
             if (targetIndex >= 0) {
-              const prevFrame = frames[targetIndex];
+              const prevFrame = sortedFrames[targetIndex];
               setCurrentTime(prevFrame.timestamp);
               if (videoRef.current) {
                 videoRef.current.currentTime = prevFrame.timestamp;
@@ -188,12 +197,15 @@ export default function TimelineCanvas({
 
         case 'ArrowDown': // ↓: Next frame
           e.preventDefault();
-          if (frames.length > 0) {
+          if (selectedFrames.length > 0) {
+            // Sort by timestamp
+            const sortedFrames = [...selectedFrames].sort((a, b) => a.timestamp - b.timestamp);
+            
             // Find closest frame
             let currentIndex = 0;
-            let minDiff = Math.abs(frames[0].timestamp - currentTime);
-            for (let i = 1; i < frames.length; i++) {
-              const diff = Math.abs(frames[i].timestamp - currentTime);
+            let minDiff = Math.abs(sortedFrames[0].timestamp - currentTime);
+            for (let i = 1; i < sortedFrames.length; i++) {
+              const diff = Math.abs(sortedFrames[i].timestamp - currentTime);
               if (diff < minDiff) {
                 minDiff = diff;
                 currentIndex = i;
@@ -201,8 +213,8 @@ export default function TimelineCanvas({
             }
             
             const targetIndex = currentIndex + 1;
-            if (targetIndex < frames.length) {
-              const nextFrame = frames[targetIndex];
+            if (targetIndex < sortedFrames.length) {
+              const nextFrame = sortedFrames[targetIndex];
               setCurrentTime(nextFrame.timestamp);
               if (videoRef.current) {
                 videoRef.current.currentTime = nextFrame.timestamp;
