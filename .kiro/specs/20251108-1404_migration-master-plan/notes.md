@@ -326,7 +326,7 @@ recordings/
 **SPEC**: `.kiro/specs/closed/20251108_sktok/20251108-1729_fix-app-crash/`
 
 
-### [2025-11-10 12:52] Hotfix SPEC作成（録画ファイル待機処理）
+### [2025-11-10 12:52] Hotfix-2: 録画ファイル待機処理（SPEC未作成、直接実装）
 
 **問題発見**:
 録画停止直後にTimelineCanvasに遷移すると、以下のエラーが発生:
@@ -339,18 +339,44 @@ Failed to load frames: "Video file not found: /Users/sktok/Movies/FlowScriber/se
 - フロントエンドが即座に`process_session_frames`を呼び出すため、ファイルが見つからない
 
 **修正内容**:
-- `ScreenRecorder::stop()`にファイル作成待機処理を追加
-- 最大3秒間、100msごとにファイル存在とサイズを確認
-- デバッグログ追加（ffmpeg停止プロセスの追跡）
-- 終了確認の改善（terminated フラグ）
+1. **Rust側修正**（`poc-tauri/src-tauri/src/core/recorder.rs`）:
+   - `stop()`メソッドにファイル作成待機処理を追加
+   - 最大3秒間、100msごとにファイル存在とサイズを確認
+   - デバッグログ追加（ffmpeg停止プロセスの追跡）
+   - 終了確認の改善（terminated フラグ）
+
+2. **UI側修正**（`poc-tauri/src/components/pages/RecordingScreen.tsx`）:
+   - `isStopping`状態管理追加
+   - ローディングスピナー表示
+   - 「録画を保存しています」メッセージ
+   - 「ファイルを処理中...」サブメッセージ
 
 **完了タスク**:
 - ✅ Rust側修正完了
+- ✅ UI側修正完了
 - ✅ 動作確認完了
 
-**未完了タスク**:
-- ⏳ 処理待ちUI実装（RecordingScreen）
+**備考**: 
+- SPECディレクトリは作成されず、直接実装された
+- 実装は完全に完了しており、問題は解消されている
+- Phase 2の品質改善として記録
 
-**SPEC**: `.kiro/specs/20251110-1252_hotfix-recording-file-wait/`
+**関連コミット**: 確認が必要
 
-**関連**: Phase 2の品質改善として記録
+### [2025-11-10 17:22] SPEC情報修正（Hotfix-2の状況明確化）
+
+**修正内容**:
+- tasks.mdにHotfix-2を追加（完了済みとして記録）
+- notes.mdのHotfix-2エントリを修正（SPEC未作成を明記）
+- 実装完了状況を正確に反映
+
+**確認結果**:
+- ✅ Rust側: `recorder.rs`のファイル待機処理実装済み
+- ✅ UI側: `RecordingScreen.tsx`のローディング状態実装済み
+- ✅ 両方とも完全に動作している
+
+**今後の対応**:
+- SPECディレクトリが存在しない場合は、notes.mdに「SPEC未作成、直接実装」と明記する
+- 誤解を防ぐため、実装状況を正確に記録する
+
+---
