@@ -24,6 +24,11 @@ export default function ProjectCard({
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(project.name);
 
+  console.log('ProjectCard:', {
+    thumbnailPath: project.thumbnailPath,
+    convertedSrc: project.thumbnailPath ? convertFileSrc(project.thumbnailPath) : null
+  });
+
   const handleSaveRename = () => {
     if (editName.trim() && editName !== project.name) {
       onRename(editName.trim());
