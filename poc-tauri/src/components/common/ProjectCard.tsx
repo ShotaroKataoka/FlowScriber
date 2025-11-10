@@ -167,7 +167,7 @@ export default function ProjectCard({
         )}
 
         {/* Meta */}
-        <div className="flex items-center gap-2 text-sm text-text-tertiary">
+        <div className="flex items-center gap-2 text-sm text-text-secondary">
           <span>{formatRelativeTime(project.createdAt)}</span>
           <span>•</span>
           <span>{project.frameCount} frames</span>
