@@ -121,15 +121,15 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   // Screen B: Project Dashboard (has projects)
   return (
     <div className="h-screen flex flex-col">
-      {/* Top Bar */}
-      <div className="h-24 px-8 flex items-center justify-between border-b border-white/5">
-        <h1 className="text-2xl font-bold text-text-primary">FlowScriber</h1>
+      {/* Hero Section with Record Button */}
+      <div className="px-8 py-12 flex flex-col items-center border-b border-white/5">
+        <h1 className="text-3xl font-bold text-text-primary mb-6">FlowScriber</h1>
         
         <button
           onClick={handleStartRecording}
           disabled={isStarting}
           className="
-            px-10 py-4 text-lg
+            px-12 py-4 text-lg
             bg-white hover:bg-white/90
             text-gray-900 font-semibold
             rounded-lg
@@ -147,15 +147,15 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
         </button>
       </div>
 
-      {/* Main Area */}
-      <div className="flex-1 px-8 py-6 overflow-hidden">
+      {/* Project Carousel - Single Row */}
+      <div className="px-8 py-6">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-2xl font-semibold text-text-primary">
+          <h2 className="text-xl font-semibold text-text-primary">
             Recent Projects
           </h2>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             {/* Search */}
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
@@ -165,7 +165,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="
-                  pl-10 pr-4 py-2
+                  w-48 pl-10 pr-4 py-2 text-sm
                   bg-white/5 border border-white/10
                   rounded-lg text-text-primary placeholder-text-tertiary
                   focus:outline-none focus:border-accent
@@ -179,16 +179,16 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'date' | 'name' | 'frames')}
               className="
-                px-4 py-2
+                px-3 py-2 text-sm
                 bg-white/5 border border-white/10
                 rounded-lg text-text-primary
                 focus:outline-none focus:border-accent
                 transition-colors duration-200
               "
             >
-              <option value="date">Sort by Date</option>
-              <option value="name">Sort by Name</option>
-              <option value="frames">Sort by Frames</option>
+              <option value="date">Date</option>
+              <option value="name">Name</option>
+              <option value="frames">Frames</option>
             </select>
           </div>
         </div>
