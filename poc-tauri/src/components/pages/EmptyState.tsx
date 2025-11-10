@@ -1,4 +1,4 @@
-import { Plus, Search, Video, Scissors, FileText } from 'lucide-react';
+import { Plus, Search, Video, Scissors, FileText, Circle } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import ProjectCard from '../common/ProjectCard';
@@ -79,16 +79,40 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
           画面録画から PowerPoint を、一瞬で。
         </p>
 
-        <Button
-          size="lg"
+        {/* Primary CTA - Recording Button */}
+        <button
           onClick={handleStartRecording}
           disabled={isStarting}
-          className="px-8 py-4 text-lg animate-fade-in"
+          className="
+            group relative
+            px-12 py-6
+            bg-gradient-to-r from-status-error to-red-600
+            hover:from-status-error/90 hover:to-red-600/90
+            text-white text-xl font-semibold
+            rounded-2xl
+            shadow-2xl shadow-status-error/50
+            hover:shadow-status-error/70
+            transition-all duration-300
+            hover:scale-105
+            active:scale-95
+            disabled:opacity-50 disabled:cursor-not-allowed
+            animate-fade-in
+          "
           style={{ animationDelay: '200ms' } as React.CSSProperties}
         >
-          <Plus className="w-6 h-6 mr-2" />
-          {isStarting ? '開始中...' : '新規録画'}
-        </Button>
+          <div className="flex items-center gap-4">
+            {/* Recording Icon */}
+            <div className="relative">
+              <Circle className="w-8 h-8 fill-white" />
+              {!isStarting && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-3 h-3 bg-status-error rounded-full animate-pulse" />
+                </div>
+              )}
+            </div>
+            <span>{isStarting ? '開始中...' : '新規録画を開始'}</span>
+          </div>
+        </button>
       </div>
 
       {/* Projects Section */}
