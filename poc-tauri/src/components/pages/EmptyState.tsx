@@ -1,4 +1,4 @@
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Video, Scissors, FileText } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import ProjectCard from '../common/ProjectCard';
@@ -209,7 +209,14 @@ function ProjectGridSkeleton() {
 function EmptyProjectsState() {
   return (
     <div className="text-center py-20 animate-fade-in">
-      <div className="text-9xl mb-8">🎬</div>
+      {/* Hero Icon */}
+      <div className="relative inline-block mb-8">
+        <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-purple-500/20 blur-3xl" />
+        <div className="relative bg-gradient-to-br from-accent/10 to-purple-500/10 p-8 rounded-3xl border border-white/10">
+          <Video className="w-24 h-24 text-accent" strokeWidth={1.5} />
+        </div>
+      </div>
+
       <h2 className="text-3xl font-bold text-text-primary mb-4">
         まだプロジェクトがありません
       </h2>
@@ -220,21 +227,27 @@ function EmptyProjectsState() {
       {/* Feature Cards */}
       <div className="grid grid-cols-3 gap-6 max-w-3xl mx-auto">
         <Card key="feature-1" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.1s' } as React.CSSProperties}>
-          <div className="text-4xl mb-3">🎬</div>
+          <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-accent/20 to-accent/10 rounded-xl flex items-center justify-center">
+            <Video className="w-6 h-6 text-accent" />
+          </div>
           <h3 className="font-semibold text-text-primary mb-2">画面録画</h3>
           <p className="text-sm text-text-tertiary">
             クリック位置を自動記録
           </p>
         </Card>
         <Card key="feature-2" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.2s' } as React.CSSProperties}>
-          <div className="text-4xl mb-3">✂️</div>
+          <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-purple-500/20 to-purple-500/10 rounded-xl flex items-center justify-center">
+            <Scissors className="w-6 h-6 text-purple-400" />
+          </div>
           <h3 className="font-semibold text-text-primary mb-2">フレーム選択</h3>
           <p className="text-sm text-text-tertiary">
             タイムラインから簡単選択
           </p>
         </Card>
         <Card key="feature-3" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.3s' } as React.CSSProperties}>
-          <div className="text-4xl mb-3">📊</div>
+          <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-blue-500/20 to-blue-500/10 rounded-xl flex items-center justify-center">
+            <FileText className="w-6 h-6 text-blue-400" />
+          </div>
           <h3 className="font-semibold text-text-primary mb-2">PPT生成</h3>
           <p className="text-sm text-text-tertiary">
             ワンクリックでエクスポート
