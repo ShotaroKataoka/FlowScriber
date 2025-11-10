@@ -49,11 +49,15 @@ export function CommandPalette({ commands, screen }: CommandPaletteProps) {
       label="Command Palette"
     >
       {/* Overlay */}
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" style={{ animation: 'fadeIn 0.2s ease-out' }} />
+      <div 
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm" 
+        style={{ animation: 'fadeIn 0.2s ease-out' }}
+        onClick={() => setOpen(false)}
+      />
       
       {/* Palette */}
-      <div className="fixed inset-0 flex items-start justify-center pt-[20vh] px-4" style={{ animation: 'slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)' }}>
-        <div className="w-full max-w-2xl bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_10px_40px_-10px_rgba(0,0,0,0.4),0_20px_60px_-20px_rgba(0,0,0,0.3)] overflow-hidden">
+      <div className="fixed inset-0 flex items-start justify-center pt-[20vh] px-4 pointer-events-none" style={{ animation: 'slideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)' }}>
+        <div className="w-full max-w-2xl bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_10px_40px_-10px_rgba(0,0,0,0.4),0_20px_60px_-20px_rgba(0,0,0,0.3)] overflow-hidden pointer-events-auto">
           <Command className="command-root">
             <Command.Input 
               placeholder="Type a command or search..." 
