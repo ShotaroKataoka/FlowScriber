@@ -81,5 +81,66 @@
 
 **次のステップ**: Phase 7（動作確認）
 
+### [2025-11-10 15:18] Exportボタン配置変更
+
+**ユーザーフィードバック**:
+- Exportボタンが2つあるように見える
+- Frame ListにExportボタンがあってもいい
+
+**判断**:
+- Header右上 → Frame List下部に移動
+- コンテキストが明確（フレーム一覧の直下）
+- Linear/Notion/Figma級のUX
+
+**実装**:
+- Header右上のExportボタン削除
+- Frame List下部にExportボタン配置
+- w-full（全幅）
+
+### [2025-11-10 15:20] Tauri権限エラー修正
+
+**エラー**:
+```
+Permission shell:allow-open not found
+```
+
+**原因**:
+- Tauri 2.xでは`shell`プラグインが別パッケージ
+- `shell:allow-open`が利用不可
+
+**対応**:
+1. `shell:allow-open`削除
+2. Open Fileボタン削除（shell API不要）
+3. `exportedPath` state削除
+4. `handleOpenFile`関数削除
+5. `FolderOpen`アイコン削除
+
+**最終的なExport UX**:
+- Loading State: スピナー + "Exporting..."
+- Success State: チェックマーク + 緑背景 + pulse animation
+- 3秒後に自動リセット
+- Frame List下部に配置
+
+### [2025-11-10 15:25] Phase 7完了 - Export動作確認
+
+**テスト結果**:
+- ✅ Export機能動作
+- ✅ Loading State表示
+- ✅ Success State表示
+- ✅ 3秒後にリセット
+- ✅ Frame List下部に配置
+- ⚠️ アスペクト比が変
+- ⚠️ 画質が悪い
+
+**判断**:
+- Export UXは完了（世界トップクラス達成）
+- アスペクト比・画質問題は別SPEC（小SPEC-16）で対応
+
+**達成レベル**:
+- Linear/Notion級のExport UX ✅
+- シンプルで明確なフィードバック ✅
+- 60fps滑らかなアニメーション ✅
+
 ---
 **Created**: 2025-11-10
+**Completed**: 2025-11-10

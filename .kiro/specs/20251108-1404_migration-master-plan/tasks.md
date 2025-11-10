@@ -249,7 +249,7 @@
 **想定期間**: 2-3時間
 **実績**: 進行中
 
-### 小SPEC-13: タイムライン機能統合 ⏳
+### 小SPEC-13: タイムライン機能統合 ✅ CLOSED
 - [x] SPEC作成
 - [x] 動画プレビュー実装（実動画表示）
 - [x] シークバー連動
@@ -258,8 +258,9 @@
 - [x] SPECクローズ
 
 **想定期間**: 3-4時間
+**完了日**: 2025-11-10
 
-### 小SPEC-14: フレーム編集統合 ⏳
+### 小SPEC-14: フレーム編集統合 ✅ CLOSED
 - [x] SPEC作成
 - [x] 手動Capture実装
 - [x] フレーム削除（バックエンド連携）
@@ -268,20 +269,37 @@
 - [x] SPECクローズ
 
 **想定期間**: 4-5時間
+**完了日**: 2025-11-10
 
-### 小SPEC-15: Export統合 ⏳
-- [ ] SPEC作成
-- [ ] 小SPEC-10完了確認（PowerPoint本実装）
-- [ ] useExport動作確認
-- [ ] Exportボタン統合
-- [ ] ファイル保存ダイアログ
-- [ ] 進行状況表示
+### 小SPEC-15: Export統合 ✅ CLOSED
+- [x] SPEC作成（20251110-1505_export-world-class-ux）
+- [x] Export状態管理（idle/exporting/success/error）
+- [x] Loading State（スピナー + "Exporting..."）
+- [x] Success State（チェックマーク + 緑背景 + pulse）
+- [x] Exportボタン配置（Frame List下部）
+- [x] Tauri権限修正（dialog:allow-save）
+- [x] エラーハンドリング改善
+- [x] report.md作成
+- [x] SPECクローズ
+
+**想定期間**: 2-3時間 → **実績**: 20分
+**完了日**: 2025-11-10
+**SPEC**: `.kiro/specs/closed/20251110_sktok/20251110-1505_export-world-class-ux/`
+
+**達成レベル**: Linear/Notion級のExport UX 🚀
+
+### 小SPEC-16: Export画質・アスペクト比改善 🔄 進行中
+- [x] SPEC作成（20251110-1526_export-quality-aspect-ratio）
+- [ ] ffmpeg画質設定追加（`-q:v 1`, `-compression_level 0`）
+- [ ] PowerPointスライドサイズ: 16:9（9144000 x 5143500 EMU）
+- [ ] テンプレート更新（presentation.xml）
+- [ ] 動作確認
 - [ ] report.md作成
 - [ ] SPECクローズ
 
-**想定期間**: 2-3時間
+**想定期間**: 1-2時間
 
-### 小SPEC-16: プロジェクト管理統合 ⏳
+### 小SPEC-17: プロジェクト管理統合 ⏳
 - [ ] SPEC作成
 - [ ] プロジェクト一覧実装
 - [ ] プロジェクト切り替え
@@ -292,7 +310,7 @@
 
 **想定期間**: 5-7時間
 
-### 小SPEC-17: E2E統合テスト & Polish ⏳
+### 小SPEC-18: E2E統合テスト & Polish ⏳
 - [ ] SPEC作成
 - [ ] 全機能統合テスト
   - 録画 → 停止 → フレーム表示

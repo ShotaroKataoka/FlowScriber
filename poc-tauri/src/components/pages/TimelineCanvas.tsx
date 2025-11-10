@@ -833,10 +833,6 @@ export default function TimelineCanvas({
               )}
             </Button>
           </div>
-                Open File
-              </Button>
-            )}
-          </div>
         </Card>
       </div>
 
