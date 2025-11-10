@@ -5,7 +5,6 @@
 - [x] video_processor.rs確認
 - [x] extract_frame()に画質設定追加
   - [x] `-q:v 1`追加（最高品質）
-- [x] 動作確認（次フェーズで）
 
 ## Phase 2: 動画解像度取得 ✅
 
@@ -21,20 +20,26 @@
 - [x] update_presentation()にwidth_emu, height_emu追加
 - [x] presentation.xmlに動的サイズ適用
 
-## Phase 4: Testing
+## Phase 4: Testing & Bug Fix ✅
 
-- [ ] 高解像度動画で録画
-- [ ] フレーム抽出確認
-- [ ] Export実行
-- [ ] PowerPointで確認
-  - [ ] 画質確認
-  - [ ] アスペクト比確認
-  - [ ] 歪みなし確認
+- [x] Export実行
+- [x] PowerPointエラー発見
+- [x] サムネイルパス修正（thumb_frame → frame）
+- [x] PowerPointで確認
+  - [x] 画質確認（高画質 ✅）
+  - [x] アスペクト比確認（正しい ✅）
+  - [x] 歪みなし確認（✅）
 
-## Phase 5: Documentation
+## Phase 5: UI改善 ✅
 
-- [ ] notes.md更新
-- [ ] report.md作成
+- [x] Frame Listサムネイル解像度向上
+- [x] 160x90 → 320x180 (2倍)
+
+## Phase 6: Documentation ✅
+
+- [x] notes.md更新
+- [x] report.md作成
 
 ---
 **Created**: 2025-11-10
+**Completed**: 2025-11-10

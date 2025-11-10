@@ -288,16 +288,22 @@
 
 **達成レベル**: Linear/Notion級のExport UX 🚀
 
-### 小SPEC-16: Export画質・アスペクト比改善 🔄 進行中
+### 小SPEC-16: Export画質・アスペクト比改善 ✅ CLOSED
 - [x] SPEC作成（20251110-1526_export-quality-aspect-ratio）
-- [ ] ffmpeg画質設定追加（`-q:v 1`, `-compression_level 0`）
-- [ ] PowerPointスライドサイズ: 16:9（9144000 x 5143500 EMU）
-- [ ] テンプレート更新（presentation.xml）
-- [ ] 動作確認
-- [ ] report.md作成
-- [ ] SPECクローズ
+- [x] ffmpeg画質設定追加（`-q:v 1`）
+- [x] 動画解像度取得（ffprobe）
+- [x] 動的スライドサイズ（録画元解像度ベース）
+- [x] サムネイルパス修正（thumb_frame → frame）
+- [x] サムネイル解像度向上（160x90 → 320x180）
+- [x] 動作確認
+- [x] report.md作成
+- [x] SPECクローズ
 
-**想定期間**: 1-2時間
+**想定期間**: 1-2時間 → **実績**: 1時間45分
+**完了日**: 2025-11-10
+**SPEC**: `.kiro/specs/closed/20251110_sktok/20251110-1526_export-quality-aspect-ratio/`
+
+**成果**: 高画質Export + 正しいアスペクト比 + UI改善 🚀
 
 ### 小SPEC-17: プロジェクト管理統合 ⏳
 - [ ] SPEC作成
