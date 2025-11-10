@@ -60,11 +60,11 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   return (
     <div className="h-screen flex flex-col overflow-hidden">
       {/* Hero Section */}
-      <div className="h-[30vh] flex flex-col items-center justify-center px-8">
+      <div className="h-[35vh] flex flex-col items-center justify-center px-8">
         <h1
           className="
-            text-7xl font-bold mb-4
-            bg-gradient-to-r from-white via-white to-accent
+            text-6xl font-bold mb-3
+            bg-gradient-to-r from-white via-white to-white/80
             bg-clip-text text-transparent
             animate-fade-in
           "
@@ -73,44 +73,34 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
         </h1>
 
         <p
-          className="text-2xl text-text-secondary mb-8 animate-fade-in"
+          className="text-xl text-text-secondary mb-8 animate-fade-in"
           style={{ animationDelay: '100ms' }}
         >
           画面録画から PowerPoint を、一瞬で。
         </p>
 
-        {/* Primary CTA - Recording Button */}
+        {/* Primary CTA - Simple & Clean */}
         <button
           onClick={handleStartRecording}
           disabled={isStarting}
           className="
-            group relative
-            px-12 py-6
-            bg-gradient-to-r from-status-error to-red-600
-            hover:from-status-error/90 hover:to-red-600/90
-            text-white text-xl font-semibold
-            rounded-2xl
-            shadow-2xl shadow-status-error/50
-            hover:shadow-status-error/70
-            transition-all duration-300
-            hover:scale-105
-            active:scale-95
+            group
+            px-8 py-3
+            bg-white hover:bg-white/90
+            text-gray-900 font-medium
+            rounded-lg
+            shadow-md hover:shadow-lg
+            transition-all duration-200
+            hover:-translate-y-1
+            active:scale-98
             disabled:opacity-50 disabled:cursor-not-allowed
             animate-fade-in
           "
           style={{ animationDelay: '200ms' } as React.CSSProperties}
         >
-          <div className="flex items-center gap-4">
-            {/* Recording Icon */}
-            <div className="relative">
-              <Circle className="w-8 h-8 fill-white" />
-              {!isStarting && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-3 h-3 bg-status-error rounded-full animate-pulse" />
-                </div>
-              )}
-            </div>
-            <span>{isStarting ? '開始中...' : '新規録画を開始'}</span>
+          <div className="flex items-center gap-2">
+            <Circle className="w-4 h-4 fill-gray-900" />
+            <span>{isStarting ? '開始中...' : '録画を開始'}</span>
           </div>
         </button>
       </div>
@@ -233,11 +223,10 @@ function ProjectGridSkeleton() {
 function EmptyProjectsState() {
   return (
     <div className="text-center py-20 animate-fade-in">
-      {/* Hero Icon */}
-      <div className="relative inline-block mb-8">
-        <div className="absolute inset-0 bg-gradient-to-br from-accent/20 to-purple-500/20 blur-3xl" />
-        <div className="relative bg-gradient-to-br from-accent/10 to-purple-500/10 p-8 rounded-3xl border border-white/10">
-          <Video className="w-24 h-24 text-accent" strokeWidth={1.5} />
+      {/* Hero Icon - Minimal */}
+      <div className="inline-block mb-8">
+        <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
+          <Video className="w-16 h-16 text-text-secondary" strokeWidth={1.5} />
         </div>
       </div>
 
@@ -248,29 +237,29 @@ function EmptyProjectsState() {
         録画を開始して、最初のプロジェクトを作成しましょう
       </p>
 
-      {/* Feature Cards */}
+      {/* Feature Cards - Minimal */}
       <div className="grid grid-cols-3 gap-6 max-w-3xl mx-auto">
-        <Card key="feature-1" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.1s' } as React.CSSProperties}>
-          <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-accent/20 to-accent/10 rounded-xl flex items-center justify-center">
-            <Video className="w-6 h-6 text-accent" />
+        <Card key="feature-1" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-0.5 animate-fade-in" style={{ animationDelay: '0.1s' } as React.CSSProperties}>
+          <div className="w-10 h-10 mx-auto mb-4 bg-white/5 rounded-lg flex items-center justify-center">
+            <Video className="w-5 h-5 text-text-secondary" />
           </div>
           <h3 className="font-semibold text-text-primary mb-2">画面録画</h3>
           <p className="text-sm text-text-tertiary">
             クリック位置を自動記録
           </p>
         </Card>
-        <Card key="feature-2" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.2s' } as React.CSSProperties}>
-          <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-purple-500/20 to-purple-500/10 rounded-xl flex items-center justify-center">
-            <Scissors className="w-6 h-6 text-purple-400" />
+        <Card key="feature-2" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-0.5 animate-fade-in" style={{ animationDelay: '0.2s' } as React.CSSProperties}>
+          <div className="w-10 h-10 mx-auto mb-4 bg-white/5 rounded-lg flex items-center justify-center">
+            <Scissors className="w-5 h-5 text-text-secondary" />
           </div>
           <h3 className="font-semibold text-text-primary mb-2">フレーム選択</h3>
           <p className="text-sm text-text-tertiary">
             タイムラインから簡単選択
           </p>
         </Card>
-        <Card key="feature-3" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-1 animate-fade-in" style={{ animationDelay: '0.3s' } as React.CSSProperties}>
-          <div className="w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-blue-500/20 to-blue-500/10 rounded-xl flex items-center justify-center">
-            <FileText className="w-6 h-6 text-blue-400" />
+        <Card key="feature-3" className="p-6 hover:bg-white/10 transition-all duration-300 hover:-translate-y-0.5 animate-fade-in" style={{ animationDelay: '0.3s' } as React.CSSProperties}>
+          <div className="w-10 h-10 mx-auto mb-4 bg-white/5 rounded-lg flex items-center justify-center">
+            <FileText className="w-5 h-5 text-text-secondary" />
           </div>
           <h3 className="font-semibold text-text-primary mb-2">PPT生成</h3>
           <p className="text-sm text-text-tertiary">
