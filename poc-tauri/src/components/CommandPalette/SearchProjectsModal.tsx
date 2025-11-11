@@ -41,6 +41,7 @@ export function SearchProjectsModal({
     onSelect: (index) => {
       if (projects[index]) {
         onProjectSelect(projects[index].sessionId);
+        onClose(); // Close modal after selecting project
       }
     },
     onClose,
@@ -193,7 +194,10 @@ export function SearchProjectsModal({
                       index={index}
                       isSelected={index === selectedIndex}
                       highlightText={searchQuery}
-                      onClick={() => onProjectSelect(project.sessionId)}
+                      onClick={() => {
+                        onProjectSelect(project.sessionId);
+                        onClose(); // Close modal after selecting project
+                      }}
                       onDelete={() => handleDelete(project.sessionId)}
                       onRename={(newName) => renameProject(project.sessionId, newName)}
                     />

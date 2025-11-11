@@ -240,9 +240,10 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
                   bg-white/5 border border-white/10
                   rounded-lg text-text-primary placeholder-text-tertiary
                   focus:outline-none focus:border-accent focus:shadow-sm focus:shadow-accent/20
-                transition-all duration-200
-              "
-            />
+                  transition-all duration-200
+                "
+              />
+            </div>
           </div>
         </div>
 
