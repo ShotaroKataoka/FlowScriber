@@ -82,5 +82,50 @@
 
 **次のステップ**: 動作確認
 
+### [2025-11-11 16:55] Tauri Store Pluginに移行
+
+世界水準のアプリと同等の設定管理を実現しました。
+
+**移行内容**:
+
+1. **Cargo.toml**
+   - `tauri-plugin-store = "2"` 追加
+
+2. **lib.rs**
+   - `.plugin(tauri_plugin_store::Builder::new().build())` 追加
+
+3. **utils/store.ts作成**
+   - Settings型定義
+   - loadSettings / saveSettings
+   - getSetting / setSetting
+   - デフォルト値管理
+
+4. **SettingsModal.tsx**
+   - localStorage → Tauri Store
+   - 非同期ロード対応
+
+5. **App.tsx**
+   - Onboarding判定をTauri Storeに移行
+   - `getSetting('onboarding_completed')`
+
+6. **Onboarding.tsx**
+   - 完了時にTauri Storeに保存
+   - `setSetting('onboarding_completed', true)`
+
+**保存場所**:
+- macOS: `~/Library/Application Support/FlowScriber/settings.json`
+- Windows: `%APPDATA%/FlowScriber/settings.json`
+- Linux: `~/.config/FlowScriber/settings.json`
+
+**利点**:
+- ✅ OS標準の場所に保存
+- ✅ ブラウザキャッシュクリアの影響を受けない
+- ✅ アプリ削除時も設定が残る
+- ✅ JSON形式で人間が読める
+- ✅ バックアップ可能
+- ✅ 世界水準のアプリと同等
+
+**次のステップ**: 動作確認
+
 ---
 **Created**: 2025-11-11

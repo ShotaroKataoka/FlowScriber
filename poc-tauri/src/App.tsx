@@ -7,6 +7,7 @@ import { CommandPalette } from './components/CommandPalette/CommandPalette';
 import { createCommands } from './components/CommandPalette/commands';
 import Onboarding from './components/onboarding/Onboarding';
 import SettingsModal from './components/SettingsModal';
+import { getSetting, setSetting } from './utils/store';
 
 type View = 'empty' | 'recording' | 'timeline';
 
@@ -31,9 +32,10 @@ function App() {
 
   // Check if onboarding is needed
   useEffect(() => {
-    const onboardingCompleted = localStorage.getItem('onboarding_completed');
-    setShowOnboarding(!onboardingCompleted);
-    setIsCheckingOnboarding(false);
+    getSetting('onboarding_completed').then(completed => {
+      setShowOnboarding(!completed);
+      setIsCheckingOnboarding(false);
+    });
   }, []);
 
   // Global shortcuts (⌘/ and ⌘,)

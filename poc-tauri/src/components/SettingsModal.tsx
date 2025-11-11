@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Check, ExternalLink, Monitor, MousePointer, Keyboard } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
+import { loadSettings, saveSettings as saveSettingsToStore } from '../utils/store';
 
 interface Settings {
   frameRate: 30 | 60 | 120;
@@ -23,19 +24,26 @@ interface SettingsModalProps {
 export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [showSaved, setShowSaved] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Load settings from localStorage
+  // Load settings from Tauri Store
   useEffect(() => {
-    const stored = localStorage.getItem('flowscriber_settings');
-    if (stored) {
-      setSettings(JSON.parse(stored));
+    if (isOpen) {
+      loadSettings().then(stored => {
+        setSettings({
+          frameRate: stored.frameRate,
+          quality: stored.quality,
+          saveLocation: stored.saveLocation,
+        });
+        setIsLoading(false);
+      });
     }
-  }, []);
+  }, [isOpen]);
 
-  // Save settings to localStorage
-  const saveSettings = (newSettings: Settings) => {
+  // Save settings to Tauri Store
+  const saveSettings = async (newSettings: Settings) => {
     setSettings(newSettings);
-    localStorage.setItem('flowscriber_settings', JSON.stringify(newSettings));
+    await saveSettingsToStore(newSettings);
     
     // Show saved feedback
     setShowSaved(true);

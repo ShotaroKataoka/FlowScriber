@@ -2,6 +2,7 @@ import { useState } from 'react';
 import WelcomeStep from './WelcomeStep';
 import PermissionStep from './PermissionStep';
 import CompletionStep from './CompletionStep';
+import { setSetting } from '../../utils/store';
 import './Onboarding.css';
 
 interface OnboardingProps {
@@ -15,8 +16,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     setStep(step + 1);
   };
 
-  const handleComplete = () => {
-    localStorage.setItem('onboarding_completed', 'true');
+  const handleComplete = async () => {
+    await setSetting('onboarding_completed', true);
     onComplete();
   };
 
