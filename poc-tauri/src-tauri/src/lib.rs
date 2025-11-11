@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
-use tauri::State;
+use tauri::Manager;
 
 mod commands;
 mod core;
@@ -14,18 +14,41 @@ pub struct AppState {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // 録画ファイルの保存先ディレクトリ（~/Movies/FlowScriber/）
-    let home_dir = dirs::home_dir().expect("Failed to get home directory");
-    let output_dir = home_dir.join("Movies").join("FlowScriber");
-    std::fs::create_dir_all(&output_dir).unwrap();
-
     tauri::Builder::default()
         .plugin(tauri_plugin_log::Builder::new().build())
         .plugin(tauri_plugin_mic_recorder::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
-        .manage(AppState {
-            session_manager: Mutex::new(SessionManager::new(output_dir.clone())),
+        .setup(|app| {
+            // Load save location from store
+            use tauri_plugin_store::StoreExt;
+            
+            let store = app.store("settings.json")?;
+            let save_location: Option<String> = store
+                .get("saveLocation")
+                .and_then(|v| v.as_str().map(|s| s.to_string()));
+            
+            let output_dir = if let Some(location) = save_location {
+                // Expand ~ to home directory
+                if location.starts_with("~/") {
+                    let home = dirs::home_dir().expect("Failed to get home directory");
+                    home.join(&location[2..])
+                } else {
+                    PathBuf::from(location)
+                }
+            } else {
+                // Default location
+                let home = dirs::home_dir().expect("Failed to get home directory");
+                home.join("Movies").join("FlowScriber")
+            };
+            
+            std::fs::create_dir_all(&output_dir)?;
+            
+            app.manage(AppState {
+                session_manager: Mutex::new(SessionManager::new(output_dir)),
+            });
+            
+            Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             commands::session::start_session,

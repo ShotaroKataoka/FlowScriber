@@ -32,8 +32,8 @@
   - [x] start_with_settings()を実装
   - [x] quality → bitrate マッピング
 
-- [ ] lib.rsを更新
-  - [ ] setup()でsaveLocationを読み込み
+- [x] lib.rsを更新
+  - [x] setup()でsaveLocationを読み込み
   - [x] AppStateからrecorder, click_detectorを削除
   - [x] invoke_handlerから古いコマンドを削除
 
