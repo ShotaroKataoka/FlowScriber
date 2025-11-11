@@ -57,7 +57,6 @@ export const createCommands = (
     id: 'start',
     label: 'Start New Recording',
     icon: Circle,
-    shortcut: '⌘N',
     context: 'empty',
     action: onStartRecording,
   },
@@ -65,7 +64,6 @@ export const createCommands = (
     id: 'search',
     label: 'Search Projects',
     icon: Search,
-    shortcut: '⌘F',
     context: 'empty',
     action: () => {
       // Focus search input in EmptyState
@@ -99,7 +97,6 @@ export const createCommands = (
     id: 'export',
     label: 'Export to PowerPoint',
     icon: Download,
-    shortcut: '⌘E',
     context: 'timeline',
     action: onExport,
   },
