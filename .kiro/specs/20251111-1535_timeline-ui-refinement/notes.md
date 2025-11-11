@@ -138,5 +138,25 @@ sktokさんからのフィードバックを受けて、全ボタンのコント
 
 これでadjust系ボタンと統一されたデザイン言語になりました。
 
+### [2025-11-11 15:48] トースト位置を右上に変更
+
+sktokさんの提案で、トーストを右上に配置しました。
+
+**変更内容**:
+- 位置: `bottom-8 right-8` → `top-6 right-6`
+- ヘッダーの右上（プロジェクト名がtruncateされるので空いている）
+- Frame Listと被らない位置
+
+**デザイン改善**:
+- `rounded-lg` → `rounded-xl` (より丸く)
+- `shadow-lg` → `shadow-[0_8px_32px_rgba(0,0,0,0.4)]` (より深い影)
+- `glass-card` → `backdrop-blur-xl` (グラスモーフィズム強化)
+- アニメーション: `animate-slide-up` → `animate-in slide-in-from-right-5 fade-in` (右からスライドイン)
+
+**配置理由**:
+- 世界標準（GitHub, Figma, Vercel等）
+- 作業エリアを邪魔しない
+- ヘッダーと視覚的に統一
+
 ---
 **Created**: 2025-11-11

@@ -27,7 +27,19 @@ export default function Toast({ message, type = 'success', onClose, duration = 3
   };
 
   return (
-    <div className={`fixed bottom-8 right-8 glass-card ${colors[type]} border px-6 py-4 rounded-lg shadow-lg animate-slide-up flex items-center gap-3 z-50`}>
+    <div className={`
+      fixed top-6 right-6
+      ${colors[type]}
+      border
+      px-6 py-4
+      rounded-xl
+      shadow-[0_8px_32px_rgba(0,0,0,0.4)]
+      backdrop-blur-xl
+      flex items-center gap-3
+      z-50
+      animate-in slide-in-from-right-5 fade-in
+      duration-300
+    `}>
       {icons[type]}
       <span className="text-text-primary font-medium">{message}</span>
     </div>
