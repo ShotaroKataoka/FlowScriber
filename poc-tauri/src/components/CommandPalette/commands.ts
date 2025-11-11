@@ -7,8 +7,7 @@ import {
   Play,
   Trash2,
   ArrowDown,
-  ArrowUp,
-  HelpCircle
+  ArrowUp
 } from 'lucide-react';
 
 export type Screen = 'empty' | 'recording' | 'timeline';
@@ -31,8 +30,7 @@ export const createCommands = (
   onDeleteFrame: () => void,
   onNextFrame: () => void,
   onPrevFrame: () => void,
-  onOpenSettings: () => void,
-  onOpenHelp: () => void
+  onOpenSettings: () => void
 ): CommandItem[] => [
   // Global commands
   {
@@ -42,14 +40,6 @@ export const createCommands = (
     shortcut: '⌘,',
     context: 'global',
     action: onOpenSettings,
-  },
-  {
-    id: 'help',
-    label: 'Help & Shortcuts',
-    icon: HelpCircle,
-    shortcut: '⌘/',
-    context: 'global',
-    action: onOpenHelp,
   },
   
   // Empty state
