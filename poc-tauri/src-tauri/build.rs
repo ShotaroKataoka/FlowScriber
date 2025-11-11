@@ -16,6 +16,7 @@ fn main() {
         let status = Command::new("swiftc")
             .args(&[
                 "-emit-library",
+                "-parse-as-library",  // ✅ Required for @_cdecl export
                 "-o", lib_path.to_str().unwrap(),
                 "src/swift/ScreenRecorder.swift",
                 "src/swift/ScreenRecorderBridge.swift",
@@ -43,5 +44,6 @@ fn main() {
         println!("cargo:rustc-link-lib=framework=CoreVideo");
     }
 }
+
 
 

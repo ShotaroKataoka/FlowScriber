@@ -447,5 +447,56 @@ session_id/
 
 **次のステップ**: Swiftリンク問題の解決
 
+### [2025-11-11 10:08] 解決策発見 ✅
+
+**問題の原因**:
+1. @_cdecl関数が`public`でない
+2. `-parse-as-library`フラグが不足
+
+**解決策**:
+```swift
+// ✅ publicを追加
+@_cdecl("swift_recorder_create")
+public func swift_recorder_create(...) -> UnsafeMutableRawPointer? {
+```
+
+```bash
+# ✅ -parse-as-libraryを追加
+swiftc -emit-library -parse-as-library -o lib.dylib file.swift
+```
+
+**参考**:
+- https://christiantietze.de/posts/2025/04/calling-swift-library-functions-from-c/
+- @_cdecl + public + -parse-as-library が必須
+
+**次のステップ**: 実装修正
+
+### [2025-11-11 10:10] Phase 3.4: 統合完了 ✅
+
+**解決した問題**:
+- @_cdecl関数にpublic追加
+- -parse-as-libraryフラグ追加
+
+**ビルド結果**:
+```bash
+$ nm -gU libscreenrecorder.dylib | grep swift_recorder
+_swift_recorder_create
+_swift_recorder_destroy
+_swift_recorder_start
+_swift_recorder_stop
+```
+
+✅ **ビルド成功**: 54.06s
+
+**実装内容**:
+- recorder.rs → recorder_legacy.rsリネーム
+- 新しいrecorder.rsをラッパーとして作成
+- MacOSRecorderにSend + Sync実装
+- Swiftライブラリのリンク成功
+
+**所要時間**: 約1.5時間（調査含む）
+
+**次のステップ**: Phase 4 テスト
+
 ---
 **Created**: 2025-11-11

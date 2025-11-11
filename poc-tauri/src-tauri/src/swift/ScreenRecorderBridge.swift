@@ -1,7 +1,7 @@
 import Foundation
 
 @_cdecl("swift_recorder_create")
-func swift_recorder_create(outputPath: UnsafePointer<CChar>, width: Int32, height: Int32, fps: Int32) -> UnsafeMutableRawPointer? {
+public func swift_recorder_create(outputPath: UnsafePointer<CChar>, width: Int32, height: Int32, fps: Int32) -> UnsafeMutableRawPointer? {
     if #available(macOS 12.3, *) {
         let path = String(cString: outputPath)
         guard let recorder = try? ScreenRecorder(outputPath: path, width: Int(width), height: Int(height), fps: Int(fps)) else {
@@ -13,7 +13,7 @@ func swift_recorder_create(outputPath: UnsafePointer<CChar>, width: Int32, heigh
 }
 
 @_cdecl("swift_recorder_start")
-func swift_recorder_start(handle: UnsafeMutableRawPointer) -> Bool {
+public func swift_recorder_start(handle: UnsafeMutableRawPointer) -> Bool {
     if #available(macOS 12.3, *) {
         let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
         
@@ -38,7 +38,7 @@ func swift_recorder_start(handle: UnsafeMutableRawPointer) -> Bool {
 }
 
 @_cdecl("swift_recorder_stop")
-func swift_recorder_stop(handle: UnsafeMutableRawPointer) -> Bool {
+public func swift_recorder_stop(handle: UnsafeMutableRawPointer) -> Bool {
     if #available(macOS 12.3, *) {
         let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
         
@@ -63,9 +63,10 @@ func swift_recorder_stop(handle: UnsafeMutableRawPointer) -> Bool {
 }
 
 @_cdecl("swift_recorder_destroy")
-func swift_recorder_destroy(handle: UnsafeMutableRawPointer) {
+public func swift_recorder_destroy(handle: UnsafeMutableRawPointer) {
     if #available(macOS 12.3, *) {
         Unmanaged<AnyObject>.fromOpaque(handle).release()
     }
 }
+
 

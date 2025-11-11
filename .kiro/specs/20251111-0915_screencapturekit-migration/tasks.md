@@ -108,9 +108,13 @@
 - [x] Test compilation ✅
 
 ### 3.4 Integration
-- [ ] 既存recorder.rs置き換え
-- [ ] commands更新
-- [ ] エラーハンドリング統合
+- [x] 既存recorder.rs置き換え
+- [x] commands更新
+- [x] エラーハンドリング統合
+- [x] Swiftリンク問題解決 ✅
+  - [x] @_cdecl関数にpublic追加
+  - [x] -parse-as-libraryフラグ追加
+  - [x] ビルド成功確認
 
 ---
 
