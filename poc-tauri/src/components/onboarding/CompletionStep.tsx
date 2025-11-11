@@ -17,7 +17,7 @@ export default function CompletionStep({ onComplete }: CompletionStepProps) {
   return (
     <div className="onboarding-step">
       <div className="checkmark-container">
-        <svg viewBox="0 0 100 100" className="checkmark-svg">
+        <svg viewBox="-10 -10 120 120" className="checkmark-svg">
           <circle 
             cx="50" 
             cy="50" 

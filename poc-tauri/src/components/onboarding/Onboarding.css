@@ -501,19 +501,16 @@
 
 /* Completion Step with celebration feel */
 .checkmark-container {
-  width: 120px;
-  height: 120px;
+  width: 140px;
+  height: 140px;
   margin: var(--space-lg) 0;
   filter: drop-shadow(0 8px 24px rgba(255, 153, 0, 0.4));
-  /* Ensure no clipping during scale animation */
-  padding: 20px;
-  margin-left: -20px;
-  margin-right: -20px;
 }
 
 .checkmark-svg {
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
 .checkmark-circle {
