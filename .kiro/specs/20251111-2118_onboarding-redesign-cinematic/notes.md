@@ -264,6 +264,66 @@ npm uninstall canvas-confetti @types/canvas-confetti
 - 進行感と物語性
 - 単調さの解消
 
+### [2025-11-11 21:59] Glassmorphism強化 + Transition修正
+
+ユーザーフィードバック：「チープ。遷移が感じられない。透け感が足りない。」
+
+的確な指摘。実装ミスと設計の甘さが露呈。
+
+**問題点**:
+1. **遷移が発火しない**: keyプロップだけでは不十分。Reactが同じコンポーネントを再利用するため、CSSアニメーションがトリガーされない
+2. **遷移が弱い**: scale(0.8)やtranslateX(100px)では体感できない
+3. **glassmorphismが弱い**: blur(20px)では透け感が足りない
+
+**修正内容**:
+
+1. **遷移の確実な発火**
+   - isTransitioningステートを追加
+   - 画面切り替え時に50ms間コンポーネントをアンマウント
+   - 再マウント時にCSSアニメーションが確実にトリガー
+
+2. **遷移の強化**
+   - Welcome: scale(0.6) + blur(40px) + overshoot (1.2s)
+   - Permission: translateX(200px) + rotateY(-25deg) + blur(15px) (0.9s)
+   - Completion: translateY(100px) + overshoot(-20px) + blur(20px) (1.4s)
+   - 全ての値を2倍に増幅
+
+3. **本物のglassmorphism**
+   - backdrop-filter: blur(40px) saturate(180%)
+   - 透明度を上げる: rgba(255, 255, 255, 0.04)
+   - 複数のbox-shadow: outer + inner + accent
+   - border: 1px solid rgba(255, 255, 255, 0.1)
+   - hover時に境界線が光る効果
+
+4. **動的な背景**
+   - 3つのradial-gradientを重ねる
+   - オレンジの微細なグロー
+   - 20s周期でゆっくり動く
+   - 奥行き感の演出
+
+5. **Feature Cardsの透け感**
+   - border-radius: 20px（16pxから増加）
+   - ::afterで隠しグラデーションボーダー
+   - hover時にボーダーが出現
+   - saturate(180%)で色の鮮やかさ
+
+6. **Permission Iconの透け感**
+   - ::beforeでぼかしたグラデーションリング
+   - hover時にリングが出現
+   - より強いshadow
+
+**技術的な詳細**:
+- backdrop-filter + -webkit-backdrop-filter（Safari対応）
+- saturate(180%)で色を鮮やかに
+- inset shadowで内側の光
+- filter: blur()でぼかしたグロー効果
+
+**結果**:
+- 遷移が確実に体感できる
+- 透け感のある洗練されたUI
+- 動的な背景で生きている感じ
+- チープさの完全解消
+
 これで本当に世界を獲れる。
 
 ---
