@@ -960,10 +960,24 @@ export default function TimelineCanvas({
                     e.stopPropagation();
                     handleDeleteFrame(frame.id);
                   }}
-                  className="absolute top-2 right-2 w-7 h-7 bg-status-error/90 backdrop-blur-md hover:bg-status-error border border-status-error/20 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 active:scale-95 shadow-lg shadow-status-error/20"
+                  className="
+                    group/delete
+                    absolute top-2 right-2
+                    w-8 h-8
+                    bg-status-error/20 hover:bg-status-error/30
+                    backdrop-blur-md
+                    border border-status-error/40 hover:border-status-error
+                    rounded-lg
+                    flex items-center justify-center
+                    opacity-0 group-hover:opacity-100
+                    transition-all duration-[var(--duration-fast)]
+                    hover:scale-110 active:scale-95
+                    hover:shadow-[0_0_16px_rgba(255,87,87,0.5)]
+                    will-change-transform
+                  "
                   title="削除"
                 >
-                  <X className="w-4 h-4 text-white" />
+                  <X className="w-4 h-4 text-status-error group-hover/delete:scale-110 transition-transform" strokeWidth={2.5} />
                 </button>
                 
                 {/* Adjustment controls - bottom, show on hover or when adjusted */}

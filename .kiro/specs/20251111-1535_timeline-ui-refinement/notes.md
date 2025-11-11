@@ -122,5 +122,21 @@ sktokさんからのフィードバックを受けて、全ボタンのコント
 
 **次のステップ**: 動作確認
 
+### [2025-11-11 15:45] 削除ボタンの洗練化
+
+削除ボタンも他のボタンと同じクオリティラインに引き上げました。
+
+**削除ボタンの改善**:
+- サイズ拡大（w-7 h-7 → w-8 h-8）
+- 背景を半透明に（bg-status-error/90 → bg-status-error/20）
+- ホバー時の背景強化（hover:bg-status-error → hover:bg-status-error/30）
+- ボーダー強化（border-status-error/20 → border-status-error/40, hover:border-status-error）
+- アイコン色を赤に（text-white → text-status-error）
+- Xアイコンのスケールアニメーション（group-hover/delete:scale-110）
+- グローシャドウ強化（shadow-lg shadow-status-error/20 → hover:shadow-[0_0_16px_rgba(255,87,87,0.5)]）
+- strokeWidth追加（2.5）
+
+これでadjust系ボタンと統一されたデザイン言語になりました。
+
 ---
 **Created**: 2025-11-11
