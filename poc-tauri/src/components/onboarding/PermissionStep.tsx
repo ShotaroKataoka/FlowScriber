@@ -1,6 +1,7 @@
 import { Monitor, MousePointer, Keyboard, Check, ArrowRight } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import confetti from 'canvas-confetti';
 import Button from '../common/Button';
 
 type PermissionType = 'screen_recording' | 'accessibility' | 'input_monitoring';
@@ -40,8 +41,46 @@ const permissionConfig = {
 
 export default function PermissionStep({ type, granted, onCheck }: PermissionStepProps) {
   const [isRequesting, setIsRequesting] = useState(false);
+  const [justGranted, setJustGranted] = useState(false);
   const config = permissionConfig[type];
   const Icon = config.icon;
+
+  // Confetti celebration when permission is granted
+  useEffect(() => {
+    if (granted && !justGranted) {
+      setJustGranted(true);
+      
+      // Confetti animation
+      const duration = 2000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10000 };
+
+      function randomInRange(min: number, max: number) {
+        return Math.random() * (max - min) + min;
+      }
+
+      const interval: any = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+
+        if (timeLeft <= 0) {
+          return clearInterval(interval);
+        }
+
+        const particleCount = 50 * (timeLeft / duration);
+        
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
+        });
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
+        });
+      }, 250);
+    }
+  }, [granted, justGranted]);
 
   const handleRequest = async () => {
     setIsRequesting(true);
@@ -67,7 +106,7 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
   if (granted) {
     return (
       <div className="onboarding-step fade-in">
-        <div className="permission-granted-icon">
+        <div className="permission-granted-icon bounce-in">
           <Check size={64} className="text-green-500" />
         </div>
         
@@ -82,7 +121,7 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
 
   return (
     <div className="onboarding-step fade-in">
-      <div className="permission-icon-large">
+      <div className="permission-icon-large hover-float">
         <Icon size={64} strokeWidth={1.5} />
       </div>
       
@@ -93,12 +132,12 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
       </p>
       
       <div className="permission-details">
-        <div className="detail-section">
+        <div className="detail-section slide-in-left">
           <div className="detail-label">Why we need this</div>
           <div className="detail-text">{config.why}</div>
         </div>
         
-        <div className="detail-section">
+        <div className="detail-section slide-in-right">
           <div className="detail-label">How it works</div>
           <div className="detail-text">{config.example}</div>
         </div>
@@ -106,18 +145,23 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
       
       <Button
         onClick={handleRequest}
-        className="step-button-large"
+        className="step-button-large button-3d"
         disabled={isRequesting}
       >
-        {isRequesting ? 'Waiting for permission...' : (
+        {isRequesting ? (
           <>
-            Open System Preferences <ArrowRight size={20} />
+            <span className="pulse-dot"></span>
+            Waiting for permission...
+          </>
+        ) : (
+          <>
+            Open System Preferences <ArrowRight size={20} className="arrow-slide" />
           </>
         )}
       </Button>
       
       {isRequesting && (
-        <p className="step-hint">
+        <p className="step-hint fade-in-delayed">
           Please grant permission in System Preferences, then return here
         </p>
       )}
