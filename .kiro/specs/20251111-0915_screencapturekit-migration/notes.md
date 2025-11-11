@@ -315,5 +315,27 @@ WindowsRecorder (scap crate or Windows API)
 
 **次のステップ**: Rust FFI実装
 
+### [2025-11-11 09:46] Phase 3.2-3.3: Rust FFI + Build System完了 ✅
+
+**作成ファイル**:
+1. `recorder_trait.rs` - Platform-independent trait
+2. `recorder_macos.rs` - macOS implementation with FFI
+3. `build.rs` - Swift compilation + framework linking
+
+**実装内容**:
+- extern "C" FFI bindings
+- MacOSRecorder struct (trait implementation)
+- Platform selection (#[cfg(target_os = "macos")])
+- Swift compilation in build.rs
+- Framework linking (AVFoundation, ScreenCaptureKit)
+
+**ビルド結果**:
+- ✅ Swift compilation successful
+- ✅ Rust compilation successful
+- ✅ Framework linking successful
+- ⚠️ Warnings: unused code (既存recorder.rs)
+
+**次のステップ**: Phase 3.4 Integration (既存recorder.rs置き換え)
+
 ---
 **Created**: 2025-11-11

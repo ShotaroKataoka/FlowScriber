@@ -90,20 +90,21 @@
   - [x] Error handling
 
 ### 3.2 Rust FFI（macOS）
-- [ ] recorder_macos.rs作成
-  - [ ] extern "C" declarations
-  - [ ] MacOSRecorder struct
-  - [ ] trait ScreenRecorder implementation
-- [ ] Platform selection (mod.rs)
-  - [ ] #[cfg(target_os = "macos")]
-  - [ ] type PlatformRecorder
+- [x] recorder_macos.rs作成
+  - [x] extern "C" declarations
+  - [x] MacOSRecorder struct
+  - [x] trait ScreenRecorder implementation
+- [x] Platform selection (mod.rs)
+  - [x] #[cfg(target_os = "macos")]
+  - [x] type PlatformRecorder
 
 ### 3.3 Build System
-- [ ] build.rs作成
-  - [ ] Swift compilation
-  - [ ] Framework linking
-- [ ] Cargo.toml更新
-  - [ ] Platform-specific dependencies
+- [x] build.rs作成
+  - [x] Swift compilation
+  - [x] Framework linking
+- [x] Cargo.toml更新
+  - [x] Platform-specific dependencies
+- [x] Test compilation ✅
 
 ### 3.4 Integration
 - [ ] 既存recorder.rs置き換え

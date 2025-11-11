@@ -11,13 +11,43 @@ impl VideoProcessor {
         Self { session_dir }
     }
 
+    fn get_ffmpeg_path(&self) -> String {
+        // Try bundled ffmpeg first
+        if let Ok(exe_dir) = std::env::current_exe() {
+            if let Some(parent) = exe_dir.parent() {
+                let bundled_ffmpeg = parent.join("../Resources/ffmpeg");
+                if bundled_ffmpeg.exists() {
+                    return bundled_ffmpeg.to_string_lossy().to_string();
+                }
+            }
+        }
+        
+        // Fallback to system ffmpeg
+        "ffmpeg".to_string()
+    }
+
+    fn get_ffprobe_path(&self) -> String {
+        // Try bundled ffprobe first
+        if let Ok(exe_dir) = std::env::current_exe() {
+            if let Some(parent) = exe_dir.parent() {
+                let bundled_ffprobe = parent.join("../Resources/ffprobe");
+                if bundled_ffprobe.exists() {
+                    return bundled_ffprobe.to_string_lossy().to_string();
+                }
+            }
+        }
+        
+        // Fallback to system ffprobe
+        "ffprobe".to_string()
+    }
+
     /// フレーム抽出（相対時刻ベース）
     pub fn extract_frame(&self, video_path: &Path, relative_time: f64) -> Result<PathBuf> {
         let thumbnails_dir = self.session_dir.join("flowscriber").join("thumbnails");
         std::fs::create_dir_all(&thumbnails_dir)?;
 
         // Get video duration
-        let duration_output = std::process::Command::new("ffprobe")
+        let duration_output = std::process::Command::new(self.get_ffprobe_path())
             .args(&[
                 "-v", "error",
                 "-show_entries", "format=duration",
@@ -44,7 +74,7 @@ impl VideoProcessor {
 
         // ffmpegで指定時刻のフレームを抽出（最高品質）
         // Note: -ss を -i の後に置くことで正確なシークが可能
-        let output = std::process::Command::new("ffmpeg")
+        let output = std::process::Command::new(self.get_ffmpeg_path())
             .args(&[
                 "-i",
                 video_path.to_str().unwrap(),
@@ -102,7 +132,7 @@ impl VideoProcessor {
         println!("Generating thumbnail from {:?}", frame_path);
 
         // ffmpegでリサイズ
-        let output = std::process::Command::new("ffmpeg")
+        let output = std::process::Command::new(self.get_ffmpeg_path())
             .args(&[
                 "-i",
                 frame_path.to_str().unwrap(),

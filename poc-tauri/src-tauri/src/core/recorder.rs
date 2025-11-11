@@ -40,8 +40,12 @@ impl ScreenRecorder {
         // Fixed filename: recording.mp4
         let file_path = self.output_dir.join("recording.mp4");
 
+        // Get ffmpeg path (bundled or system)
+        let ffmpeg_path = self.get_ffmpeg_path();
+        println!("Using ffmpeg at: {}", ffmpeg_path);
+
         // ffmpegコマンドで録画開始
-        let child = Command::new("ffmpeg")
+        let child = Command::new(&ffmpeg_path)
             .args([
                 "-f", "avfoundation",
                 "-i", "1",  // 画面キャプチャ（1 = プライマリディスプレイ）
@@ -53,7 +57,7 @@ impl ScreenRecorder {
             ])
             .stdin(std::process::Stdio::piped())  // stdinをパイプに設定
             .spawn()
-            .context("Failed to start ffmpeg")?;
+            .context(format!("Failed to start ffmpeg at: {}", ffmpeg_path))?;
 
         // 開始時刻を記録
         let start_time = SystemTime::now()
@@ -159,6 +163,25 @@ impl ScreenRecorder {
 
     pub fn is_recording(&self) -> bool {
         matches!(self.state, RecordingState::Recording { .. })
+    }
+
+    fn get_ffmpeg_path(&self) -> String {
+        // Try bundled ffmpeg first
+        if let Ok(exe_dir) = std::env::current_exe() {
+            println!("Executable dir: {:?}", exe_dir);
+            if let Some(parent) = exe_dir.parent() {
+                let bundled_ffmpeg = parent.join("../Resources/ffmpeg");
+                println!("Checking bundled ffmpeg at: {:?}", bundled_ffmpeg);
+                if bundled_ffmpeg.exists() {
+                    println!("Found bundled ffmpeg!");
+                    return bundled_ffmpeg.to_string_lossy().to_string();
+                }
+            }
+        }
+        
+        println!("Using system ffmpeg");
+        // Fallback to system ffmpeg
+        "ffmpeg".to_string()
     }
 
     fn generate_filename(&self) -> String {
