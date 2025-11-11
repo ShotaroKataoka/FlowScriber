@@ -2,9 +2,10 @@ import Button from '../common/Button';
 
 interface CompletionStepProps {
   onComplete: () => void;
+  onCelebrate?: () => void;
 }
 
-export default function CompletionStep({ onComplete }: CompletionStepProps) {
+export default function CompletionStep({ onComplete, onCelebrate }: CompletionStepProps) {
   return (
     <div className="onboarding-step fade-in">
       <div className="step-icon-large celebration">
@@ -50,7 +51,10 @@ export default function CompletionStep({ onComplete }: CompletionStepProps) {
       </div>
       
       <Button
-        onClick={onComplete}
+        onClick={() => {
+          onCelebrate?.();
+          setTimeout(onComplete, 500);
+        }}
         className="step-button-large"
       >
         Start Creating →

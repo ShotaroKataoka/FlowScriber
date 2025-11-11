@@ -8,6 +8,7 @@ type PermissionType = 'screen_recording' | 'accessibility' | 'input_monitoring';
 interface PermissionStepProps {
   type: PermissionType;
   onNext: () => void;
+  onCelebrate?: () => void;
 }
 
 const permissionConfig = {
@@ -31,7 +32,7 @@ const permissionConfig = {
   },
 };
 
-export default function PermissionStep({ type, onNext }: PermissionStepProps) {
+export default function PermissionStep({ type, onNext, onCelebrate }: PermissionStepProps) {
   const [isOpening, setIsOpening] = useState(false);
   const config = permissionConfig[type];
   const Icon = config.icon;
@@ -75,7 +76,10 @@ export default function PermissionStep({ type, onNext }: PermissionStepProps) {
       </div>
       
       <Button
-        onClick={onNext}
+        onClick={() => {
+          onCelebrate?.();
+          setTimeout(onNext, 300);
+        }}
         className="step-button-large button-3d"
       >
         I've enabled the permission →
