@@ -64,7 +64,8 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   // Auto-advance to completion when all permissions are granted
   useEffect(() => {
     if (step === 1 && permissions.screen_recording && permissions.accessibility && permissions.input_monitoring) {
-      setTimeout(() => setStep(2), 1000);
+      // Show success message for 1.5 seconds before transitioning
+      setTimeout(() => setStep(2), 1500);
     }
   }, [step, permissions]);
 

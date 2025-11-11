@@ -1,4 +1,5 @@
-import { Monitor, MousePointer, Keyboard, Check, AlertCircle } from 'lucide-react';
+import { Monitor, MousePointer, Keyboard, Check, AlertCircle, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import Button from '../common/Button';
 
 interface PermissionsStatus {
@@ -18,18 +19,21 @@ interface PermissionItemProps {
   title: string;
   description: string;
   granted: boolean;
+  checking: boolean;
 }
 
-function PermissionItem({ icon, title, description, granted }: PermissionItemProps) {
+function PermissionItem({ icon, title, description, granted, checking }: PermissionItemProps) {
   return (
-    <div className={`permission-item ${granted ? 'granted' : ''}`}>
+    <div className={`permission-item ${granted ? 'granted' : ''} ${checking ? 'checking' : ''}`}>
       <div className="permission-icon">{icon}</div>
       <div className="permission-content">
         <div className="permission-title">{title}</div>
         <div className="permission-description">{description}</div>
       </div>
       <div className="permission-status">
-        {granted ? (
+        {checking ? (
+          <Loader2 size={24} className="text-purple-500 animate-spin" />
+        ) : granted ? (
           <Check size={24} className="text-green-500" />
         ) : (
           <AlertCircle size={24} className="text-gray-400" />
@@ -40,7 +44,48 @@ function PermissionItem({ icon, title, description, granted }: PermissionItemPro
 }
 
 export default function PermissionsStep({ permissions, onRequest, onCheck }: PermissionsStepProps) {
+  const [checkingIndex, setCheckingIndex] = useState(-1);
+  const [hasStartedChecking, setHasStartedChecking] = useState(false);
+
   const allGranted = permissions.screen_recording && permissions.accessibility && permissions.input_monitoring;
+
+  // Sequential checking animation
+  useEffect(() => {
+    if (!hasStartedChecking) return;
+
+    const checkSequence = async () => {
+      // Check screen recording
+      setCheckingIndex(0);
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      if (!permissions.screen_recording) {
+        setCheckingIndex(-1);
+        return;
+      }
+
+      // Check accessibility
+      setCheckingIndex(1);
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      if (!permissions.accessibility) {
+        setCheckingIndex(-1);
+        return;
+      }
+
+      // Check input monitoring
+      setCheckingIndex(2);
+      await new Promise(resolve => setTimeout(resolve, 800));
+      
+      setCheckingIndex(-1);
+    };
+
+    checkSequence();
+  }, [hasStartedChecking, permissions]);
+
+  const handleRequest = () => {
+    setHasStartedChecking(true);
+    onRequest();
+  };
 
   return (
     <div className="onboarding-step fade-in">
@@ -58,6 +103,7 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
           title="Screen Recording"
           description="Record your screen to create tutorials"
           granted={permissions.screen_recording}
+          checking={checkingIndex === 0}
         />
         
         <PermissionItem
@@ -65,6 +111,7 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
           title="Accessibility"
           description="Detect clicks to capture key moments"
           granted={permissions.accessibility}
+          checking={checkingIndex === 1}
         />
         
         <PermissionItem
@@ -72,31 +119,41 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
           title="Input Monitoring"
           description="Use keyboard shortcuts (Cmd+K)"
           granted={permissions.input_monitoring}
+          checking={checkingIndex === 2}
         />
       </div>
       
-      {!allGranted && (
+      {!allGranted && hasStartedChecking && (
         <div className="permission-hint">
           <AlertCircle size={16} />
-          <span>After granting permissions, they will be automatically detected</span>
+          <span>Checking permissions... Please grant them in System Preferences</span>
+        </div>
+      )}
+      
+      {allGranted && (
+        <div className="permission-success">
+          <Check size={20} />
+          <span>All permissions granted! Proceeding...</span>
         </div>
       )}
       
       <div className="step-actions">
         <Button
-          onClick={onRequest}
+          onClick={handleRequest}
           className="step-button"
           disabled={allGranted}
         >
-          {allGranted ? 'All Permissions Granted' : 'Open System Preferences'}
+          {allGranted ? 'All Permissions Granted ✓' : 'Open System Preferences'}
         </Button>
         
-        <button
-          onClick={onCheck}
-          className="text-button"
-        >
-          Check Again
-        </button>
+        {hasStartedChecking && !allGranted && (
+          <button
+            onClick={onCheck}
+            className="text-button"
+          >
+            Check Again
+          </button>
+        )}
       </div>
     </div>
   );
