@@ -78,26 +78,87 @@
   width: 100%;
 }
 
-/* Step Base with premium entrance */
+/* Step Base */
 .onboarding-step {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   width: 100%;
-  animation: premiumEntrance 0.8s var(--ease-smooth);
 }
 
-@keyframes premiumEntrance {
+/* Directional Transitions */
+
+/* Welcome: Zoom in from center */
+.transition-zoom .onboarding-step {
+  animation: zoomIn 1s var(--ease-smooth);
+}
+
+@keyframes zoomIn {
   0% {
     opacity: 0;
-    transform: translateY(30px) scale(0.96);
+    transform: scale(0.8);
+    filter: blur(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Permission: Slide from right (forward flow) */
+.transition-slide .onboarding-step {
+  animation: slideFromRight 0.7s var(--ease-smooth);
+}
+
+@keyframes slideFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(100px) rotateY(-15deg);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotateY(0);
+    filter: blur(0);
+  }
+}
+
+/* Completion: Ascend with celebration */
+.transition-ascend .onboarding-step {
+  animation: ascend 1s var(--ease-bounce);
+}
+
+@keyframes ascend {
+  0% {
+    opacity: 0;
+    transform: translateY(60px) scale(0.9);
     filter: blur(10px);
+  }
+  60% {
+    transform: translateY(-10px) scale(1.02);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
     filter: blur(0);
+  }
+}
+
+/* Skip: Fast fade (when skipping to completion) */
+.transition-skip .onboarding-step {
+  animation: fastFade 0.4s var(--ease-smooth);
+}
+
+@keyframes fastFade {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 

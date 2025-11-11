@@ -220,6 +220,50 @@ npm uninstall canvas-confetti @types/canvas-confetti
 - 細部まで計算された美しさ
 - ユーザーが「魔法のような」と感じる体験
 
+### [2025-11-11 21:55] Directional Transitions追加
+
+ユーザーフィードバック：「5画面が単調に出てきて飽きる。フローに合わせたトランジションが必要。」
+
+的確な指摘。全画面が同じfadeIn + translateYでは物語がない。
+
+**実装した方向性のある遷移**:
+
+1. **Welcome (Step 0): Zoom In**
+   - 中央からズーム + blur
+   - 「始まり」の感覚
+   - scale(0.8) → scale(1)
+   - 1s duration
+
+2. **Permission (Steps 1-3): Slide from Right**
+   - 右から左へスライド（進む感じ）
+   - rotateY(-15deg)で3D効果
+   - translateX(100px) → translateX(0)
+   - 0.7s duration（テンポよく）
+
+3. **Completion (Step 4): Ascend**
+   - 下から上に飛んでいく
+   - 完了の高揚感
+   - translateY(60px) → translateY(-10px) → translateY(0)
+   - Bounce easingで弾む感じ
+   - 1s duration
+
+4. **Skip: Fast Fade**
+   - スキップ時は素早く
+   - シンプルなfade + scale
+   - 0.4s duration
+
+**実装の工夫**:
+- Onboarding.tsxでstepとdirectionを管理
+- keyプロップでコンポーネント再マウント
+- CSSクラスで遷移を切り替え（transition-zoom, transition-slide, transition-ascend, transition-skip）
+- 各遷移に最適なeasingとduration
+
+**結果**:
+- 5画面それぞれに個性
+- フローが視覚的に理解できる
+- 進行感と物語性
+- 単調さの解消
+
 これで本当に世界を獲れる。
 
 ---
