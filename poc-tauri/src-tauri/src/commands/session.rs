@@ -12,12 +12,10 @@ pub struct SessionStatus {
 
 #[tauri::command]
 pub async fn start_session(
-    frame_rate: u32,
-    quality: String,
     state: State<'_, AppState>
 ) -> Result<SessionId, String> {
     let mut manager = state.session_manager.lock().unwrap();
-    manager.start_with_settings(frame_rate, &quality)
+    manager.start()
         .map_err(|e| e.to_string())
 }
 

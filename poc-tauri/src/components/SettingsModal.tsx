@@ -5,14 +5,10 @@ import { open } from '@tauri-apps/plugin-dialog';
 import { loadSettings, saveSettings as saveSettingsToStore } from '../utils/store';
 
 interface Settings {
-  frameRate: 30 | 60 | 120;
-  quality: 'high' | 'medium' | 'low';
   saveLocation: string;
 }
 
 const defaultSettings: Settings = {
-  frameRate: 60,
-  quality: 'high',
   saveLocation: '~/Movies/FlowScriber',
 };
 
@@ -32,8 +28,6 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
     if (isOpen) {
       loadSettings().then(stored => {
         setSettings({
-          frameRate: stored.frameRate,
-          quality: stored.quality,
           saveLocation: stored.saveLocation,
         });
         setIsLoading(false);
@@ -52,14 +46,6 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
     // Show saved feedback
     setShowSaved(true);
     setTimeout(() => setShowSaved(false), 2000);
-  };
-
-  const handleFrameRateChange = (frameRate: 30 | 60 | 120) => {
-    saveSettings({ ...settings, frameRate });
-  };
-
-  const handleQualityChange = (quality: 'high' | 'medium' | 'low') => {
-    saveSettings({ ...settings, quality });
   };
 
   const handleChangeSaveLocation = async () => {
@@ -170,83 +156,6 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
 
           {/* Content */}
           <div className="p-8 overflow-y-auto space-y-8">
-            {/* Recording Section */}
-            <div>
-              <SectionHeader title="Recording" />
-              
-              <div className="space-y-6">
-                {/* Frame Rate */}
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-text-primary">
-                    Frame Rate
-                  </label>
-                  
-                  <div className="flex gap-3">
-                    {([30, 60, 120] as const).map(fps => (
-                      <button
-                        key={fps}
-                        onClick={() => handleFrameRateChange(fps)}
-                        className={`
-                          group
-                          flex-1 px-4 py-3
-                          rounded-xl
-                          border-2
-                          font-medium text-sm
-                          transition-all duration-[var(--duration-fast)]
-                          will-change-transform
-                          ${settings.frameRate === fps
-                            ? 'border-accent bg-accent/10 text-accent scale-105 shadow-[0_0_24px_rgba(255,153,0,0.3)]'
-                            : 'border-white/10 bg-white/5 text-text-secondary hover:border-accent/30 hover:bg-white/10 hover:scale-105 hover:shadow-[0_0_16px_rgba(255,153,0,0.1)]'
-                          }
-                        `}
-                      >
-                        {fps} fps
-                      </button>
-                    ))}
-                  </div>
-                  
-                  <p className="text-xs text-text-tertiary">
-                    Higher frame rate = smoother video
-                  </p>
-                </div>
-
-                {/* Quality */}
-                <div className="space-y-3">
-                  <label className="text-sm font-medium text-text-primary">
-                    Quality
-                  </label>
-                  
-                  <div className="flex gap-3">
-                    {(['high', 'medium', 'low'] as const).map(quality => (
-                      <button
-                        key={quality}
-                        onClick={() => handleQualityChange(quality)}
-                        className={`
-                          group
-                          flex-1 px-4 py-3
-                          rounded-xl
-                          border-2
-                          font-medium text-sm
-                          transition-all duration-[var(--duration-fast)]
-                          will-change-transform
-                          ${settings.quality === quality
-                            ? 'border-accent bg-accent/10 text-accent scale-105 shadow-[0_0_24px_rgba(255,153,0,0.3)]'
-                            : 'border-white/10 bg-white/5 text-text-secondary hover:border-accent/30 hover:bg-white/10 hover:scale-105 hover:shadow-[0_0_16px_rgba(255,153,0,0.1)]'
-                          }
-                        `}
-                      >
-                        {quality.charAt(0).toUpperCase() + quality.slice(1)}
-                      </button>
-                    ))}
-                  </div>
-                  
-                  <p className="text-xs text-text-tertiary">
-                    Affects file size and performance
-                  </p>
-                </div>
-              </div>
-            </div>
-
             {/* Storage Section */}
             <div>
               <SectionHeader title="Storage" />

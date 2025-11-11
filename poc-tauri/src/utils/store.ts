@@ -11,15 +11,11 @@ async function getStore(): Promise<Store> {
 
 export interface Settings {
   onboarding_completed: boolean;
-  frameRate: 30 | 60 | 120;
-  quality: 'high' | 'medium' | 'low';
   saveLocation: string;
 }
 
 export const defaultSettings: Settings = {
   onboarding_completed: false,
-  frameRate: 60,
-  quality: 'high',
   saveLocation: '~/Movies/FlowScriber',
 };
 
@@ -28,8 +24,6 @@ export async function loadSettings(): Promise<Settings> {
   
   const settings: Settings = {
     onboarding_completed: (await store.get('onboarding_completed')) ?? defaultSettings.onboarding_completed,
-    frameRate: (await store.get('frameRate')) ?? defaultSettings.frameRate,
-    quality: (await store.get('quality')) ?? defaultSettings.quality,
     saveLocation: (await store.get('saveLocation')) ?? defaultSettings.saveLocation,
   };
   

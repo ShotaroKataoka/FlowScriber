@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { loadSettings } from '../utils/store';
 
 // @ts-ignore
 const { invoke } = window.__TAURI__.core;
@@ -18,11 +17,7 @@ export function useSession() {
   const startSession = async () => {
     try {
       setError(null);
-      const settings = await loadSettings();
-      await invoke('start_session', {
-        frameRate: settings.frameRate,
-        quality: settings.quality,
-      });
+      await invoke('start_session');
       setIsRecording(true);
     } catch (err) {
       setError(err as string);
