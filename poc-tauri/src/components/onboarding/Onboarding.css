@@ -81,10 +81,14 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-lg);
+  /* Ensure animations don't get clipped */
+  overflow: visible;
 }
 
 .onboarding-content {
   width: 100%;
+  /* Ensure animations don't get clipped */
+  overflow: visible;
 }
 
 /* Step Base */
@@ -294,6 +298,7 @@
   gap: var(--space-md);
   width: 100%;
   margin-bottom: var(--space-xl);
+  padding: 8px; /* Prevent clipping on hover */
 }
 
 .feature-card {
@@ -311,7 +316,7 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.5s var(--ease-smooth);
   position: relative;
-  overflow: hidden;
+  /* Removed overflow: hidden */
   animation: cardEntrance 0.8s var(--ease-smooth) both;
 }
 
@@ -428,6 +433,8 @@
     0 8px 32px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
   position: relative;
+  /* Add padding to parent to prevent clipping */
+  margin-top: 20px;
 }
 
 .permission-icon::before {
@@ -498,6 +505,10 @@
   height: 120px;
   margin: var(--space-lg) 0;
   filter: drop-shadow(0 8px 24px rgba(255, 153, 0, 0.4));
+  /* Ensure no clipping during scale animation */
+  padding: 20px;
+  margin-left: -20px;
+  margin-right: -20px;
 }
 
 .checkmark-svg {
