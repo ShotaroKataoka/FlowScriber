@@ -30,41 +30,42 @@
 
 ---
 
-## Phase 2: Onboarding画面 ⏳
+## Phase 2: Onboarding画面 ✅
 
 **想定時間**: 2時間
 
 ### 2.1 コンポーネント作成
-- [ ] `src/components/onboarding/Onboarding.tsx`
-  - [ ] ステップ管理
-  - [ ] 権限チェック
-  - [ ] 権限要求
+- [x] `src/components/onboarding/Onboarding.tsx`
+  - [x] 5ステップ管理
+  - [x] 権限チェック
+  - [x] 自動進行
 
-- [ ] `src/components/onboarding/WelcomeStep.tsx`
-  - [ ] タイトル
-  - [ ] 説明
-  - [ ] Get Startedボタン
+- [x] `src/components/onboarding/WelcomeStep.tsx`
+  - [x] タイトル
+  - [x] 説明
+  - [x] 3カラムFeature Grid
 
-- [ ] `src/components/onboarding/PermissionsStep.tsx`
-  - [ ] 権限一覧
-  - [ ] PermissionItemコンポーネント
-  - [ ] Grant Permissionsボタン
-  - [ ] 権限取得待機
+- [x] `src/components/onboarding/PermissionStep.tsx` (新規)
+  - [x] 単一権限表示
+  - [x] Why we need this
+  - [x] How it works
+  - [x] Open System Preferences ボタン
+  - [x] 権限取得後の自動進行
 
-- [ ] `src/components/onboarding/CompletionStep.tsx`
-  - [ ] 完了メッセージ
-  - [ ] Start Recordingボタン
+- [x] `src/components/onboarding/CompletionStep.tsx`
+  - [x] 完了メッセージ
+  - [x] Quick Guide（3ステップ）
 
 ### 2.2 スタイリング
-- [ ] Onboardingスタイル
-  - [ ] グラデーション背景
-  - [ ] カード デザイン
-  - [ ] アニメーション
+- [x] Onboardingスタイル
+  - [x] より大きな余白（5rem 4rem）
+  - [x] より大きなコンテナ（680px）
+  - [x] Progressive Disclosure対応
 
-- [ ] PermissionItemスタイル
-  - [ ] アイコン
-  - [ ] 説明
-  - [ ] 状態表示（granted/pending）
+- [x] PermissionStepスタイル
+  - [x] 大きなアイコン（120px）
+  - [x] 詳細セクション
+  - [x] グラデーション背景
 
 ---
 

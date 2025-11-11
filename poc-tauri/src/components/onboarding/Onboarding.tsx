@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import WelcomeStep from './WelcomeStep';
-import PermissionsStep from './PermissionsStep';
+import PermissionStep from './PermissionStep';
 import CompletionStep from './CompletionStep';
 import './Onboarding.css';
 
@@ -34,49 +34,43 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     }
   };
 
-  const requestPermissions = async () => {
-    try {
-      // Open system preferences for all permissions
-      await invoke('open_screen_recording_settings');
-      await invoke('open_accessibility_settings');
-      await invoke('open_input_monitoring_settings');
-      
-      // Poll for permission changes
-      const interval = setInterval(async () => {
-        const status = await checkPermissions();
-        if (status.screen_recording && status.accessibility && status.input_monitoring) {
-          clearInterval(interval);
-          setStep(2); // Move to completion step
-        }
-      }, 1000);
-      
-      // Cleanup after 5 minutes
-      setTimeout(() => clearInterval(interval), 5 * 60 * 1000);
-    } catch (error) {
-      console.error('Failed to request permissions:', error);
-    }
-  };
-
   useEffect(() => {
     checkPermissions();
   }, []);
 
-  // Auto-advance to completion when all permissions are granted
+  // Auto-advance when permission is granted
   useEffect(() => {
-    if (step === 1 && permissions.screen_recording && permissions.accessibility && permissions.input_monitoring) {
-      // If already granted on mount, proceed quickly (0.8s)
-      // If granted after checking, show success message longer (1.5s)
-      const delay = 800;
-      setTimeout(() => setStep(2), delay);
+    if (step === 1 && permissions.screen_recording) {
+      setTimeout(() => setStep(2), 800);
+    } else if (step === 2 && permissions.accessibility) {
+      setTimeout(() => setStep(3), 800);
+    } else if (step === 3 && permissions.input_monitoring) {
+      setTimeout(() => setStep(4), 800);
     }
   }, [step, permissions]);
 
+  const handleNext = () => {
+    setStep(step + 1);
+  };
+
   const steps = [
-    <WelcomeStep key="welcome" onNext={() => setStep(1)} />,
-    <PermissionsStep 
-      key="permissions"
-      permissions={permissions}
-      onRequest={requestPermissions}
+    <WelcomeStep key="welcome" onNext={handleNext} />,
+    <PermissionStep
+      key="screen-recording"
+      type="screen_recording"
+      granted={permissions.screen_recording}
+      onCheck={checkPermissions}
+    />,
+    <PermissionStep
+      key="accessibility"
+      type="accessibility"
+      granted={permissions.accessibility}
+      onCheck={checkPermissions}
+    />,
+    <PermissionStep
+      key="input-monitoring"
+      type="input_monitoring"
+      granted={permissions.input_monitoring}
       onCheck={checkPermissions}
     />,
     <CompletionStep key="completion" onComplete={onComplete} />,
@@ -90,7 +84,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       
       {/* Progress indicator */}
       <div className="onboarding-progress">
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2, 3, 4].map((i) => (
           <div
             key={i}
             className={`progress-dot ${i === step ? 'active' : ''} ${i < step ? 'completed' : ''}`}
