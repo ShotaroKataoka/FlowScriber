@@ -127,5 +127,32 @@
 
 **次のステップ**: 動作確認
 
+### [2025-11-11 17:07] Settings Modal完成 + 次のステップ
+
+Settings Modalの実装が完成しました。
+
+**完成した機能**:
+- Recording設定（Frame Rate, Quality）
+- Storage設定（Save Location）
+- Permissions（3つの権限ボタン）
+- About（バージョン情報 + Reset to Defaults）
+- Tauri Store Plugin統合
+- 世界水準の設定管理
+
+**動作確認済み**:
+- ✅ 設定変更が即座に保存される
+- ✅ settings.jsonに正しく保存される
+- ✅ アプリ再起動後も設定が保持される
+- ✅ Reset to Defaultsが機能する
+
+**未実装（次のSPEC）**:
+- ❌ 設定値を実際の録画処理に反映
+  - Frame Rate → ffmpegの-rオプション
+  - Quality → ffmpegの-crf/-preset/-b:vオプション
+  - Save Location → 録画ファイルの保存先
+
+**次のステップ**: 
+新しいSPEC「settings-integration」を作成し、設定値を録画処理に統合する。
+
 ---
 **Created**: 2025-11-11
