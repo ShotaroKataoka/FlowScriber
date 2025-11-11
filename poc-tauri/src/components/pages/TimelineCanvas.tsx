@@ -717,6 +717,7 @@ export default function TimelineCanvas({
           {/* Controls */}
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
+              {/* Play/Pause Button - Refined */}
               <button
                 onClick={() => {
                   if (videoRef.current) {
@@ -727,9 +728,35 @@ export default function TimelineCanvas({
                     }
                   }
                 }}
-                className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300 flex-shrink-0 hover:scale-110 active:scale-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.2)]"
+                className="
+                  group
+                  relative
+                  w-12 h-12
+                  bg-white/10 hover:bg-white/15
+                  backdrop-blur-md
+                  border border-white/20 hover:border-accent/50
+                  rounded-full
+                  flex items-center justify-center
+                  transition-all duration-[var(--duration-normal)]
+                  hover:scale-110 active:scale-95
+                  hover:shadow-[0_0_24px_rgba(255,153,0,0.4)]
+                  will-change-transform
+                "
               >
-                {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+                {isPlaying ? (
+                  <Pause className="w-5 h-5 text-white transition-transform group-hover:scale-110" />
+                ) : (
+                  <Play className="w-5 h-5 ml-0.5 text-white transition-transform group-hover:scale-110" />
+                )}
+                
+                {/* Glow ring on hover */}
+                <div className="
+                  absolute inset-0 rounded-full
+                  bg-gradient-to-r from-accent/20 to-accent/0
+                  opacity-0 group-hover:opacity-100
+                  transition-opacity duration-[var(--duration-normal)]
+                  animate-spin-slow
+                " />
               </button>
               
               {/* Playback Speed */}
@@ -762,20 +789,86 @@ export default function TimelineCanvas({
               </div>
             </div>
             
-            {/* Add Frame Button */}
+            {/* Add Frame Button - Refined */}
             <button
               onClick={handleAddFrame}
-              className="flex items-center gap-2 px-4 py-2 bg-accent/90 hover:bg-accent text-white rounded-lg transition-all duration-150 hover:scale-105 active:scale-95 font-medium shadow-lg"
+              className="
+                group
+                relative
+                flex items-center gap-2.5
+                px-5 py-2.5
+                bg-gradient-to-r from-accent via-accent-hover to-accent
+                hover:from-accent-hover hover:via-accent hover:to-accent-hover
+                text-gray-900 font-semibold
+                rounded-xl
+                border border-accent/20
+                shadow-[0_4px_16px_rgba(255,153,0,0.3)]
+                hover:shadow-[0_8px_24px_rgba(255,153,0,0.5)]
+                transition-all duration-[var(--duration-normal)]
+                hover:-translate-y-1
+                active:translate-y-0
+                will-change-transform
+              "
             >
-              <Plus className="w-4 h-4" />
-              Add
+              <Plus className="
+                w-4 h-4
+                transition-transform duration-[var(--duration-normal)]
+                group-hover:rotate-90
+              " />
+              <span className="text-sm">Add Frame</span>
+              
+              {/* Pulse effect */}
+              <div className="
+                absolute inset-0 rounded-xl
+                bg-white/20
+                animate-pulse
+                opacity-0 group-hover:opacity-100
+              " />
             </button>
           </div>
         </Card>
 
         {/* Selected Frames */}
         <Card className="w-80 p-6">
-          <h2 className="text-xl font-semibold mb-4 tracking-tight">Selected ({selectedFrames.length})</h2>
+          {/* Frame List Header - Refined */}
+          <div className="
+            flex items-center justify-between
+            mb-4 pb-3
+            border-b border-white/10
+          ">
+            <div className="flex items-center gap-3">
+              <h2 className="text-xl font-semibold text-text-primary">
+                Frames
+              </h2>
+              
+              {/* Frame count badge */}
+              <div className="
+                px-3 py-1
+                bg-accent/20
+                border border-accent/30
+                rounded-full
+                text-sm font-medium text-accent
+                shadow-[0_0_12px_rgba(255,153,0,0.2)]
+                transition-all duration-[var(--duration-fast)]
+              ">
+                {selectedFrames.length}
+              </div>
+            </div>
+            
+            {/* Total duration */}
+            {selectedFrames.length > 0 && (
+              <div className="
+                text-sm font-mono text-text-secondary
+                flex items-center gap-2
+              ">
+                <span className="text-text-tertiary">Total:</span>
+                <span className="font-semibold text-accent">
+                  {formatTime(selectedFrames[selectedFrames.length - 1]?.timestamp || 0)}
+                </span>
+              </div>
+            )}
+          </div>
+          
           <div className="space-y-3 mb-6 max-h-[600px] overflow-y-auto">
             {isLoading ? (
               <div className="space-y-3">
@@ -874,37 +967,70 @@ export default function TimelineCanvas({
                 </button>
                 
                 {/* Adjustment controls - bottom, show on hover or when adjusted */}
-                <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
+                <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
                   frame.originalTimestamp !== undefined 
                     ? 'opacity-100 pointer-events-auto' 
                     : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
                 }`}>
+                  {/* -0.1s button */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       adjustTimestamp(frame.id, -0.1);
                     }}
-                    className="w-8 h-8 bg-surface-elevated/95 backdrop-blur-md hover:bg-surface-elevated border border-white/10 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 hover:border-white/20 shadow-lg will-change-transform"
+                    className="
+                      group/adj
+                      w-8 h-8
+                      bg-white/10 hover:bg-white/20
+                      backdrop-blur-md
+                      border border-white/20 hover:border-accent/50
+                      rounded-lg
+                      flex items-center justify-center
+                      transition-all duration-[var(--duration-fast)]
+                      hover:scale-110 active:scale-95
+                      hover:shadow-[0_0_12px_rgba(255,153,0,0.3)]
+                      will-change-transform
+                    "
                     title="0.1秒戻す"
                   >
-                    <ChevronLeft className="w-4 h-4 text-text-primary" />
+                    <ChevronLeft className="w-4 h-4 text-white transition-transform group-hover/adj:-translate-x-0.5" />
                   </button>
                   
+                  {/* +0.1s button */}
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       adjustTimestamp(frame.id, 0.1);
                     }}
-                    className="w-8 h-8 bg-surface-elevated/95 backdrop-blur-md hover:bg-surface-elevated border border-white/10 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-105 active:scale-95 hover:border-white/20 shadow-lg will-change-transform"
+                    className="
+                      group/adj
+                      w-8 h-8
+                      bg-white/10 hover:bg-white/20
+                      backdrop-blur-md
+                      border border-white/20 hover:border-accent/50
+                      rounded-lg
+                      flex items-center justify-center
+                      transition-all duration-[var(--duration-fast)]
+                      hover:scale-110 active:scale-95
+                      hover:shadow-[0_0_12px_rgba(255,153,0,0.3)]
+                      will-change-transform
+                    "
                     title="0.1秒進める"
                   >
-                    <ChevronRight className="w-4 h-4 text-text-primary" />
+                    <ChevronRight className="w-4 h-4 text-white transition-transform group-hover/adj:translate-x-0.5" />
                   </button>
                   
                   {/* Delta display - always reserve space */}
-                  <span className={`text-xs font-mono text-text-secondary mx-2 min-w-[3rem] text-center ${
-                    frame.originalTimestamp !== undefined ? 'opacity-100' : 'opacity-0'
-                  }`}>
+                  <span className={`
+                    text-xs font-mono font-semibold
+                    mx-1.5 min-w-[3rem] text-center
+                    px-2 py-1 rounded-md
+                    transition-all duration-[var(--duration-fast)]
+                    ${frame.originalTimestamp !== undefined 
+                      ? 'opacity-100 bg-accent/20 text-accent border border-accent/30' 
+                      : 'opacity-0'
+                    }
+                  `}>
                     {frame.originalTimestamp !== undefined && (() => {
                       const delta = frame.timestamp - frame.originalTimestamp;
                       return delta > 0 ? `+${delta.toFixed(1)}s` : `${delta.toFixed(1)}s`;
@@ -919,14 +1045,20 @@ export default function TimelineCanvas({
                         cancelAdjustment(frame.id);
                       }
                     }}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-lg will-change-transform ${
-                      frame.originalTimestamp !== undefined
-                        ? 'bg-status-error/90 backdrop-blur-md hover:bg-status-error border border-status-error/20 shadow-status-error/20 hover:scale-105 active:scale-95 opacity-100'
+                    className={`
+                      group/cancel
+                      w-8 h-8 rounded-lg
+                      flex items-center justify-center
+                      transition-all duration-[var(--duration-fast)]
+                      will-change-transform
+                      ${frame.originalTimestamp !== undefined
+                        ? 'bg-white/10 hover:bg-status-error/20 backdrop-blur-md border border-white/20 hover:border-status-error/50 hover:scale-110 active:scale-95 opacity-100 hover:shadow-[0_0_12px_rgba(255,87,87,0.3)]'
                         : 'opacity-0 pointer-events-none'
-                    }`}
+                      }
+                    `}
                     title="キャンセル"
                   >
-                    <X className="w-3.5 h-3.5 text-white" strokeWidth={2.5} />
+                    <X className="w-3.5 h-3.5 text-white group-hover/cancel:text-status-error transition-colors" strokeWidth={2.5} />
                   </button>
                   
                   {/* Apply button - always reserve space */}
@@ -937,14 +1069,20 @@ export default function TimelineCanvas({
                         applyAdjustment(frame.id);
                       }
                     }}
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] shadow-lg will-change-transform ${
-                      frame.originalTimestamp !== undefined
-                        ? 'bg-status-success/90 backdrop-blur-md hover:bg-status-success border border-status-success/20 shadow-status-success/20 hover:scale-105 active:scale-95 opacity-100'
+                    className={`
+                      group/apply
+                      w-8 h-8 rounded-lg
+                      flex items-center justify-center
+                      transition-all duration-[var(--duration-fast)]
+                      will-change-transform
+                      ${frame.originalTimestamp !== undefined
+                        ? 'bg-status-success/20 hover:bg-status-success/30 backdrop-blur-md border border-status-success/40 hover:border-status-success hover:scale-110 active:scale-95 opacity-100 hover:shadow-[0_0_16px_rgba(0,217,163,0.4)]'
                         : 'opacity-0 pointer-events-none'
-                    }`}
+                      }
+                    `}
                     title="確定"
                   >
-                    <Check className="w-4 h-4 text-white" strokeWidth={2.5} />
+                    <Check className="w-4 h-4 text-status-success group-hover/apply:scale-110 transition-transform" strokeWidth={2.5} />
                   </button>
                 </div>
               </div>
@@ -953,30 +1091,90 @@ export default function TimelineCanvas({
             )}
           </div>
           
-          {/* Export Button */}
+          {/* Export Button - Refined */}
           <div className="mt-4">
-            <Button 
+            <button
               onClick={handleExport}
               disabled={exportState === 'exporting' || frames.length === 0}
-              className={`w-full ${exportState === 'success' ? 'bg-green-500 hover:bg-green-600 animate-pulse-once' : exportState === 'exporting' ? 'opacity-70' : ''}`}
+              className={`
+                group
+                relative
+                w-full
+                px-6 py-4
+                rounded-xl
+                font-bold text-base
+                transition-all duration-[var(--duration-normal)]
+                will-change-transform
+                overflow-hidden
+                ${exportState === 'idle' 
+                  ? 'bg-gradient-to-r from-accent via-accent-hover to-accent hover:from-accent-hover hover:via-accent hover:to-accent-hover text-gray-900 shadow-[0_8px_32px_rgba(255,153,0,0.4)] hover:shadow-[0_12px_40px_rgba(255,153,0,0.6)] hover:-translate-y-1 active:translate-y-0'
+                  : exportState === 'exporting'
+                  ? 'bg-accent/50 text-gray-900 cursor-wait'
+                  : exportState === 'success'
+                  ? 'bg-gradient-to-r from-status-success to-status-success/80 text-gray-900 shadow-[0_8px_32px_rgba(0,217,163,0.5)]'
+                  : 'bg-status-error text-white'
+                }
+                disabled:opacity-50 disabled:cursor-not-allowed
+              `}
             >
-              {exportState === 'exporting' ? (
-                <>
-                  <Loader2 className="w-5 h-5 inline mr-2 animate-spin" />
-                  Exporting...
-                </>
-              ) : exportState === 'success' ? (
-                <>
-                  <Check className="w-5 h-5 inline mr-2" />
-                  Exported!
-                </>
-              ) : (
-                <>
-                  <Download className="w-5 h-5 inline mr-2" />
-                  Export to PowerPoint
-                </>
+              {/* Background shimmer effect */}
+              <div className={`
+                absolute inset-0
+                bg-gradient-to-r from-transparent via-white/30 to-transparent
+                translate-x-[-100%]
+                ${exportState === 'idle' ? 'group-hover:translate-x-[100%]' : ''}
+                transition-transform duration-1000
+              `} />
+              
+              {/* Content */}
+              <div className="relative flex items-center justify-center gap-3">
+                {exportState === 'exporting' ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <span>Exporting...</span>
+                  </>
+                ) : exportState === 'success' ? (
+                  <>
+                    <Check className="w-5 h-5 animate-bounce" />
+                    <span>Exported!</span>
+                  </>
+                ) : exportState === 'error' ? (
+                  <>
+                    <X className="w-5 h-5" />
+                    <span>Failed</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="
+                      w-5 h-5
+                      transition-transform duration-[var(--duration-normal)]
+                      group-hover:translate-y-1
+                    " />
+                    <span>Export to PowerPoint</span>
+                  </>
+                )}
+              </div>
+              
+              {/* Success confetti effect */}
+              {exportState === 'success' && (
+                <div className="absolute inset-0 pointer-events-none">
+                  {[...Array(12)].map((_, i) => (
+                    <div
+                      key={i}
+                      className="absolute w-2 h-2 bg-gray-900 rounded-full animate-confetti"
+                      style={{
+                        left: `${50 + Math.cos(i * 30 * Math.PI / 180) * 40}%`,
+                        top: '50%',
+                        animationDelay: `${i * 50}ms`,
+                        // @ts-ignore
+                        '--x': Math.cos(i * 30 * Math.PI / 180),
+                        '--y': Math.sin(i * 30 * Math.PI / 180),
+                      }}
+                    />
+                  ))}
+                </div>
               )}
-            </Button>
+            </button>
           </div>
         </Card>
       </div>
