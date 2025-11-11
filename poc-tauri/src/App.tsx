@@ -115,7 +115,12 @@ function App() {
 
   // Show onboarding if not completed
   if (showOnboarding) {
-    return <Onboarding onComplete={handleOnboardingComplete} />;
+    return (
+      <>
+        <Background />
+        <Onboarding onComplete={handleOnboardingComplete} />
+      </>
+    );
   }
 
   return (

@@ -21,22 +21,24 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   };
 
   return (
-    <div className="onboarding-container">
-      <div className="onboarding-content">
-        {step === 0 && <WelcomeStep onNext={handleNext} />}
-        {step === 1 && <PermissionStep type="screen_recording" onNext={handleNext} />}
-        {step === 2 && <PermissionStep type="accessibility" onNext={handleNext} />}
-        {step === 3 && <PermissionStep type="input_monitoring" onNext={handleNext} />}
-        {step === 4 && <CompletionStep onComplete={handleComplete} />}
-      </div>
-      
-      <div className="onboarding-progress">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div
-            key={i}
-            className={`progress-dot ${i === step ? 'active' : ''} ${i < step ? 'completed' : ''}`}
-          />
-        ))}
+    <div className="onboarding">
+      <div className="onboarding-container">
+        <div className="onboarding-content">
+          {step === 0 && <WelcomeStep onNext={handleNext} />}
+          {step === 1 && <PermissionStep type="screen_recording" onNext={handleNext} />}
+          {step === 2 && <PermissionStep type="accessibility" onNext={handleNext} />}
+          {step === 3 && <PermissionStep type="input_monitoring" onNext={handleNext} />}
+          {step === 4 && <CompletionStep onComplete={handleComplete} />}
+        </div>
+        
+        <div className="onboarding-progress">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className={`progress-dot ${i === step ? 'active' : ''} ${i < step ? 'completed' : ''}`}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
