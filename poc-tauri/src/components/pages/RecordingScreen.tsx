@@ -63,7 +63,7 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
         {/* Recording indicator */}
         <div className="flex items-center justify-center gap-3 mb-8">
           <div className="w-3 h-3 bg-status-recording rounded-full animate-pulse-glow" />
-          <span className="text-text-secondary font-medium text-lg">録画中</span>
+          <span className="text-text-secondary font-medium text-lg">Recording</span>
         </div>
 
         {/* Timer */}
@@ -73,7 +73,7 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
 
         {/* Click count */}
         <div className="mb-8 py-4 px-6 bg-white/5 rounded-lg">
-          <div className="text-text-tertiary text-sm mb-1">クリック回数</div>
+          <div className="text-text-tertiary text-sm mb-1">Click count</div>
           <div className="text-3xl font-semibold text-text-primary">{clickCount}</div>
         </div>
 
@@ -88,17 +88,17 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
             {/* Status message with fade animation */}
             <div className="space-y-2">
               <p className="text-text-primary font-medium animate-fade-in">
-                録画を保存しています
+                Saving recording
               </p>
               <p className="text-text-tertiary text-xs animate-fade-in" style={{ animationDelay: '200ms' }}>
-                ファイルを処理中...
+                Processing file...
               </p>
             </div>
           </div>
         ) : (
           <Button onClick={handleStop} className="w-full">
             <Square className="w-5 h-5 inline mr-2" />
-            停止
+            Stop
           </Button>
         )}
       </Card>

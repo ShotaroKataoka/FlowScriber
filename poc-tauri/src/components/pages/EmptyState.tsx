@@ -131,7 +131,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
           className="text-xl text-text-secondary mb-8 animate-fade-in"
           style={{ animationDelay: '100ms' }}
         >
-          画面録画から PowerPoint を、一瞬で。
+          Screen recordings → PowerPoint, instantly.
         </p>
 
         <button
@@ -153,13 +153,13 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
         >
           <div className="flex items-center gap-2">
             <Circle className="w-4 h-4 fill-gray-900" />
-            <span>{isStarting ? '開始中...' : '録画を開始'}</span>
+            <span>{isStarting ? 'Starting...' : 'Start Recording'}</span>
           </div>
         </button>
 
         {showError && error && (
           <Toast
-            message={`録画開始エラー: ${error}`}
+            message={`Recording start error: ${error}`}
             type="error"
             onClose={() => setShowError(false)}
           />
@@ -192,7 +192,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
         >
           <div className="flex items-center gap-3">
             <Circle className="w-5 h-5 fill-gray-900" />
-            <span>{isStarting ? '開始中...' : '録画を開始'}</span>
+            <span>{isStarting ? 'Starting...' : 'Start Recording'}</span>
           </div>
         </button>
       </div>
@@ -298,7 +298,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
       {/* Toasts */}
       {showError && error && (
         <Toast
-          message={`録画開始エラー: ${error}`}
+          message={`Recording start error: ${error}`}
           type="error"
           onClose={() => setShowError(false)}
         />

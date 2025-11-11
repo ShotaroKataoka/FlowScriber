@@ -27,29 +27,29 @@ export default function RecordingPrep({ projectName, onStart, onCancel }: Record
 
         {/* Title */}
         <h2 className="text-3xl font-bold text-center mb-3 text-text-primary">
-          録画の準備
+          Ready to Record
         </h2>
         
         {/* Project name */}
         <p className="text-center text-text-secondary mb-8">
-          プロジェクト: <span className="text-text-primary font-medium">{projectName}</span>
+          Project: <span className="text-text-primary font-medium">{projectName}</span>
         </p>
 
         {/* Instructions */}
         <div className="bg-white/5 rounded-lg p-4 mb-8">
-          <h3 className="text-sm font-semibold text-text-secondary mb-3">録画内容:</h3>
+          <h3 className="text-sm font-semibold text-text-secondary mb-3">What will be recorded:</h3>
           <ul className="space-y-2 text-sm text-text-tertiary">
             <li className="flex items-start gap-2">
               <span className="text-accent">•</span>
-              <span>画面全体が録画されます</span>
+              <span>Your entire screen</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-accent">•</span>
-              <span>マウスクリックが自動で記録されます</span>
+              <span>Mouse clicks will be automatically captured</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-accent">•</span>
-              <span>録画を停止するには、録画画面の「停止」ボタンをクリックしてください</span>
+              <span>Click the "Stop" button on the recording screen to finish</span>
             </li>
           </ul>
         </div>
@@ -62,23 +62,23 @@ export default function RecordingPrep({ projectName, onStart, onCancel }: Record
             className="flex-1"
           >
             <X className="w-5 h-5 inline mr-2" />
-            キャンセル
+            Cancel
           </Button>
           <Button 
             onClick={onStart}
             className="flex-1"
           >
             <Video className="w-5 h-5 inline mr-2" />
-            録画開始
+            Start Recording
           </Button>
         </div>
 
         {/* Keyboard hint */}
         <p className="text-center text-text-tertiary text-sm mt-6">
           <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Enter</kbd>
-          で開始、
+          to start,
           <kbd className="px-2 py-1 bg-white/10 rounded mx-1">Esc</kbd>
-          でキャンセル
+          to cancel
         </p>
       </Card>
     </div>
