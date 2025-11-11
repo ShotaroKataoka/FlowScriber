@@ -201,33 +201,45 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
       <div className="flex-[4] px-8 py-4 flex flex-col">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-3">
+          <h2 className="text-xl font-semibold text-text-primary">
+            Recent Projects
+          </h2>
+
           <div className="flex items-center gap-3">
-            <h2 className="text-xl font-semibold text-text-primary">
-              Recent Projects
-            </h2>
+            {/* View All Button */}
             {totalProjects > 20 && (
               <button
                 onClick={onViewAllProjects}
-                className="text-sm text-text-secondary hover:text-accent transition-colors"
+                className="
+                  px-3 py-1.5 text-sm
+                  bg-white/5 hover:bg-white/10
+                  border border-white/10 hover:border-accent/50
+                  rounded-lg
+                  text-text-secondary hover:text-accent
+                  transition-all duration-200
+                  flex items-center gap-2
+                "
               >
-                View all {totalProjects} projects...
+                <span>View All ({totalProjects})</span>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
               </button>
             )}
-          </div>
 
-          {/* Search Only */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
-            <input
-              type="text"
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="
-                w-48 pl-10 pr-4 py-2 text-sm
-                bg-white/5 border border-white/10
-                rounded-lg text-text-primary placeholder-text-tertiary
-                focus:outline-none focus:border-accent focus:shadow-sm focus:shadow-accent/20
+            {/* Search Only */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-tertiary" />
+              <input
+                type="text"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="
+                  w-48 pl-10 pr-4 py-2 text-sm
+                  bg-white/5 border border-white/10
+                  rounded-lg text-text-primary placeholder-text-tertiary
+                  focus:outline-none focus:border-accent focus:shadow-sm focus:shadow-accent/20
                 transition-all duration-200
               "
             />
