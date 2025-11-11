@@ -110,3 +110,34 @@ _swift_free_string
 - サムネイル生成: ✅ ファイルコピー（リサイズなし）
 
 **次のステップ**: 動作確認テスト
+
+
+### [2025-11-11 11:31] フレーム抽出エラー修正 🐛
+
+**問題**: "Cannot Open" エラー
+- フレーム抽出時に "Failed to extract frame: Cannot Open" エラー
+- 動画ファイルは存在し、正常
+
+**原因**: AVAssetの非同期ロード
+- `asset.isReadable` は同期的にチェックできない
+- `asset.tracks(withMediaType:)` も非同期ロードが必要
+- AVAssetは遅延ロードされるため、即座にアクセスするとエラー
+
+**修正内容**:
+```swift
+// ✅ 非同期ロードを同期的に待つ
+let semaphore = DispatchSemaphore(value: 0)
+asset.loadValuesAsynchronously(forKeys: ["tracks", "duration"]) {
+    // ロード完了を待つ
+    semaphore.signal()
+}
+semaphore.wait()
+```
+
+**適用箇所**:
+- `VideoProcessor.extractFrame()`: tracks, durationをロード
+- `ImageMetadata.getDimensions()`: tracksをロード
+
+**ビルド結果**: ✅ 成功（8.13s）
+
+**次のステップ**: 動作確認テスト
