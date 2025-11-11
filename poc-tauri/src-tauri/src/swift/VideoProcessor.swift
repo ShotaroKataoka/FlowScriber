@@ -19,14 +19,17 @@ class VideoProcessor {
         var loadError: Error?
         var isReadable = false
         
-        asset.loadValuesAsynchronously(forKeys: ["tracks", "duration"]) {
+        asset.loadValuesAsynchronously(forKeys: ["tracks", "duration", "playable"]) {
             var error: NSError?
-            let status = asset.statusOfValue(forKey: "tracks", error: &error)
-            if status == .loaded {
+            let tracksStatus = asset.statusOfValue(forKey: "tracks", error: &error)
+            let durationStatus = asset.statusOfValue(forKey: "duration", error: &error)
+            
+            if tracksStatus == .loaded && durationStatus == .loaded {
                 isReadable = true
             } else {
+                let errorMsg = "Failed to load asset - tracks: \(tracksStatus.rawValue), duration: \(durationStatus.rawValue)"
                 loadError = error ?? NSError(domain: "VideoProcessor", code: 2,
-                                            userInfo: [NSLocalizedDescriptionKey: "Failed to load asset"])
+                                            userInfo: [NSLocalizedDescriptionKey: errorMsg])
             }
             semaphore.signal()
         }
@@ -42,6 +45,16 @@ class VideoProcessor {
                          userInfo: [NSLocalizedDescriptionKey: "Video file is not readable: \(videoPath)"])
         }
         
+        // Check video duration
+        let duration = asset.duration.seconds
+        guard duration > 0 else {
+            throw NSError(domain: "VideoProcessor", code: 4,
+                         userInfo: [NSLocalizedDescriptionKey: "Video has invalid duration: \(duration)"])
+        }
+        
+        // Clamp timestamp to valid range
+        let clampedTimestamp = min(max(timestamp, 0), duration - 0.1)
+        
         // Create image generator
         let generator = AVAssetImageGenerator(asset: asset)
         generator.requestedTimeToleranceBefore = .zero
@@ -49,7 +62,7 @@ class VideoProcessor {
         generator.appliesPreferredTrackTransform = true
         
         // Generate image at timestamp
-        let time = CMTime(seconds: timestamp, preferredTimescale: 600)
+        let time = CMTime(seconds: clampedTimestamp, preferredTimescale: 600)
         
         do {
             let cgImage = try generator.copyCGImage(at: time, actualTime: nil)
@@ -61,14 +74,15 @@ class VideoProcessor {
             guard let tiffData = image.tiffRepresentation,
                   let bitmapImage = NSBitmapImageRep(data: tiffData),
                   let pngData = bitmapImage.representation(using: .png, properties: [:]) else {
-                throw NSError(domain: "VideoProcessor", code: 4, 
+                throw NSError(domain: "VideoProcessor", code: 5, 
                              userInfo: [NSLocalizedDescriptionKey: "Failed to convert image to PNG"])
             }
             
             try pngData.write(to: URL(fileURLWithPath: outputPath))
         } catch let error as NSError {
-            throw NSError(domain: "VideoProcessor", code: 5,
-                         userInfo: [NSLocalizedDescriptionKey: "Failed to extract frame at \(timestamp)s: \(error.localizedDescription)"])
+            let errorMsg = "Failed to extract frame at \(timestamp)s (clamped: \(clampedTimestamp)s, duration: \(duration)s): \(error.localizedDescription) (code: \(error.code), domain: \(error.domain))"
+            throw NSError(domain: "VideoProcessor", code: 6,
+                         userInfo: [NSLocalizedDescriptionKey: errorMsg])
         }
     }
 }
