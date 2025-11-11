@@ -37,9 +37,7 @@
       "icons/icon.icns"
     ],
     "resources": [
-      "resources/template_dark.pptx",
-      "resources/ffmpeg",
-      "resources/ffprobe"
+      "resources/template_dark.pptx"
     ]
   }
 }

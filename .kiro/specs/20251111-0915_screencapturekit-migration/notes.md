@@ -564,5 +564,67 @@ let timestamp = Date().timeIntervalSince1970 * 1000.0  // ミリ秒
 
 **次のステップ**: 再テスト
 
+### [2025-11-11 10:17] ビルド問題修正 🔧
+
+**問題**: ffmpegファイルのパーミッションエラー
+```
+Permission denied (os error 13)
+```
+
+**原因**: 
+- ffmpegファイルに書き込み権限がない
+- 拡張属性が残っている
+
+**修正**:
+```bash
+chmod u+w resources/ffmpeg resources/ffprobe
+xattr -c resources/ffmpeg resources/ffprobe
+```
+
+**ビルド結果**: ✅ 成功（52.47s）
+
+**次のステップ**: アプリ起動して再テスト
+
+### [2025-11-11 10:21] ffmpeg依存の整理 📦
+
+**現状**:
+- 録画: ScreenCaptureKit + AVAssetWriter（✅ ffmpeg不要）
+- フレーム抽出: ffmpeg使用（⚠️ まだ必要）
+
+**対応**:
+- tauri.conf.jsonからffmpegバンドル削除
+- システムのffmpegを使用（フレーム抽出用）
+- 将来的にAVAssetImageGeneratorで置き換え予定
+
+**このSPECの範囲**:
+- 録画のみネイティブ化 ✅
+- フレーム抽出は別SPEC
+
+**次のステップ**: 再テスト
+
+### [2025-11-11 10:32] タイムスタンプ単位の最終決定 ✅
+
+**品質分析**:
+- 秒単位: マイクロ秒精度（小数点以下6桁）
+- ミリ秒単位: マイクロ秒精度（小数点以下3桁）
+- **精度は同じ**
+
+**決定**: 秒単位を採用
+
+**理由**:
+1. clicks.jsonの`relative_time`と一貫性
+2. Unix timestamp標準
+3. 可読性が高い
+4. UIの期待値と一致
+
+**実装**:
+```swift
+let timestamp = Date().timeIntervalSince1970  // 秒
+```
+
+**ビルド**: 完全クリーン + 再ビルド完了
+
+**次のステップ**: 最終テスト
+
 ---
 **Created**: 2025-11-11
