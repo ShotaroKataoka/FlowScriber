@@ -1,5 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
-import Button from '../ui/Button';
+import Button from '../common/Button';
 
 interface CompletionStepProps {
   onComplete: () => void;
@@ -40,7 +40,6 @@ export default function CompletionStep({ onComplete }: CompletionStepProps) {
       <Button
         onClick={onComplete}
         className="step-button"
-        size="lg"
       >
         Start Recording
       </Button>

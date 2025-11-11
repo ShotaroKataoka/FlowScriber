@@ -81,3 +81,31 @@
 - レスポンシブデザイン
 
 **次のステップ**: Phase 3 権限状態管理、Phase 4 App.tsx統合
+
+
+### [2025-11-11 12:02] Phase 3-4完了 ✅
+
+**Phase 3: 権限状態管理**:
+- ✅ localStorage実装
+  - `onboarding_completed` フラグ
+  - `permissions_granted_at` タイムスタンプ
+- ✅ 初回起動判定ロジック
+
+**Phase 4: App.tsx統合**:
+- ✅ Onboarding表示制御
+  - `isCheckingOnboarding` 状態
+  - `showOnboarding` 状態
+- ✅ 初回起動チェック（useEffect）
+- ✅ 完了ハンドラー（localStorage保存）
+- ✅ 条件分岐レンダリング
+  - Loading → Onboarding → Main App
+
+**修正内容**:
+- Button import パス修正（`../ui/Button` → `../common/Button`）
+- size prop削除（Buttonコンポーネントに存在しない）
+
+**ビルド結果**: ✅ 成功（1.34s）
+- CSS: 58.01 kB (gzip: 10.06 kB)
+- JS: 298.01 kB (gzip: 91.70 kB)
+
+**次のステップ**: 動作確認テスト

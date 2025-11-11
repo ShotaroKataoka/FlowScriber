@@ -1,14 +1,17 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import Background from './components/common/Background';
 import EmptyState from './components/pages/EmptyState';
 import RecordingScreen from './components/pages/RecordingScreen';
 import TimelineCanvas from './components/pages/TimelineCanvas';
 import { CommandPalette } from './components/CommandPalette/CommandPalette';
 import { createCommands } from './components/CommandPalette/commands';
+import Onboarding from './components/onboarding/Onboarding';
 
 type View = 'empty' | 'recording' | 'timeline';
 
 function App() {
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isCheckingOnboarding, setIsCheckingOnboarding] = useState(true);
   const [currentView, setCurrentView] = useState<View>('empty');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
@@ -22,6 +25,19 @@ function App() {
     onNextFrame?: () => void;
     onPrevFrame?: () => void;
   }>({});
+
+  // Check if onboarding is needed
+  useEffect(() => {
+    const onboardingCompleted = localStorage.getItem('onboarding_completed');
+    setShowOnboarding(!onboardingCompleted);
+    setIsCheckingOnboarding(false);
+  }, []);
+
+  const handleOnboardingComplete = () => {
+    localStorage.setItem('onboarding_completed', 'true');
+    localStorage.setItem('permissions_granted_at', new Date().toISOString());
+    setShowOnboarding(false);
+  };
 
   const handleRecordingStarted = () => {
     setCurrentView('recording');
@@ -91,6 +107,16 @@ function App() {
         />;
     }
   };
+
+  // Show loading while checking onboarding status
+  if (isCheckingOnboarding) {
+    return null;
+  }
+
+  // Show onboarding if not completed
+  if (showOnboarding) {
+    return <Onboarding onComplete={handleOnboardingComplete} />;
+  }
 
   return (
     <>

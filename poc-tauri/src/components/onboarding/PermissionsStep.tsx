@@ -1,5 +1,5 @@
 import { Monitor, MousePointer, Keyboard, Check, AlertCircle } from 'lucide-react';
-import Button from '../ui/Button';
+import Button from '../common/Button';
 
 interface PermissionsStatus {
   screen_recording: boolean;
@@ -86,7 +86,6 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
         <Button
           onClick={onRequest}
           className="step-button"
-          size="lg"
           disabled={allGranted}
         >
           {allGranted ? 'All Permissions Granted' : 'Open System Preferences'}

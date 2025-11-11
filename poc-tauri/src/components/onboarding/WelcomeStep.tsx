@@ -1,5 +1,5 @@
 import { Sparkles } from 'lucide-react';
-import Button from '../ui/Button';
+import Button from '../common/Button';
 
 interface WelcomeStepProps {
   onNext: () => void;
@@ -40,7 +40,6 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
       <Button
         onClick={onNext}
         className="step-button"
-        size="lg"
       >
         Get Started
       </Button>

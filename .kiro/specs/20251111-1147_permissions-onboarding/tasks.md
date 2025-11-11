@@ -68,30 +68,30 @@
 
 ---
 
-## Phase 3: 権限状態管理 ⏳
+## Phase 3: 権限状態管理 ✅
 
 **想定時間**: 30分
 
 ### 3.1 永続化
-- [ ] localStorage実装
-  - [ ] `onboarding_completed` フラグ
-  - [ ] `permissions_granted_at` タイムスタンプ
+- [x] localStorage実装
+  - [x] `onboarding_completed` フラグ
+  - [x] `permissions_granted_at` タイムスタンプ
 
 ### 3.2 チェックロジック
-- [ ] 初回起動判定
-- [ ] 権限状態チェック
+- [x] 初回起動判定
+- [x] 権限状態チェック
 - [ ] 権限不足時の警告
 
 ---
 
-## Phase 4: 統合 ⏳
+## Phase 4: 統合 ✅
 
 **想定時間**: 30分
 
 ### 4.1 App.tsx更新
-- [ ] Onboarding表示制御
-- [ ] 初回起動チェック
-- [ ] 完了ハンドラー
+- [x] Onboarding表示制御
+- [x] 初回起動チェック
+- [x] 完了ハンドラー
 
 ### 4.2 テスト
 - [ ] 初回起動テスト
