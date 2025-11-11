@@ -1,0 +1,10 @@
+[package]
+name = "screencapturekit_poc"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+screencapturekit = "0.3.6"
+core-media-rs = "0.3"
+anyhow = "1.0"
+

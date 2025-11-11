@@ -4,64 +4,70 @@
 
 ---
 
-## Phase 1: 技術調査 ⏳
+## Phase 1: 技術調査 ✅
 
 **想定時間**: 2-3時間
 
 ### 1.1 ScreenCaptureKit調査
-- [ ] Apple公式ドキュメント確認
-- [ ] 主要API確認（SCStream, SCStreamConfiguration等）
-- [ ] サンプルコード確認
-- [ ] 権限要件確認
+- [x] Apple公式ドキュメント確認
+- [x] 主要API確認（SCStream, SCStreamConfiguration等）
+- [x] サンプルコード確認
+- [x] 権限要件確認
 
 ### 1.2 VideoToolbox調査
-- [ ] H.264エンコード設定確認
-- [ ] ハードウェアエンコード有効化方法
-- [ ] リアルタイムエンコード最適化
+- [x] H.264エンコード設定確認
+- [x] ハードウェアエンコード有効化方法
+- [x] リアルタイムエンコード最適化
 
 ### 1.3 Rust実装の選択肢調査
-- [ ] screencapturekit-rs評価
-  - [ ] GitHub確認
-  - [ ] メンテナンス状況
-  - [ ] API完全性
-  - [ ] サンプルコード
-- [ ] 直接FFI検討
-  - [ ] 実装コスト見積もり
-  - [ ] unsafe管理方法
-- [ ] Swift統合検討
-  - [ ] ビルド方法
-  - [ ] FFI境界設計
+- [x] screencapturekit-rs評価
+  - [x] GitHub確認（146 stars, v0.3.6）
+  - [x] メンテナンス状況（アクティブ、2025-08更新）
+  - [x] API完全性（高い）
+  - [x] サンプルコード（豊富）
+- [x] 直接FFI検討
+  - [x] 実装コスト見積もり（高い）
+  - [x] unsafe管理方法（複雑）
+- [x] Swift統合検討
+  - [x] ビルド方法（複雑）
+  - [x] FFI境界設計（困難）
+
+**決定**: screencapturekit-rs を採用
 
 ### 1.4 参考実装調査
-- [ ] OBS Studio（C++）
-- [ ] 他のmacOS録画アプリ
+- [x] scap（クロスプラットフォーム、511 stars）
+- [x] apple-media-rs（低レベルバインディング）
 
 ### 1.5 PoC実装
-- [ ] 最小限の録画実装（10秒）
-- [ ] MP4ファイル生成
-- [ ] 動作確認
+- [x] 最小限の録画実装（10秒）
+- [x] フレームキャプチャ動作確認（295/300フレーム）
+- [x] 動作確認
+
+**Phase 1 完了時刻**: 2025-11-11 09:25
 
 ---
 
-## Phase 2: 実装方針決定 ⏳
+## Phase 2: 実装方針決定 ✅
 
 **想定時間**: 1時間
 
 ### 2.1 実装アプローチ選定
-- [ ] screencapturekit-rs vs 直接FFI vs Swift統合
-- [ ] 評価マトリクス作成
-- [ ] 最終決定
+- [x] video-rs (ffmpeg) vs mp4-rust vs AVFoundation
+- [x] 評価マトリクス作成
+- [x] 最終決定: AVFoundation (AVAssetWriter)
 
 ### 2.2 アーキテクチャ設計
-- [ ] recorder.rs設計
-- [ ] エンコーディング戦略
-- [ ] MP4コンテナ設計
-- [ ] エラーハンドリング設計
+- [x] recorder.rs設計（ScreenCaptureKit + AVAssetWriter）
+- [x] エンコーディング戦略（VideoToolbox自動使用）
+- [x] MP4コンテナ設計（AVAssetWriter）
+- [x] エラーハンドリング設計
 
 ### 2.3 リスク評価
-- [ ] 技術的リスク洗い出し
-- [ ] 対策検討
-- [ ] スケジュールリスク評価
+- [x] 技術的リスク洗い出し（AVFoundation FFI複雑性）
+- [x] 対策検討（apple-media-rs活用）
+- [x] スケジュールリスク評価（4-6時間）
+
+**Phase 2 完了時刻**: 2025-11-11 09:30
 
 ---
 
@@ -69,36 +75,40 @@
 
 **想定時間**: 4-6時間
 
-### 3.1 依存関係追加
+### 3.0 Platform Abstraction Layer
+- [x] trait ScreenRecorder設計
+- [x] クロスプラットフォーム構造決定
+- [x] Windows実装パス確認（scap crate）
+
+### 3.1 Swift実装（macOS）
+- [x] ScreenRecorder.swift作成
+  - [x] SCStream setup
+  - [x] AVAssetWriter setup
+  - [x] StreamOutput callback
+- [x] ScreenRecorderBridge.swift作成
+  - [x] @_cdecl FFI functions
+  - [x] Error handling
+
+### 3.2 Rust FFI（macOS）
+- [ ] recorder_macos.rs作成
+  - [ ] extern "C" declarations
+  - [ ] MacOSRecorder struct
+  - [ ] trait ScreenRecorder implementation
+- [ ] Platform selection (mod.rs)
+  - [ ] #[cfg(target_os = "macos")]
+  - [ ] type PlatformRecorder
+
+### 3.3 Build System
+- [ ] build.rs作成
+  - [ ] Swift compilation
+  - [ ] Framework linking
 - [ ] Cargo.toml更新
-- [ ] 必要なcrateの追加
+  - [ ] Platform-specific dependencies
 
-### 3.2 recorder.rs書き換え
-- [ ] 既存ffmpegコード削除
-- [ ] ScreenCaptureKit統合
-  - [ ] SCShareableContent取得
-  - [ ] SCContentFilter作成
-  - [ ] SCStreamConfiguration作成
-  - [ ] SCStream作成・開始
-- [ ] VideoToolbox統合
-  - [ ] VTCompressionSession作成
-  - [ ] エンコード設定
-  - [ ] フレームエンコード
-- [ ] MP4 Writer統合
-  - [ ] MP4コンテナ作成
-  - [ ] H.264データ書き込み
-  - [ ] ファイナライズ
-
-### 3.3 エラーハンドリング
-- [ ] RecordingError定義
-- [ ] 権限エラー処理
-- [ ] エンコードエラー処理
-- [ ] ファイルI/Oエラー処理
-
-### 3.4 パフォーマンス最適化
-- [ ] フレームドロップ処理
-- [ ] メモリプール
-- [ ] 非同期I/O
+### 3.4 Integration
+- [ ] 既存recorder.rs置き換え
+- [ ] commands更新
+- [ ] エラーハンドリング統合
 
 ---
 

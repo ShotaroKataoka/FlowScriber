@@ -1,0 +1,132 @@
+import AVFoundation
+import ScreenCaptureKit
+import Foundation
+
+@available(macOS 12.3, *)
+class ScreenRecorder {
+    private let assetWriter: AVAssetWriter
+    private let videoInput: AVAssetWriterInput
+    private var stream: SCStream?
+    private let streamOutput: StreamOutput
+    private var isRecording = false
+    
+    init(outputPath: String, width: Int, height: Int, fps: Int) throws {
+        let url = URL(fileURLWithPath: outputPath)
+        
+        // Create AVAssetWriter
+        assetWriter = try AVAssetWriter(url: url, fileType: .mp4)
+        
+        // Video settings
+        let videoSettings: [String: Any] = [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: width,
+            AVVideoHeightKey: height,
+            AVVideoCompressionPropertiesKey: [
+                AVVideoAverageBitRateKey: 5_000_000,
+                AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
+            ]
+        ]
+        
+        videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
+        videoInput.expectsMediaDataInRealTime = true
+        
+        guard assetWriter.canAdd(videoInput) else {
+            throw NSError(domain: "ScreenRecorder", code: 1, userInfo: [NSLocalizedDescriptionKey: "Cannot add video input"])
+        }
+        assetWriter.add(videoInput)
+        
+        streamOutput = StreamOutput(videoInput: videoInput)
+    }
+    
+    func start() async throws {
+        guard !isRecording else { return }
+        
+        // Get shareable content
+        let content = try await SCShareableContent.current
+        guard let display = content.displays.first else {
+            throw NSError(domain: "ScreenRecorder", code: 2, userInfo: [NSLocalizedDescriptionKey: "No display found"])
+        }
+        
+        // Create filter
+        let filter = SCContentFilter(display: display, excludingWindows: [])
+        
+        // Create configuration
+        let config = SCStreamConfiguration()
+        config.width = videoInput.outputSettings?[AVVideoWidthKey] as? Int ?? 1920
+        config.height = videoInput.outputSettings?[AVVideoHeightKey] as? Int ?? 1080
+        config.queueDepth = 6
+        config.pixelFormat = kCVPixelFormatType_32BGRA
+        config.showsCursor = true
+        
+        // Create stream
+        stream = SCStream(filter: filter, configuration: config, delegate: nil)
+        try stream?.addStreamOutput(streamOutput, type: .screen, sampleHandlerQueue: .main)
+        
+        // Start
+        guard assetWriter.startWriting() else {
+            throw assetWriter.error ?? NSError(domain: "ScreenRecorder", code: 3, userInfo: [NSLocalizedDescriptionKey: "Cannot start writing"])
+        }
+        
+        try await stream?.startCapture()
+        assetWriter.startSession(atSourceTime: .zero)
+        streamOutput.sessionStarted = true
+        isRecording = true
+    }
+    
+    func stop() async throws {
+        guard isRecording else { return }
+        
+        try await stream?.stopCapture()
+        
+        // Add last frame
+        if let lastBuffer = streamOutput.lastSampleBuffer {
+            let additionalTime = CMTime(seconds: ProcessInfo.processInfo.systemUptime, preferredTimescale: 100) - streamOutput.firstSampleTime
+            let timing = CMSampleTimingInfo(duration: lastBuffer.duration, presentationTimeStamp: additionalTime, decodeTimeStamp: lastBuffer.decodeTimeStamp)
+            if let additionalBuffer = try? CMSampleBuffer(copying: lastBuffer, withNewTiming: [timing]) {
+                videoInput.append(additionalBuffer)
+            }
+        }
+        
+        assetWriter.endSession(atSourceTime: streamOutput.lastSampleBuffer?.presentationTimeStamp ?? .zero)
+        videoInput.markAsFinished()
+        await assetWriter.finishWriting()
+        
+        isRecording = false
+    }
+}
+
+@available(macOS 12.3, *)
+private class StreamOutput: NSObject, SCStreamOutput {
+    let videoInput: AVAssetWriterInput
+    var sessionStarted = false
+    var firstSampleTime: CMTime = .zero
+    var lastSampleBuffer: CMSampleBuffer?
+    
+    init(videoInput: AVAssetWriterInput) {
+        self.videoInput = videoInput
+    }
+    
+    func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard sessionStarted, sampleBuffer.isValid else { return }
+        
+        guard let attachmentsArray = CMSampleBufferGetSampleAttachmentsArray(sampleBuffer, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]],
+              let attachments = attachmentsArray.first,
+              let statusRawValue = attachments[SCStreamFrameInfo.status] as? Int,
+              let status = SCFrameStatus(rawValue: statusRawValue),
+              status == .complete else { return }
+        
+        guard type == .screen, videoInput.isReadyForMoreMediaData else { return }
+        
+        if firstSampleTime == .zero {
+            firstSampleTime = sampleBuffer.presentationTimeStamp
+        }
+        
+        let adjustedTime = sampleBuffer.presentationTimeStamp - firstSampleTime
+        lastSampleBuffer = sampleBuffer
+        
+        let timing = CMSampleTimingInfo(duration: sampleBuffer.duration, presentationTimeStamp: adjustedTime, decodeTimeStamp: sampleBuffer.decodeTimeStamp)
+        if let retimedBuffer = try? CMSampleBuffer(copying: sampleBuffer, withNewTiming: [timing]) {
+            videoInput.append(retimedBuffer)
+        }
+    }
+}

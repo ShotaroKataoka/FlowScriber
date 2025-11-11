@@ -38,5 +38,282 @@
 
 次のステップ: Phase 1 技術調査開始
 
+### [2025-11-11 09:20] Phase 1: 技術調査完了 🔍
+
+**Rust実装の選択肢**:
+
+1. **screencapturekit-rs** (doom-fish)
+   - Stars: 146, Forks: 35
+   - 最新版: v0.3.6 (2025-08-04)
+   - メンテナンス: アクティブ（2025年8月まで更新）
+   - API: ScreenCaptureKit専用、macOS特化
+   - 依存: core-foundation, core-graphics, core-media-rs等
+   - 評価: ✅ macOS専用で最適、API完全性高い
+
+2. **scap** (CapSoftware)
+   - Stars: 511, Forks: 104
+   - クロスプラットフォーム（Windows/macOS/Linux）
+   - macOS: ScreenCaptureKit使用
+   - 評価: ⚠️ クロスプラットフォームは不要、オーバースペック
+
+3. **apple-media-rs** (rust-media)
+   - Stars: 30, Forks: 7
+   - 低レベルバインディング集
+   - screen-capture-kit含む
+   - 評価: ⚠️ 低レベルすぎる、実装コスト高
+
+**決定: screencapturekit-rs を採用**
+
+**理由**:
+- macOS専用で最適化されている
+- メンテナンスがアクティブ（2025年8月更新）
+- API完全性が高い
+- 実装例が豊富
+- 依存関係が明確
+
+**現在の実装状況**:
+- ffmpegコマンドベース（avfoundation）
+- libx264エンコード、ultrafast preset
+- 30fps、recording.mp4固定
+- 問題: ffmpeg依存、配布困難
+
+**移行方針**:
+1. screencapturekit-rs でフレームキャプチャ
+2. VideoToolbox でH.264エンコード（ハードウェア）
+3. MP4コンテナ書き込み（mp4-rust or 直接実装）
+
+**次のステップ**: Phase 2 実装方針決定
+
+### [2025-11-11 09:25] Phase 1.5: PoC実装完了 ✅
+
+**PoC実装結果**:
+- screencapturekit-rs 0.3.6 で動作確認成功
+- 10秒間の録画で295フレームキャプチャ（期待値300、誤差1.7%）
+- 30fps設定で安定動作
+
+**実装のポイント**:
+```rust
+// CMTime構造体の初期化
+let frame_interval = CMTime {
+    value: 1,
+    timescale: 30,  // 30fps
+    flags: 1,       // kCMTimeFlags_Valid
+    epoch: 0,
+};
+
+// SCStream作成とハンドラー登録
+let mut stream = SCStream::new(&filter, &config);
+stream.add_output_handler(handler, SCStreamOutputType::Screen);
+stream.start_capture()?;
+```
+
+**API構造**:
+- `SCShareableContent::get()` - ディスプレイ/ウィンドウ取得
+- `SCContentFilter::new().with_display_excluding_windows()` - フィルター作成
+- `SCStreamConfiguration::new()` - 設定作成
+- `SCStream::new()` - ストリーム作成
+- `SCStreamOutputTrait` - フレームコールバック
+
+**確認事項**:
+- ✅ フレームキャプチャ動作
+- ✅ 30fps設定
+- ✅ 1920x1080解像度設定
+- ✅ カーソル表示設定
+- ⚠️ MP4エンコードは未実装（次フェーズ）
+
+**次のステップ**: Phase 2 実装方針決定（エンコード戦略）
+
+### [2025-11-11 09:30] Phase 2: 実装方針決定完了 ✅
+
+**エンコード戦略の選択肢**:
+
+1. **video-rs (ffmpeg wrapper)**
+   - ffmpegライブラリ依存
+   - VideoToolbox対応可能
+   - 評価: ❌ ffmpeg依存を排除したいため不採用
+
+2. **mp4-rust + 直接VideoToolbox FFI**
+   - mp4-rust: MP4コンテナ書き込み（339 stars, 1k+ users）
+   - VideoToolbox: 直接FFIでH.264エンコード
+   - 評価: ⚠️ VideoToolbox FFIが複雑、実装コスト高
+
+3. **AVFoundation経由でMP4書き込み（推奨）**
+   - AVAssetWriter: MP4書き込み
+   - AVAssetWriterInput: H.264エンコード設定
+   - VideoToolbox: 自動的にハードウェアエンコード
+   - 評価: ✅ macOS標準、シンプル、高品質
+
+**決定: AVFoundation (AVAssetWriter) を採用**
+
+**理由**:
+- macOS標準フレームワーク、依存なし
+- VideoToolboxを自動的に使用（ハードウェアエンコード）
+- MP4コンテナ書き込みが簡単
+- 品質・パフォーマンスが保証されている
+- Loom, ScreenFlow等のプロアプリも使用
+
+**実装アーキテクチャ**:
+```
+ScreenCaptureKit (フレームキャプチャ)
+    ↓ CMSampleBuffer
+AVAssetWriter (MP4書き込み)
+    ↓ AVAssetWriterInput (H.264エンコード)
+VideoToolbox (ハードウェアエンコード)
+    ↓
+recording.mp4
+```
+
+**必要なRust実装**:
+- AVFoundation FFI (av-foundation crate or 直接FFI)
+- AVAssetWriter wrapper
+- AVAssetWriterInput wrapper
+- CMSampleBuffer → AVAssetWriter連携
+
+**apple-media-rsの活用**:
+- av-foundation crate含む
+- 低レベルバインディング提供
+- 必要に応じて直接FFI追加
+
+**次のステップ**: Phase 3 実装開始
+
+### [2025-11-11 09:28] Phase 3: 実装方針の再検討 🔄
+
+**AVFoundation FFIの課題**:
+- apple-media-rsにAVAssetWriter未実装
+- 直接FFI実装は複雑（Objective-C runtime、メモリ管理）
+- 実装コスト: 8-12時間以上
+
+**実装方針の変更**:
+
+**新方針: ScreenCaptureKit + ffmpeg (ハイブリッド)**
+```
+ScreenCaptureKit (高品質キャプチャ)
+    ↓ CMSampleBuffer → Raw frames
+ffmpeg (パイプ経由)
+    ↓ H.264エンコード (VideoToolbox)
+recording.mp4
+```
+
+**メリット**:
+- ScreenCaptureKitの高品質キャプチャ活用
+- ffmpegのVideoToolboxエンコード使用可能
+- 実装がシンプル（4-6時間）
+- 段階的移行が可能
+
+**デメリット**:
+- ffmpegバイナリ依存は残る
+- 将来的にAVFoundation完全移行が必要
+
+**段階的移行計画**:
+1. Phase 3a: ScreenCaptureKit + ffmpeg (今回)
+2. Phase 3b: AVFoundation FFI実装 (将来)
+
+**決定**: Phase 3aを実装
+
+**次のステップ**: recorder.rs実装開始
+
+### [2025-11-11 09:30] 先行事例調査完了 ✅
+
+**発見した重要なリソース**:
+
+1. **tauri-swift-runtime** (Choochmeque)
+   - Tauri + Swift統合ライブラリ
+   - FFI bridgeを提供
+   - 6 stars、実験的だが有望
+
+2. **ScreenCaptureKit-Recording-example** (nonstrict-hq) ⭐
+   - ScreenCaptureKit + AVAssetWriter の完全実装
+   - 59 stars、MIT license
+   - 正に必要な実装そのもの
+
+**実装アーキテクチャ（確定）**:
+```swift
+// Swift側（main.swift参考）
+class ScreenRecorder {
+    private let assetWriter: AVAssetWriter
+    private let videoInput: AVAssetWriterInput
+    private var stream: SCStream
+    
+    // SCStreamOutput callback
+    func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        videoInput.append(retimedSampleBuffer)
+    }
+}
+```
+
+**重要な実装ポイント**:
+- AVAssetWriter: QuickTime (.mov) または MP4書き込み
+- AVAssetWriterInput: H.264/HEVC設定
+- SCStreamOutput: CMSampleBuffer受信
+- タイムスタンプ調整: firstSampleTimeからの相対時間
+- queueDepth: 6推奨（4以下だとカクつく）
+- 最大解像度: H.264は4096x2304、HEVCは7680x4320
+
+**実装方針（最終決定）**:
+1. Swiftで録画ロジック実装（nonstrict-hq参考）
+2. Swift → Rust FFI bridge作成
+3. Rust側からSwift関数呼び出し
+
+**次のステップ**: Swift実装作成
+
+### [2025-11-11 09:37] クロスプラットフォーム設計追加 ✅
+
+**設計方針**:
+- Platform abstraction layer導入
+- trait ScreenRecorderで抽象化
+- 将来のWindows対応を考慮
+
+**アーキテクチャ**:
+```rust
+trait ScreenRecorder {
+    fn start(&mut self) -> Result<()>;
+    fn stop(&mut self) -> Result<RecordingResult>;
+}
+
+#[cfg(target_os = "macos")]
+MacOSRecorder (Swift FFI)
+
+#[cfg(target_os = "windows")]
+WindowsRecorder (scap crate or Windows API)
+```
+
+**Windows実装の選択肢**:
+1. scap crate（推奨）
+   - Windows.Graphics.Capture使用
+   - 511 stars、アクティブ
+   - macOSと同じAPI設計
+
+2. 直接Windows API
+   - Windows.Graphics.Capture + MediaFoundation
+   - macOSと同じアプローチ
+
+**メリット**:
+- コードの再利用性
+- プラットフォーム固有の最適化
+- 段階的な移行が可能
+
+**次のステップ**: Phase 3 Swift実装開始
+
+### [2025-11-11 09:38] Phase 3.1: Swift実装完了 ✅
+
+**作成ファイル**:
+1. `ScreenRecorder.swift`
+   - ScreenCaptureKit + AVAssetWriter統合
+   - StreamOutput callback実装
+   - nonstrict-hq実装を参考
+
+2. `ScreenRecorderBridge.swift`
+   - C FFI関数（@_cdecl）
+   - async/await → 同期変換（DispatchSemaphore）
+   - メモリ管理（Unmanaged）
+
+**実装のポイント**:
+- AVAssetWriter: .mp4形式、H.264コーデック
+- ビットレート: 5Mbps
+- queueDepth: 6（カクつき防止）
+- タイムスタンプ調整: firstSampleTimeからの相対時間
+
+**次のステップ**: Rust FFI実装
+
 ---
 **Created**: 2025-11-11

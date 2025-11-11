@@ -4,49 +4,411 @@
 
 ## Architecture Overview
 
-### Current Architecture (ffmpeg)
+### Cross-Platform Design
+
+```
+┌─────────────────────────────────────┐
+│   Platform-Independent Interface    │
+│   trait ScreenRecorder              │
+└─────────────────────────────────────┘
+              ↓
+    ┌─────────┴─────────┐
+    ↓                   ↓
+┌─────────┐      ┌──────────────┐
+│  macOS  │      │   Windows    │
+│ (Swift) │      │ (scap crate) │
+└─────────┘      └──────────────┘
+```
+
+### macOS Implementation (Swift + Rust FFI)
 
 ```
 User Action
   ↓
-recorder.rs
-  ↓
-ffmpeg command (external process)
-  ↓
-AVFoundation (macOS)
-  ↓
-recording.mp4
-```
-
-**問題**:
-- ffmpeg依存（配布困難）
-- プロセス間通信のオーバーヘッド
-- 制御の制約
-
-### New Architecture (ScreenCaptureKit)
-
-```
-User Action
-  ↓
-recorder.rs
+recorder.rs (Rust)
+  ↓ FFI
+ScreenRecorder.swift
   ↓
 ScreenCaptureKit (SCStream)
   ↓
-VideoToolbox (VTCompressionSession)
-  ↓
-MP4 Writer
-  ↓
+AVAssetWriter + AVAssetWriterInput
+  ↓ VideoToolbox (automatic)
 recording.mp4
 ```
 
 **メリット**:
 - ネイティブAPI（依存なし）
-- 直接制御（低レイテンシ）
-- ハードウェアエンコード
+- VideoToolbox自動使用
+- 将来Windows対応可能
 
 ---
 
-## Phase 1: 技術調査
+## Platform Abstraction Layer
+
+### Rust Interface
+
+```rust
+// core/recorder.rs
+pub trait ScreenRecorder {
+    fn new(output_dir: PathBuf) -> Self;
+    fn start(&mut self) -> Result<()>;
+    fn stop(&mut self) -> Result<RecordingResult>;
+    fn is_recording(&self) -> bool;
+}
+
+// core/recorder_macos.rs
+#[cfg(target_os = "macos")]
+pub struct MacOSRecorder {
+    swift_handle: *mut c_void,
+    state: RecordingState,
+    output_dir: PathBuf,
+}
+
+impl ScreenRecorder for MacOSRecorder {
+    fn start(&mut self) -> Result<()> {
+        unsafe { swift_recorder_start(self.swift_handle) }
+    }
+}
+
+// core/recorder_windows.rs (Future)
+#[cfg(target_os = "windows")]
+pub struct WindowsRecorder {
+    // scap crate or Windows.Graphics.Capture
+}
+
+// core/mod.rs
+#[cfg(target_os = "macos")]
+pub use recorder_macos::MacOSRecorder as PlatformRecorder;
+
+#[cfg(target_os = "windows")]
+pub use recorder_windows::WindowsRecorder as PlatformRecorder;
+```
+
+---
+
+## macOS Implementation (Swift)
+
+### Reference Implementation
+
+**Source**: nonstrict-hq/ScreenCaptureKit-Recording-example
+- 59 stars, MIT license
+- ScreenCaptureKit + AVAssetWriter
+- Production-ready
+
+### Swift Architecture
+
+```swift
+// ScreenRecorder.swift
+import AVFoundation
+import ScreenCaptureKit
+
+class ScreenRecorder {
+    private let assetWriter: AVAssetWriter
+    private let videoInput: AVAssetWriterInput
+    private var stream: SCStream
+    private let streamOutput: StreamOutput
+    
+    init(outputPath: String, width: Int, height: Int, fps: Int) throws {
+        // 1. Create AVAssetWriter
+        let url = URL(fileURLWithPath: outputPath)
+        assetWriter = try AVAssetWriter(url: url, fileType: .mp4)
+        
+        // 2. Configure video settings
+        let videoSettings: [String: Any] = [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: width,
+            AVVideoHeightKey: height,
+            AVVideoCompressionPropertiesKey: [
+                AVVideoAverageBitRateKey: 5_000_000
+            ]
+        ]
+        
+        // 3. Create video input
+        videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
+        videoInput.expectsMediaDataInRealTime = true
+        assetWriter.add(videoInput)
+        
+        // 4. Get display
+        let content = try await SCShareableContent.current
+        let display = content.displays.first!
+        
+        // 5. Create filter & configuration
+        let filter = SCContentFilter(display: display, excludingWindows: [])
+        let config = SCStreamConfiguration()
+        config.width = width
+        config.height = height
+        config.queueDepth = 6
+        
+        // 6. Create stream
+        streamOutput = StreamOutput(videoInput: videoInput)
+        stream = SCStream(filter: filter, configuration: config, delegate: nil)
+        try stream.addStreamOutput(streamOutput, type: .screen, sampleHandlerQueue: .main)
+    }
+    
+    func start() throws {
+        try await stream.startCapture()
+        assetWriter.startSession(atSourceTime: .zero)
+    }
+    
+    func stop() throws {
+        try await stream.stopCapture()
+        videoInput.markAsFinished()
+        await assetWriter.finishWriting()
+    }
+}
+
+// StreamOutput: SCStreamOutput callback
+class StreamOutput: NSObject, SCStreamOutput {
+    let videoInput: AVAssetWriterInput
+    var firstSampleTime: CMTime = .zero
+    
+    func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard videoInput.isReadyForMoreMediaData else { return }
+        
+        // Adjust timestamp
+        if firstSampleTime == .zero {
+            firstSampleTime = sampleBuffer.presentationTimeStamp
+        }
+        let adjustedTime = sampleBuffer.presentationTimeStamp - firstSampleTime
+        
+        // Append to writer
+        let timing = CMSampleTimingInfo(duration: sampleBuffer.duration, presentationTimeStamp: adjustedTime, decodeTimeStamp: sampleBuffer.decodeTimeStamp)
+        if let retimedBuffer = try? CMSampleBuffer(copying: sampleBuffer, withNewTiming: [timing]) {
+            videoInput.append(retimedBuffer)
+        }
+    }
+}
+```
+
+### Swift FFI Bridge
+
+```swift
+// ScreenRecorderBridge.swift
+@_cdecl("swift_recorder_create")
+func swift_recorder_create(outputPath: UnsafePointer<CChar>, width: Int32, height: Int32, fps: Int32) -> UnsafeMutableRawPointer? {
+    let path = String(cString: outputPath)
+    guard let recorder = try? ScreenRecorder(outputPath: path, width: Int(width), height: Int(height), fps: Int(fps)) else {
+        return nil
+    }
+    return Unmanaged.passRetained(recorder as AnyObject).toOpaque()
+}
+
+@_cdecl("swift_recorder_start")
+func swift_recorder_start(handle: UnsafeMutableRawPointer) -> Bool {
+    let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
+    do {
+        try recorder.start()
+        return true
+    } catch {
+        return false
+    }
+}
+
+@_cdecl("swift_recorder_stop")
+func swift_recorder_stop(handle: UnsafeMutableRawPointer) -> Bool {
+    let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
+    do {
+        try recorder.stop()
+        return true
+    } catch {
+        return false
+    }
+}
+
+@_cdecl("swift_recorder_destroy")
+func swift_recorder_destroy(handle: UnsafeMutableRawPointer) {
+    Unmanaged<AnyObject>.fromOpaque(handle).release()
+}
+```
+
+### Rust FFI Bindings
+
+```rust
+// core/recorder_macos.rs
+use std::ffi::CString;
+use std::os::raw::c_void;
+
+extern "C" {
+    fn swift_recorder_create(output_path: *const i8, width: i32, height: i32, fps: i32) -> *mut c_void;
+    fn swift_recorder_start(handle: *mut c_void) -> bool;
+    fn swift_recorder_stop(handle: *mut c_void) -> bool;
+    fn swift_recorder_destroy(handle: *mut c_void);
+}
+
+pub struct MacOSRecorder {
+    swift_handle: *mut c_void,
+    state: RecordingState,
+    output_dir: PathBuf,
+}
+
+impl ScreenRecorder for MacOSRecorder {
+    fn new(output_dir: PathBuf) -> Self {
+        Self {
+            swift_handle: std::ptr::null_mut(),
+            state: RecordingState::Idle,
+            output_dir,
+        }
+    }
+    
+    fn start(&mut self) -> Result<()> {
+        let file_path = self.output_dir.join("recording.mp4");
+        let path_cstr = CString::new(file_path.to_str().unwrap())?;
+        
+        unsafe {
+            self.swift_handle = swift_recorder_create(path_cstr.as_ptr(), 1920, 1080, 30);
+            if self.swift_handle.is_null() {
+                anyhow::bail!("Failed to create Swift recorder");
+            }
+            
+            if !swift_recorder_start(self.swift_handle) {
+                anyhow::bail!("Failed to start recording");
+            }
+        }
+        
+        self.state = RecordingState::Recording { start_time: now() };
+        Ok(())
+    }
+    
+    fn stop(&mut self) -> Result<RecordingResult> {
+        unsafe {
+            if !swift_recorder_stop(self.swift_handle) {
+                anyhow::bail!("Failed to stop recording");
+            }
+            swift_recorder_destroy(self.swift_handle);
+        }
+        
+        self.state = RecordingState::Idle;
+        Ok(RecordingResult { ... })
+    }
+}
+```
+
+---
+
+## Build Configuration
+
+### Cargo.toml
+
+```toml
+[target.'cfg(target_os = "macos")'.dependencies]
+# No external dependencies needed!
+
+[build-dependencies]
+cc = "1.0"
+```
+
+### build.rs
+
+```rust
+fn main() {
+    #[cfg(target_os = "macos")]
+    {
+        // Compile Swift code
+        println!("cargo:rerun-if-changed=src/swift/ScreenRecorder.swift");
+        
+        std::process::Command::new("swiftc")
+            .args(&[
+                "-emit-library",
+                "-o", "target/libscreenrecorder.dylib",
+                "src/swift/ScreenRecorder.swift",
+                "src/swift/ScreenRecorderBridge.swift",
+            ])
+            .status()
+            .expect("Failed to compile Swift code");
+        
+        println!("cargo:rustc-link-search=native=target");
+        println!("cargo:rustc-link-lib=dylib=screenrecorder");
+        println!("cargo:rustc-link-lib=framework=AVFoundation");
+        println!("cargo:rustc-link-lib=framework=ScreenCaptureKit");
+    }
+}
+```
+
+---
+
+## Windows Implementation (Future)
+
+### Option 1: scap crate
+
+```rust
+#[cfg(target_os = "windows")]
+pub struct WindowsRecorder {
+    capturer: scap::capturer::Capturer,
+}
+
+impl ScreenRecorder for WindowsRecorder {
+    fn start(&mut self) -> Result<()> {
+        let options = scap::capturer::Options {
+            fps: 30,
+            target: None, // Primary display
+            show_cursor: true,
+            output_type: scap::frame::FrameType::BGRAFrame,
+            output_resolution: scap::capturer::Resolution::_1080p,
+            ..Default::default()
+        };
+        
+        self.capturer = scap::capturer::Capturer::build(options)?;
+        self.capturer.start_capture();
+        Ok(())
+    }
+}
+```
+
+### Option 2: Direct Windows API
+
+```rust
+// Windows.Graphics.Capture + MediaFoundation
+// Similar to macOS approach
+```
+
+---
+
+## Implementation Plan
+
+### Phase 3: Implementation
+
+**Step 1: Swift Implementation** (2h)
+- ScreenRecorder.swift
+- ScreenRecorderBridge.swift
+- Based on nonstrict-hq example
+
+**Step 2: Rust FFI** (1h)
+- recorder_macos.rs
+- FFI bindings
+- Error handling
+
+**Step 3: Build System** (1h)
+- build.rs
+- Cargo.toml
+- Test compilation
+
+**Step 4: Integration** (2h)
+- Replace existing recorder.rs
+- Update commands
+- Test with UI
+
+---
+
+## Success Metrics
+
+**Functional**:
+- ✅ Recording start/stop
+- ✅ MP4 file generation
+- ✅ No ffmpeg dependency
+- ✅ Works in DMG build
+
+**Quality**:
+- ✅ 1080p, 30fps, 5Mbps
+- ✅ CPU < 30%
+- ✅ Memory < 500MB
+
+**Cross-Platform Ready**:
+- ✅ Platform abstraction layer
+- ✅ Windows implementation path clear
+
+---
+**Created**: 2025-11-11
+**Updated**: 2025-11-11 09:37
 
 ### ScreenCaptureKit API
 
