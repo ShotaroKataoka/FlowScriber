@@ -74,6 +74,12 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     }
   };
 
+  const handleResetToDefaults = async () => {
+    if (confirm('Reset all settings to default values?')) {
+      await saveSettings(defaultSettings);
+    }
+  };
+
   const handleOpenScreenRecordingSettings = async () => {
     try {
       await invoke('open_screen_recording_settings');
@@ -378,8 +384,27 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <div>
               <SectionHeader title="About" />
               
-              <div className="text-sm text-text-secondary">
-                FlowScriber v1.0.0
+              <div className="space-y-3">
+                <div className="text-sm text-text-secondary">
+                  FlowScriber v1.0.0
+                </div>
+                
+                <button
+                  onClick={handleResetToDefaults}
+                  className="
+                    w-full
+                    px-4 py-3
+                    bg-white/5 hover:bg-white/10
+                    border border-white/10 hover:border-red-500/30
+                    rounded-xl
+                    text-sm font-medium text-text-secondary hover:text-red-400
+                    transition-all duration-[var(--duration-fast)]
+                    hover:scale-[1.02]
+                    active:scale-[0.98]
+                  "
+                >
+                  Reset to Default Settings
+                </button>
               </div>
             </div>
           </div>
