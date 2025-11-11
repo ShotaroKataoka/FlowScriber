@@ -108,7 +108,79 @@ class ScreenRecorder {
     private var stream: SCStream
     private let streamOutput: StreamOutput
     
+    // ✅ フレームタイムスタンプ記録
+    var frameTimestamps: [Double] = []
+    
     init(outputPath: String, width: Int, height: Int, fps: Int) throws {
+        // AVAssetWriter setup...
+        streamOutput = StreamOutput(videoInput: videoInput, recorder: self)
+    }
+    
+    func stop() throws {
+        // Stop recording...
+        
+        // ✅ タイムスタンプを保存
+        let timestampsPath = outputPath
+            .replacingOccurrences(of: "recording.mp4", with: "flowscriber/frame_timestamps.json")
+        let jsonData = try JSONEncoder().encode(frameTimestamps)
+        try jsonData.write(to: URL(fileURLWithPath: timestampsPath))
+    }
+}
+
+// StreamOutput: SCStreamOutput callback
+class StreamOutput: NSObject, SCStreamOutput {
+    let videoInput: AVAssetWriterInput
+    weak var recorder: ScreenRecorder?
+    var firstSampleTime: CMTime = .zero
+    
+    func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard videoInput.isReadyForMoreMediaData else { return }
+        
+        // ✅ 実時間タイムスタンプを記録
+        let timestamp = Date().timeIntervalSince1970
+        recorder?.frameTimestamps.append(timestamp)
+        
+        // Adjust timestamp & append...
+    }
+}
+```
+
+### Frame Timestamp Recording
+
+**目的**: フレームドロップに対応し、クリックイベントとの正確なマッピング
+
+**実装**:
+1. 各フレームキャプチャ時に`Date().timeIntervalSince1970`を記録
+2. `frame_timestamps.json`として保存
+3. クリック時に最近傍フレーム検索
+
+**ファイル構造**:
+```
+session_id/
+├── recording.mp4
+└── flowscriber/
+    ├── clicks.json
+    └── frame_timestamps.json  ← 追加
+```
+
+**frame_timestamps.json**:
+```json
+[
+  1731294123.026,
+  1731294123.059,
+  1731294123.093,
+  ...
+]
+```
+
+**メリット**:
+- フレームドロップがあっても正確
+- クリックイベントとの実時間ベースマッピング
+- Python実装と同じアプローチ（実績あり）
+
+---
+
+## macOS Implementation (Swift)
         // 1. Create AVAssetWriter
         let url = URL(fileURLWithPath: outputPath)
         assetWriter = try AVAssetWriter(url: url, fileType: .mp4)

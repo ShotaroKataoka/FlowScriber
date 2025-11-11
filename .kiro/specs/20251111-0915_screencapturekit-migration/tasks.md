@@ -85,6 +85,7 @@
   - [x] SCStream setup
   - [x] AVAssetWriter setup
   - [x] StreamOutput callback
+  - [x] Frame timestamp recording ✅
 - [x] ScreenRecorderBridge.swift作成
   - [x] @_cdecl FFI functions
   - [x] Error handling

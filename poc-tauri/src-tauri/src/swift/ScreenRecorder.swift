@@ -9,8 +9,10 @@ class ScreenRecorder {
     private var stream: SCStream?
     private let streamOutput: StreamOutput
     private var isRecording = false
+    private let outputPath: String
     
     init(outputPath: String, width: Int, height: Int, fps: Int) throws {
+        self.outputPath = outputPath
         let url = URL(fileURLWithPath: outputPath)
         
         // Create AVAssetWriter
@@ -91,7 +93,25 @@ class ScreenRecorder {
         videoInput.markAsFinished()
         await assetWriter.finishWriting()
         
+        // ✅ Save frame timestamps
+        try saveFrameTimestamps()
+        
         isRecording = false
+    }
+    
+    private func saveFrameTimestamps() throws {
+        let timestampsPath = outputPath
+            .replacingOccurrences(of: "recording.mp4", with: "flowscriber/frame_timestamps.json")
+        
+        let timestampsURL = URL(fileURLWithPath: timestampsPath)
+        let directory = timestampsURL.deletingLastPathComponent()
+        
+        // Create directory if needed
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        
+        // Save timestamps
+        let jsonData = try JSONEncoder().encode(streamOutput.frameTimestamps)
+        try jsonData.write(to: timestampsURL)
     }
 }
 
@@ -101,6 +121,9 @@ private class StreamOutput: NSObject, SCStreamOutput {
     var sessionStarted = false
     var firstSampleTime: CMTime = .zero
     var lastSampleBuffer: CMSampleBuffer?
+    
+    // ✅ Frame timestamps recording
+    var frameTimestamps: [Double] = []
     
     init(videoInput: AVAssetWriterInput) {
         self.videoInput = videoInput
@@ -117,6 +140,10 @@ private class StreamOutput: NSObject, SCStreamOutput {
         
         guard type == .screen, videoInput.isReadyForMoreMediaData else { return }
         
+        // ✅ Record real-time timestamp
+        let timestamp = Date().timeIntervalSince1970
+        frameTimestamps.append(timestamp)
+        
         if firstSampleTime == .zero {
             firstSampleTime = sampleBuffer.presentationTimeStamp
         }
@@ -130,3 +157,4 @@ private class StreamOutput: NSObject, SCStreamOutput {
         }
     }
 }
+
