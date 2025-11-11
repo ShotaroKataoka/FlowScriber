@@ -72,28 +72,28 @@ export default function PermissionStep({ type, onNext, onCelebrate, onSkip }: Pe
     <div className="onboarding-step fade-in">
       <ProgressDots total={5} current={config.step} />
       
-      <div className="permission-icon-large hover-float">
-        <Icon size={80} strokeWidth={1.5} />
+      <div className="permission-icon-simple">
+        <Icon size={60} strokeWidth={1.5} />
       </div>
       
-      <h2 className="gradient-title">{config.title}</h2>
+      <h2 className="onboarding-title">{config.title}</h2>
       
-      <p className="friendly-text">
+      <p className="onboarding-body">
         {config.benefit}<br />
         {config.detail}
       </p>
       
       <button
         onClick={handleOpenSettings}
-        className="button-3d"
+        className="button-simple"
         disabled={isOpening}
-        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}
       >
-        <ExternalLink size={20} />
+        <ExternalLink size={18} />
         Open Settings
       </button>
       
-      <button className="button-3d" onClick={handleNext} style={{ marginTop: '1rem' }}>
+      <button className="button-simple" onClick={handleNext} style={{ marginTop: '0.75rem' }}>
         I've enabled the permission →
       </button>
       

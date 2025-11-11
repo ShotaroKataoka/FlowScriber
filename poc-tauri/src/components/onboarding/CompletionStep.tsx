@@ -21,7 +21,7 @@ export default function CompletionStep({ onComplete, onCelebrate }: CompletionSt
             cx="50" 
             cy="50" 
             r="45" 
-            fill="url(#successGradient)"
+            fill="#ff9900"
             className="checkmark-circle"
           />
           <path 
@@ -33,25 +33,19 @@ export default function CompletionStep({ onComplete, onCelebrate }: CompletionSt
             strokeLinejoin="round"
             className="checkmark-path"
           />
-          <defs>
-            <linearGradient id="successGradient">
-              <stop offset="0%" stopColor="#10b981" />
-              <stop offset="100%" stopColor="#059669" />
-            </linearGradient>
-          </defs>
         </svg>
       </div>
       
-      <h1 className="gradient-title">
+      <h1 className="onboarding-title">
         You're Ready!
       </h1>
       
-      <p className="encouraging-text">
+      <p className="onboarding-subtitle">
         Let's create your first tutorial.<br />
         It takes less than 2 minutes.
       </p>
       
-      <button className="button-3d" onClick={handleComplete}>
+      <button className="button-simple" onClick={handleComplete}>
         Start Creating →
       </button>
     </div>

@@ -7,17 +7,17 @@ interface WelcomeStepProps {
 
 const features = [
   {
-    icon: <Video size={32} />,
+    icon: <Video size={28} />,
     title: 'Record',
     subtitle: '1 click'
   },
   {
-    icon: <Scissors size={32} />,
+    icon: <Scissors size={28} />,
     title: 'Edit',
     subtitle: '1 click'
   },
   {
-    icon: <FileDown size={32} />,
+    icon: <FileDown size={28} />,
     title: 'Export',
     subtitle: '1 click'
   }
@@ -28,11 +28,11 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
     <div className="onboarding-step fade-in">
       <ProgressDots total={5} current={0} />
       
-      <h1 className="gradient-title">
+      <h1 className="onboarding-title">
         FlowScriber
       </h1>
       
-      <p className="transparent-subtitle">
+      <p className="onboarding-subtitle">
         Screen recordings → PowerPoint<br />
         In 3 clicks.
       </p>
@@ -40,7 +40,7 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
       <div className="feature-cards">
         {features.map((feature, i) => (
           <div key={i} className="feature-card">
-            <div className="feature-icon-gradient">
+            <div className="feature-icon-simple">
               {feature.icon}
             </div>
             <div className="feature-title">{feature.title}</div>
@@ -49,7 +49,7 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
         ))}
       </div>
       
-      <button className="button-3d" onClick={onNext}>
+      <button className="button-simple" onClick={onNext}>
         Let's Go →
       </button>
     </div>
