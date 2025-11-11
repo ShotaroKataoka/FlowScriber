@@ -605,3 +605,67 @@
 - CSS: 70.15 kB (gzip: 11.62 kB)
 
 **次のステップ**: 動作確認テスト
+
+
+### [2025-11-11 13:14] Nielsen Norman Group調査結果 📊
+
+**出典**: NN/G "3 Design Considerations for Effective Mobile-App Permission Requests" (2019)
+
+**主要な発見**:
+
+1. **理由を説明すると12%向上**
+   - 理由なし vs 理由あり: 12%の承認率向上
+   - 最良の理由 vs 最悪の理由: **81%の向上**
+
+2. **コピーライティングが最重要**
+   - "UX copy drives decision making"
+   - ユーザーは暗黙のコスト・ベネフィット分析を行う
+
+3. **ベストプラクティス**:
+   - ✅ 専門用語を避ける
+   - ✅ ユーザー志向のベネフィットに焦点
+   - ✅ システム志向の機能ではなく、ユーザーが得るものを説明
+   - ❌ 価値を提供しない権限要求は疑念を招く
+
+4. **良い例 vs 悪い例**:
+
+**❌ OK（機能説明）**:
+- "Skyscanner would like to access your location for flight-search personalization."
+
+**✅ Better（ユーザーベネフィット）**:
+- "Skyscanner would like to access your location, so that you can quickly select departure airports near you."
+
+---
+
+**❌ OK（機能説明）**:
+- "Allow Snapchat access to your camera for taking photos."
+
+**✅ Better（ユーザーベネフィット）**:
+- "Allow Snapchat access to your camera, so you can take snaps in the app to share with friends."
+
+5. **Instagram の良い例**:
+   - "Share photos with others and save photos edited within the app locally"
+   - 明確なベネフィット提示
+
+6. **United Airlines の悪い例**:
+   - "Travel and Payment" （プレースホルダーのような文章）
+   - ベネフィットが不明確
+   - 疑念を招く
+
+**FlowScriberへの適用**:
+
+**現在（機能説明）**:
+- "This allows you to capture your screen activity and create tutorials"
+- "This allows us to automatically capture key moments when you click"
+
+**改善案（ユーザーベネフィット）**:
+- "Record your screen, so you can create step-by-step tutorials"
+- "Capture clicks automatically, so you don't have to pause recording"
+- "Use Cmd+K shortcuts, so you can control recording hands-free"
+
+**結論**:
+- WHY/HOWセクションは冗長
+- 1行の明確なベネフィット説明で十分
+- ユーザーは「何ができるか」を知りたい、「なぜ必要か」ではない
+
+**次のステップ**: ミニマルデザインへの簡略化
