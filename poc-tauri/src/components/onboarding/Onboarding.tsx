@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import WelcomeStep from './WelcomeStep';
 import PermissionStep from './PermissionStep';
 import CompletionStep from './CompletionStep';
+import ProgressDots from './ProgressDots';
 import { setSetting } from '../../utils/store';
 import './Onboarding.css';
 
@@ -47,6 +48,12 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
   return (
     <div className="onboarding">
       <div className="onboarding-background" />
+      
+      {/* Fixed Progress Dots */}
+      <div className="progress-dots-fixed">
+        <ProgressDots total={5} current={step} />
+      </div>
+      
       <div className="onboarding-container">
         {!isTransitioning && (
           <div className={`onboarding-content ${getTransitionClass()}`}>

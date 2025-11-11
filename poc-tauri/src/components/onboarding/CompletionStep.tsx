@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
-import ProgressDots from './ProgressDots';
 
 interface CompletionStepProps {
   onComplete: () => void;
@@ -17,8 +16,6 @@ export default function CompletionStep({ onComplete }: CompletionStepProps) {
 
   return (
     <div className="onboarding-step">
-      <ProgressDots total={5} current={4} />
-      
       <div className="checkmark-container">
         <svg viewBox="0 0 100 100" className="checkmark-svg">
           <circle 

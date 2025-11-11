@@ -178,12 +178,20 @@
   }
 }
 
+/* Fixed Progress Dots */
+.progress-dots-fixed {
+  position: fixed;
+  top: var(--space-xl);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
 /* Progress Dots with micro-interactions */
 .progress-dots {
   display: flex;
   gap: 14px;
   justify-content: center;
-  margin-bottom: var(--space-xl);
 }
 
 .dot {

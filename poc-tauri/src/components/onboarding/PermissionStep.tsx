@@ -1,7 +1,6 @@
 import { Monitor, MousePointer, Keyboard, ExternalLink, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import ProgressDots from './ProgressDots';
 
 type PermissionType = 'screen_recording' | 'accessibility' | 'input_monitoring';
 
@@ -61,8 +60,6 @@ export default function PermissionStep({ type, onNext, onSkip }: PermissionStepP
 
   return (
     <div className="onboarding-step">
-      <ProgressDots total={5} current={config.step} />
-      
       <div className="permission-icon">
         <Icon size={64} strokeWidth={1.5} />
       </div>

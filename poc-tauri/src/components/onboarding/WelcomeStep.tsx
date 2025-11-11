@@ -1,5 +1,4 @@
 import { Video, Scissors, FileDown, ArrowRight } from 'lucide-react';
-import ProgressDots from './ProgressDots';
 
 interface WelcomeStepProps {
   onNext: () => void;
@@ -26,8 +25,6 @@ const features = [
 export default function WelcomeStep({ onNext }: WelcomeStepProps) {
   return (
     <div className="onboarding-step">
-      <ProgressDots total={5} current={0} />
-      
       <h1 className="hero-title">
         FlowScriber
       </h1>
