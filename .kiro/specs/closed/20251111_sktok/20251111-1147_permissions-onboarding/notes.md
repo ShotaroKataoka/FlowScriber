@@ -768,3 +768,40 @@ Record your screen to create step-by-step tutorials
 - Rust: 53.11s
 
 **哲学**: 複雑な自動化より、シンプルな手動設定
+
+
+### [2025-11-11 14:52] SPEC完了 ✅
+
+**最終実装**:
+- シンプルな手動設定フロー
+- システム設定を開くボタン
+- ユーザー自己申告で次へ進む
+
+**完成したUI**:
+```
+[アイコン]
+Screen Recording / Accessibility / Input Monitoring
+
+[説明文]
+Capture clicks automatically...
+
+[Open System Preferences] ← 紫グラデーションボタン
+Enable [Permission] for FlowScriber
+
+[I've enabled the permission →] ← 次へボタン
+```
+
+**技術的決断**:
+- ❌ 複雑な権限チェック（CGPreflightScreenCaptureAccess）
+- ❌ ポーリング
+- ❌ 自動検出
+- ✅ シンプルな手動設定
+- ✅ ユーザーの自己申告
+
+**メリット**:
+- シンプル
+- 確実に動作
+- メンテナンス不要
+- ユーザーが制御
+
+**完了**: 2025-11-11 14:52
