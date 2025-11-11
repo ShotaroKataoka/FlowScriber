@@ -200,6 +200,7 @@ function App() {
                   <ShortcutRow label="Adjust +0.1s" shortcut="→" />
                 </div>
               </div>
+              </div>
             </div>
             
             <div className="p-6 border-t border-white/10">
