@@ -36,23 +36,18 @@ export const createCommands = (
 ): CommandItem[] => [
   // Global commands
   {
-    id: 'search',
-    label: 'Search Projects...',
-    icon: Search,
-    context: 'global',
-    action: () => console.log('Search projects'),
-  },
-  {
     id: 'settings',
-    label: 'Settings',
+    label: 'Open Settings',
     icon: Settings,
+    shortcut: '⌘,',
     context: 'global',
     action: onOpenSettings,
   },
   {
     id: 'help',
-    label: 'Help',
+    label: 'Help & Shortcuts',
     icon: HelpCircle,
+    shortcut: '⌘/',
     context: 'global',
     action: onOpenHelp,
   },
@@ -65,6 +60,20 @@ export const createCommands = (
     shortcut: '⌘N',
     context: 'empty',
     action: onStartRecording,
+  },
+  {
+    id: 'search',
+    label: 'Search Projects',
+    icon: Search,
+    shortcut: '⌘F',
+    context: 'empty',
+    action: () => {
+      // Focus search input in EmptyState
+      const searchInput = document.querySelector('input[placeholder*="Search"]') as HTMLInputElement;
+      if (searchInput) {
+        searchInput.focus();
+      }
+    },
   },
   
   // Recording
