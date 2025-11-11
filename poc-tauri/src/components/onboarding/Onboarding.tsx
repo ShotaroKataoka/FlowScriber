@@ -38,14 +38,14 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     checkPermissions();
   }, []);
 
-  // Auto-advance when permission is granted
+  // Auto-advance when permission is granted (slower for better UX)
   useEffect(() => {
     if (step === 1 && permissions.screen_recording) {
-      setTimeout(() => setStep(2), 800);
+      setTimeout(() => setStep(2), 1800);
     } else if (step === 2 && permissions.accessibility) {
-      setTimeout(() => setStep(3), 800);
+      setTimeout(() => setStep(3), 1800);
     } else if (step === 3 && permissions.input_monitoring) {
-      setTimeout(() => setStep(4), 800);
+      setTimeout(() => setStep(4), 1800);
     }
   }, [step, permissions]);
 

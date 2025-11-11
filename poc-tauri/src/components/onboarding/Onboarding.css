@@ -1336,3 +1336,13 @@
 .progress-dot.completed {
   background: rgba(255, 255, 255, 0.6);
 }
+
+.transition-message {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  color: #6b7280;
+  padding: 0.75rem 1.5rem;
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+  border-radius: 12px;
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+}

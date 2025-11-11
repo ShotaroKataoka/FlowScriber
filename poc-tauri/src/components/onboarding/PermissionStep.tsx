@@ -20,6 +20,7 @@ const permissionConfig = {
     why: 'This allows you to capture your screen activity and create tutorials',
     example: 'When you click "Start Recording", we\'ll capture everything on your screen',
     command: 'open_screen_recording_settings',
+    confettiColors: ['#667eea', '#764ba2', '#a78bfa'],
   },
   accessibility: {
     icon: MousePointer,
@@ -28,6 +29,7 @@ const permissionConfig = {
     why: 'This allows us to automatically capture key moments when you click',
     example: 'Every time you click, we\'ll save that frame for your tutorial',
     command: 'open_accessibility_settings',
+    confettiColors: ['#10b981', '#059669', '#34d399'],
   },
   input_monitoring: {
     icon: Keyboard,
@@ -36,51 +38,39 @@ const permissionConfig = {
     why: 'This allows you to control the app with shortcuts like Cmd+K',
     example: 'Press Cmd+K anytime to open the command palette',
     command: 'open_input_monitoring_settings',
+    confettiColors: ['#f59e0b', '#d97706', '#fbbf24'],
   },
 };
 
 export default function PermissionStep({ type, granted, onCheck }: PermissionStepProps) {
   const [isRequesting, setIsRequesting] = useState(false);
   const [justGranted, setJustGranted] = useState(false);
+  const [wasAlreadyGranted, setWasAlreadyGranted] = useState(false);
   const config = permissionConfig[type];
   const Icon = config.icon;
 
-  // Confetti celebration when permission is granted
+  // Check if permission was already granted on mount
   useEffect(() => {
-    if (granted && !justGranted) {
+    if (granted) {
+      setWasAlreadyGranted(true);
+    }
+  }, []);
+
+  // Confetti celebration when permission is granted (only if user just granted it)
+  useEffect(() => {
+    if (granted && !justGranted && !wasAlreadyGranted) {
       setJustGranted(true);
       
-      // Confetti animation
-      const duration = 2000;
-      const animationEnd = Date.now() + duration;
-      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10000 };
-
-      function randomInRange(min: number, max: number) {
-        return Math.random() * (max - min) + min;
-      }
-
-      const interval: any = setInterval(function() {
-        const timeLeft = animationEnd - Date.now();
-
-        if (timeLeft <= 0) {
-          return clearInterval(interval);
-        }
-
-        const particleCount = 50 * (timeLeft / duration);
-        
-        confetti({
-          ...defaults,
-          particleCount,
-          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
-        });
-        confetti({
-          ...defaults,
-          particleCount,
-          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
-        });
-      }, 250);
+      // Single burst confetti with permission-specific colors
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: config.confettiColors,
+        zIndex: 10000,
+      });
     }
-  }, [granted, justGranted]);
+  }, [granted, justGranted, wasAlreadyGranted, config.confettiColors]);
 
   const handleRequest = async () => {
     setIsRequesting(true);
@@ -113,8 +103,12 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
         <h2 className="step-title">{config.title} Granted</h2>
         
         <p className="step-subtitle">
-          Moving to next step...
+          {wasAlreadyGranted ? 'Already configured' : 'Permission granted!'}
         </p>
+        
+        <div className="transition-message">
+          Moving to next step in a moment...
+        </div>
       </div>
     );
   }
