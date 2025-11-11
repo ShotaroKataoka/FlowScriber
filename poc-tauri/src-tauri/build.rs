@@ -28,12 +28,20 @@ fn main() {
             panic!("Swift compilation failed");
         }
 
+        // Link settings
         println!("cargo:rustc-link-search=native={}", out_dir);
         println!("cargo:rustc-link-lib=dylib=screenrecorder");
+        
+        // Add rpath for runtime
+        println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path");
+        println!("cargo:rustc-link-arg=-Wl,-rpath,{}", out_dir);
+        
+        // Framework links
         println!("cargo:rustc-link-lib=framework=AVFoundation");
         println!("cargo:rustc-link-lib=framework=ScreenCaptureKit");
         println!("cargo:rustc-link-lib=framework=CoreMedia");
         println!("cargo:rustc-link-lib=framework=CoreVideo");
     }
 }
+
 

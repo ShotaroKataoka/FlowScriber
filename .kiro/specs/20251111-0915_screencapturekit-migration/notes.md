@@ -420,5 +420,32 @@ session_id/
 
 **次のステップ**: Swift実装更新
 
+### [2025-11-11 10:00] Phase 3.4: 統合中 - リンク問題 ⚠️
+
+**実装内容**:
+- ✅ recorder.rsをrecorder_legacy.rsにリネーム
+- ✅ 新しいrecorder.rsをラッパーとして作成
+- ✅ MacOSRecorderにSend + Sync実装
+- ⚠️ Swiftライブラリのリンク問題
+
+**問題**:
+- @_cdeclシンボルがライブラリに含まれない
+- nm -gで確認してもswift_recorder_*が見つからない
+- @availableと@_cdeclの組み合わせが問題の可能性
+
+**試したこと**:
+1. @availableを@_cdecl関数から削除 → 効果なし
+2. if #available内に移動 → 効果なし
+3. 手動コンパイル → 同じ問題
+
+**次のアプローチ**:
+1. Cヘッダー経由でエクスポート
+2. または、module.modulemapを使用
+3. または、Swift Package Managerを使用
+
+**所要時間**: 1時間（未完了）
+
+**次のステップ**: Swiftリンク問題の解決
+
 ---
 **Created**: 2025-11-11

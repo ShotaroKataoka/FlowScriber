@@ -1,63 +1,71 @@
 import Foundation
 
-@available(macOS 12.3, *)
 @_cdecl("swift_recorder_create")
 func swift_recorder_create(outputPath: UnsafePointer<CChar>, width: Int32, height: Int32, fps: Int32) -> UnsafeMutableRawPointer? {
-    let path = String(cString: outputPath)
-    guard let recorder = try? ScreenRecorder(outputPath: path, width: Int(width), height: Int(height), fps: Int(fps)) else {
-        return nil
+    if #available(macOS 12.3, *) {
+        let path = String(cString: outputPath)
+        guard let recorder = try? ScreenRecorder(outputPath: path, width: Int(width), height: Int(height), fps: Int(fps)) else {
+            return nil
+        }
+        return Unmanaged.passRetained(recorder as AnyObject).toOpaque()
     }
-    return Unmanaged.passRetained(recorder as AnyObject).toOpaque()
+    return nil
 }
 
-@available(macOS 12.3, *)
 @_cdecl("swift_recorder_start")
 func swift_recorder_start(handle: UnsafeMutableRawPointer) -> Bool {
-    let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
-    
-    let semaphore = DispatchSemaphore(value: 0)
-    var success = false
-    
-    Task {
-        do {
-            try await recorder.start()
-            success = true
-        } catch {
-            print("Failed to start recording: \(error)")
-            success = false
+    if #available(macOS 12.3, *) {
+        let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
+        
+        let semaphore = DispatchSemaphore(value: 0)
+        var success = false
+        
+        Task {
+            do {
+                try await recorder.start()
+                success = true
+            } catch {
+                print("Failed to start recording: \(error)")
+                success = false
+            }
+            semaphore.signal()
         }
-        semaphore.signal()
+        
+        semaphore.wait()
+        return success
     }
-    
-    semaphore.wait()
-    return success
+    return false
 }
 
-@available(macOS 12.3, *)
 @_cdecl("swift_recorder_stop")
 func swift_recorder_stop(handle: UnsafeMutableRawPointer) -> Bool {
-    let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
-    
-    let semaphore = DispatchSemaphore(value: 0)
-    var success = false
-    
-    Task {
-        do {
-            try await recorder.stop()
-            success = true
-        } catch {
-            print("Failed to stop recording: \(error)")
-            success = false
+    if #available(macOS 12.3, *) {
+        let recorder = Unmanaged<AnyObject>.fromOpaque(handle).takeUnretainedValue() as! ScreenRecorder
+        
+        let semaphore = DispatchSemaphore(value: 0)
+        var success = false
+        
+        Task {
+            do {
+                try await recorder.stop()
+                success = true
+            } catch {
+                print("Failed to stop recording: \(error)")
+                success = false
+            }
+            semaphore.signal()
         }
-        semaphore.signal()
+        
+        semaphore.wait()
+        return success
     }
-    
-    semaphore.wait()
-    return success
+    return false
 }
 
-@available(macOS 12.3, *)
 @_cdecl("swift_recorder_destroy")
 func swift_recorder_destroy(handle: UnsafeMutableRawPointer) {
-    Unmanaged<AnyObject>.fromOpaque(handle).release()
+    if #available(macOS 12.3, *) {
+        Unmanaged<AnyObject>.fromOpaque(handle).release()
+    }
 }
+

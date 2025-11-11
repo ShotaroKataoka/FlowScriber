@@ -21,6 +21,10 @@ pub struct MacOSRecorder {
     current_file: Option<PathBuf>,
 }
 
+// ✅ Swift handle is thread-safe (managed by Swift runtime)
+unsafe impl Send for MacOSRecorder {}
+unsafe impl Sync for MacOSRecorder {}
+
 impl ScreenRecorder for MacOSRecorder {
     fn new(output_dir: PathBuf) -> Self {
         Self {
