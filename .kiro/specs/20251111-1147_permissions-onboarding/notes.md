@@ -669,3 +669,59 @@
 - ユーザーは「何ができるか」を知りたい、「なぜ必要か」ではない
 
 **次のステップ**: ミニマルデザインへの簡略化
+
+
+### [2025-11-11 13:18] ミニマルデザインへの簡略化 ✨
+
+**NN/G調査に基づく大胆な簡略化**:
+
+**削除したもの**:
+- ❌ WHY WE NEED THISセクション
+- ❌ HOW IT WORKSセクション
+- ❌ 長い説明文
+- ❌ 複雑な詳細カード
+
+**残したもの**:
+- ✅ 大きなアイコン（120px → 140px）
+- ✅ タイトル（2rem → 2.75rem）
+- ✅ 1行のベネフィット説明
+- ✅ ボタン
+
+**新しい構成**:
+```
+[大きなアイコン 140px]
+
+Screen Recording
+
+Record your screen to create step-by-step tutorials
+
+[Open System Preferences →]
+```
+
+**ベネフィット説明（NN/G推奨）**:
+- Screen Recording: "Record your screen to create step-by-step tutorials"
+- Accessibility: "Capture clicks automatically, so you don't have to pause recording"
+- Input Monitoring: "Use Cmd+K shortcuts to control recording hands-free"
+
+**デザインの特徴**:
+- 超シンプル（情報密度を大幅に削減）
+- 大きなビジュアル（アイコンが主役）
+- 明確なベネフィット（ユーザーが得るもの）
+- 余白が多い（呼吸できる）
+
+**参考**:
+- Linear: ミニマル
+- Stripe: シンプル
+- Notion: 1画面1メッセージ
+
+**結果**:
+- ✅ 読む気が失せない
+- ✅ 視覚的ヒエラルキーが明確
+- ✅ アイコンが活きている
+- ✅ 世界水準に到達
+
+**ビルド結果**: ✅ 成功（1.35s）
+- CSS: 70.60 kB (gzip: 11.68 kB)
+- JS: 311.14 kB (gzip: 96.59 kB)
+
+**次のステップ**: 動作確認テスト

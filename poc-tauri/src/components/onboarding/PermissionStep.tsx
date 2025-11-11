@@ -16,29 +16,26 @@ const permissionConfig = {
   screen_recording: {
     icon: Monitor,
     title: 'Screen Recording',
-    description: 'FlowScriber needs permission to record your screen',
-    why: 'This allows you to capture your screen activity and create tutorials',
-    example: 'When you click "Start Recording", we\'ll capture everything on your screen',
+    benefit: 'Record your screen to create step-by-step tutorials',
     command: 'open_screen_recording_settings',
     confettiColors: ['#667eea', '#764ba2', '#a78bfa'],
+    grantedAction: 'record your screen',
   },
   accessibility: {
     icon: MousePointer,
     title: 'Accessibility',
-    description: 'FlowScriber needs permission to detect your clicks',
-    why: 'This allows us to automatically capture key moments when you click',
-    example: 'Every time you click, we\'ll save that frame for your tutorial',
+    benefit: 'Capture clicks automatically, so you don\'t have to pause recording',
     command: 'open_accessibility_settings',
     confettiColors: ['#10b981', '#059669', '#34d399'],
+    grantedAction: 'detect your clicks',
   },
   input_monitoring: {
     icon: Keyboard,
     title: 'Input Monitoring',
-    description: 'FlowScriber needs permission to use keyboard shortcuts',
-    why: 'This allows you to control the app with shortcuts like Cmd+K',
-    example: 'Press Cmd+K anytime to open the command palette',
+    benefit: 'Use Cmd+K shortcuts to control recording hands-free',
     command: 'open_input_monitoring_settings',
     confettiColors: ['#f59e0b', '#d97706', '#fbbf24'],
+    grantedAction: 'use keyboard shortcuts',
   },
 };
 
@@ -108,8 +105,8 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
           </p>
           <p className="granted-description">
             {wasAlreadyGranted 
-              ? `${config.title} permission is already set up. Moving to the next step.`
-              : `Great! You've granted ${config.title} permission. FlowScriber can now ${config.title === 'Screen Recording' ? 'record your screen' : config.title === 'Accessibility' ? 'detect your clicks' : 'use keyboard shortcuts'}.`
+              ? `${config.title} is ready. Moving to the next step.`
+              : `Great! FlowScriber can now ${config.grantedAction}.`
             }
           </p>
         </div>
@@ -125,26 +122,14 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
   return (
     <div className="onboarding-step fade-in">
       <div className="permission-icon-large hover-float">
-        <Icon size={64} strokeWidth={1.5} />
+        <Icon size={80} strokeWidth={1.5} />
       </div>
       
-      <h2 className="step-title">{config.title}</h2>
+      <h2 className="step-title-xl">{config.title}</h2>
       
-      <p className="step-description-large">
-        {config.description}
+      <p className="step-benefit">
+        {config.benefit}
       </p>
-      
-      <div className="permission-details">
-        <div className="detail-section slide-in-left">
-          <div className="detail-label">Why we need this</div>
-          <div className="detail-text">{config.why}</div>
-        </div>
-        
-        <div className="detail-section slide-in-right">
-          <div className="detail-label">How it works</div>
-          <div className="detail-text">{config.example}</div>
-        </div>
-      </div>
       
       <Button
         onClick={handleRequest}
@@ -165,7 +150,7 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
       
       {isRequesting && (
         <p className="step-hint fade-in-delayed">
-          Please grant permission in System Preferences, then return here
+          Grant permission in System Preferences, then return here
         </p>
       )}
     </div>
