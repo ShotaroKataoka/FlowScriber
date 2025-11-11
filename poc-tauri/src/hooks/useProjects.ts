@@ -67,6 +67,7 @@ export function useProjects() {
 
   return {
     projects: filteredProjects,
+    totalProjects: projects.length, // 検索前の全プロジェクト数
     isLoading,
     error,
     refresh: loadProjects,

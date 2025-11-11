@@ -14,6 +14,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   const { startSession, error } = useSession();
   const {
     projects,
+    totalProjects,
     isLoading,
     error: projectsError,
     deleteProject,
@@ -103,7 +104,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   }
 
   // Screen A: First Launch (0 projects)
-  if (projects.length === 0) {
+  if (totalProjects === 0) {
     return (
       <div className="h-screen flex flex-col items-center justify-center px-8">
         <h1
@@ -255,19 +256,29 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
             ref={carouselRef}
             className="overflow-x-auto scroll-smooth scrollbar-hide"
           >
-            <div className="flex gap-4 pb-2">
-              {projects.map((project, index) => (
-                <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
-                  <ProjectCard
-                    project={project}
-                    index={index}
-                    onClick={() => onProjectSelect(project.sessionId)}
-                    onDelete={() => handleDelete(project.sessionId)}
-                    onRename={(newName) => renameProject(project.sessionId, newName)}
-                  />
+            {projects.length === 0 ? (
+              /* No search results */
+              <div className="flex items-center justify-center py-12 text-text-tertiary">
+                <div className="text-center">
+                  <Search className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                  <p className="text-sm">No projects found for "{searchQuery}"</p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="flex gap-4 pb-2">
+                {projects.map((project, index) => (
+                  <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
+                    <ProjectCard
+                      project={project}
+                      index={index}
+                      onClick={() => onProjectSelect(project.sessionId)}
+                      onDelete={() => handleDelete(project.sessionId)}
+                      onRename={(newName) => renameProject(project.sessionId, newName)}
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Right Edge Gradient - More Content Indicator */}
