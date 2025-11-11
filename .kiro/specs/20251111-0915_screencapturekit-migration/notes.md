@@ -498,5 +498,71 @@ _swift_recorder_stop
 
 **次のステップ**: Phase 4 テスト
 
+### [2025-11-11 10:12] Phase 4: テスト開始 🧪
+
+**テスト項目**:
+
+1. **基本機能テスト**:
+   - [ ] 録画開始
+   - [ ] クリック検知
+   - [ ] 録画停止
+   - [ ] recording.mp4生成確認
+
+2. **フレームタイムスタンプテスト**:
+   - [ ] frame_timestamps.json生成確認
+   - [ ] タイムスタンプ形式確認（Unix timestamp）
+   - [ ] フレーム数とタイムスタンプ数の一致
+
+3. **互換性テスト**:
+   - [ ] clicks.json生成確認
+   - [ ] 既存UIとの互換性
+   - [ ] フレーム抽出機能
+
+4. **品質テスト**:
+   - [ ] 動画品質確認（1080p, 30fps）
+   - [ ] ファイルサイズ確認
+   - [ ] CPU使用率確認
+
+**テスト手順**:
+1. アプリ起動（`npm run tauri dev`）
+2. "Start Recording"クリック
+3. 数回クリック（3-5回）
+4. "Stop Recording"クリック
+5. ファイル確認
+
+**確認ファイル**:
+```
+~/Movies/FlowScriber/session_*/
+├── recording.mp4
+└── flowscriber/
+    ├── clicks.json
+    └── frame_timestamps.json  ← 新規
+```
+
+**次のステップ**: 手動テスト実施
+
+### [2025-11-11 10:13] タイムスタンプ単位の不一致修正 🐛
+
+**問題**:
+- クリック: `as_millis()` → ミリ秒（1762823563420）
+- Swift: `timeIntervalSince1970` → 秒（1762823561.5007029）
+- 結果: 終了時間が908:15.8のように表示される
+
+**原因**:
+- Swiftのタイムスタンプが秒単位
+- Rustのクリックタイムスタンプがミリ秒単位
+- 単位の不一致
+
+**修正**:
+```swift
+// ❌ Before
+let timestamp = Date().timeIntervalSince1970  // 秒
+
+// ✅ After
+let timestamp = Date().timeIntervalSince1970 * 1000.0  // ミリ秒
+```
+
+**次のステップ**: 再テスト
+
 ---
 **Created**: 2025-11-11

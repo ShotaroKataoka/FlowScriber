@@ -140,8 +140,8 @@ private class StreamOutput: NSObject, SCStreamOutput {
         
         guard type == .screen, videoInput.isReadyForMoreMediaData else { return }
         
-        // ✅ Record real-time timestamp
-        let timestamp = Date().timeIntervalSince1970
+        // ✅ Record real-time timestamp in milliseconds (to match clicks.json)
+        let timestamp = Date().timeIntervalSince1970 * 1000.0
         frameTimestamps.append(timestamp)
         
         if firstSampleTime == .zero {
