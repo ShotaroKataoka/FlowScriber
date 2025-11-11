@@ -1,8 +1,7 @@
 # UI/UX Principles: 世界トップクラスの極意
 
-**Based on**: Linear, Notion, Figma, Netflix, Spotify, Arc Browser, Stripe  
-**Created**: 2025-11-10  
-**Source**: 20251110-1735_project-management-world-class
+**Based on**: Linear, Notion, Figma, Raycast, Spotify, Arc Browser  
+**Updated**: 2025-11-12
 
 ---
 
@@ -12,71 +11,128 @@
 効率性と喜びの両立。速いだけでなく、使っていて心地よい。
 
 **3つの柱**:
-1. **Intuitive Interactions** - 直感的なインタラクション
-2. **Surprising Details** - 驚きのディテール
-3. **Beautiful by Default** - デフォルトで美しい
+1. **Intuitive** - 説明不要で使える
+2. **Responsive** - 即座に反応する
+3. **Beautiful** - デフォルトで美しい
 
 ---
 
 ## Design Principles
 
-### 1. Match the Message to the Moment
+### 1. Context-Driven Design
 
-**Empty State ≠ Normal State**
+**状態に応じて最適なUIを**
 
-異なる状態は、完全に異なる画面として設計すべき。同じレイアウトを使い回すのはUXの基本原則違反。
+異なる状態は、異なるUIで表現する。同じレイアウトを使い回さない。
 
-**例**:
-- First Launch（プロジェクト0件）: フルスクリーン、中央配置、シンプル
-- Normal State（プロジェクトあり）: ダッシュボード、一覧表示
+**原則**:
+- Empty State: フルスクリーン、中央配置、シンプル
+- Normal State: 効率的なレイアウト、情報密度高め
+- Error State: 明確なメッセージ、次のアクション提示
 
-**理由**:
-- ユーザーの状況が異なる
-- 求められるアクションが異なる
-- 心理状態が異なる
+**理由**: ユーザーの状況・心理状態・求めるアクションが異なる
 
-### 2. Action-First Design
+### 2. Progressive Disclosure
+
+**必要な情報を、必要な時に**
+
+全てを一度に見せない。段階的に情報を開示する。
+
+**実装**:
+- 初期表示: 最小限の情報
+- Hover: 追加情報
+- Click/Focus: 詳細情報
+
+**効果**: 認知的負荷の軽減、視覚的なクリーンさ
+
+### 3. Action-First Design
 
 **最優先アクションを前面に**
 
-ユーザーが最も頻繁に行うアクションを、常に目立つ位置に配置する。
-
-**実装例**:
-- 録画ボタン: 中央配置、大きく、目立つ
-- 検索: 控えめ、右上
-- ソート: 不要なら削除
+ユーザーが最も頻繁に行うアクションを、最も目立つ位置に。
 
 **判断基準**:
-- このアクションは毎回使うか？
-- 他のアクションより重要か？
+- 使用頻度が高いか？
+- 他より重要か？
 - 目立たせる価値があるか？
 
-### 3. YAGNI for Features
+**実装**: サイズ、位置、色、コントラストで優先度を表現
 
-**"You Aren't Gonna Need It"**
+### 4. YAGNI (You Aren't Gonna Need It)
 
-機能は必要になるまで実装しない。特にUI要素は、不要なものを削除することで洗練される。
+**必要になるまで実装しない**
 
-**削除すべきもの**:
-- Feature Cards（使えばわかる）
-- 不要なソート（デフォルト順で十分）
+機能もUI要素も、必要性が明確になるまで追加しない。
+
+**削除すべき**:
+- 使われない機能
 - 過剰な説明文
+- 装飾的な要素
 
-**残すべきもの**:
-- ユーザーが実際に使う機能
-- 明確な価値がある機能
+**残すべき**: 実際に使われる、明確な価値がある要素のみ
 
-### 4. Microinteractions Matter
+---
+
+## Visual Design
+
+### Minimalism
+
+**少ないほど良い**
+
+**Color Palette**:
+- Background: Dark
+- Text: White → Grey（階層的）
+- Accent: 1色のみ
+- Buttons: 白背景が洗練
+
+**Typography**:
+- 階層を明確に（サイズ、太さ、色）
+- 読みやすさ優先
+- 装飾的なフォントは避ける
+
+### Depth & Hierarchy
+
+**視覚的な階層**
+
+**Shadows**:
+- Default: 控えめ（shadow-md）
+- Hover: 中程度（shadow-lg）
+- Active/Focus: 強い（shadow-xl）
+
+**Spacing**:
+- 一貫性: 4の倍数（4, 8, 12, 16...）
+- 関連性: 近いほど関連が強い
+- 呼吸: 余白が美しさを生む
+
+---
+
+## Animation Principles
+
+### Smooth, Natural, Purposeful
+
+**Smooth（滑らか）**:
+- Duration: 200-300ms
+- 60fps維持
+- GPU acceleration
+
+**Natural（自然）**:
+- Easing: ease-out（減速）
+- 物理法則に従う
+- 予測可能な動き
+
+**Purposeful（目的がある）**:
+- 装飾のためのアニメーションは避ける
+- ユーザーの理解を助ける
+- フィードバックを提供する
+
+### Microinteractions
 
 **細部が全体の印象を決める**
 
-200-300msの滑らかなアニメーションが、世界トップクラスとそうでないものを分ける。
-
 **ゴールデンルール**:
-- **Duration**: 200-300ms（速すぎず、遅すぎず）
-- **Easing**: ease-out（自然な減速）
-- **Purpose**: 全てのアニメーションに理由がある
-- **Subtlety**: 控えめ（1-2px移動）
+- 控えめ（1-2px移動）
+- 速い（200-300ms）
+- 一貫性（同じ要素は同じ動き）
 
 **実装例**:
 ```css
@@ -85,138 +141,71 @@ hover:-translate-y-1
 hover:shadow-lg
 ```
 
----
-
-## Visual Design
-
-### Minimalism
-
-**黒・白・グレーのパレット**
-
-**Color Usage**:
-- Background: Dark
-- Text: White, Grey (階層的)
-- Accent: 1色のみ（AWS Orange）
-- No bright colors on buttons（白ボタンが洗練）
-
-**Typography**:
-- Title: text-6xl, font-bold
-- Subtitle: text-xl, text-secondary
-- Body: text-base, text-primary
-- Meta: text-sm, text-secondary
-
-### Shadows & Depth
-
-**多層シャドウ**:
-```css
-shadow-md: 控えめ（デフォルト）
-shadow-lg: 中程度（Hover）
-shadow-xl: 強い（Active/Focus）
-```
-
-**Glow Effects**:
-```css
-shadow-accent/20: 控えめなグロー
-shadow-accent/30: 中程度のグロー
-```
-
-### Spacing
-
-**一貫性が重要**:
-- Gap: 4の倍数（gap-4, gap-6, gap-8）
-- Padding: 4の倍数（p-4, p-6, p-8）
-- Margin: 4の倍数（mb-4, mb-6, mb-8）
-
----
-
-## Animation Principles
-
-### Smooth, Natural, Purposeful
-
-**Smooth**:
-- 200-300ms duration
-- 60fps維持
-- GPU acceleration
-
-**Natural**:
-- ease-out timing
-- 物理法則に従う
-- 予測可能
-
-**Purposeful**:
-- 全てのアニメーションに理由
-- 装飾のためのアニメーションは避ける
-- ユーザーの理解を助ける
-
 ### Stagger Animation
 
-**段階的な表示**:
-```tsx
-style={{ animationDelay: `${index * 50}ms` }}
-```
+**段階的な表示**
+
+複数の要素を一度に表示する時、少しずつ時間差をつける。
 
 **効果**:
 - 視覚的な流れ
 - 情報の階層化
 - 心地よいリズム
 
-### Hover Effects
-
-**3つの変化**:
-1. **Lift**: -translate-y-1 or -translate-y-2
-2. **Glow**: shadow-lg or shadow-xl
-3. **Scale**: scale-[1.01] or scale-[1.02]
-
-**実装**:
-```css
-hover:-translate-y-2
-hover:shadow-xl
-hover:scale-[1.02]
-transition-all duration-300 ease-out
-```
+**実装**: 30-50ms間隔、最大10要素まで
 
 ---
 
 ## Interaction Design
 
-### Focus States
+### Immediate Feedback
 
-**Accessibility + Beauty**:
-```css
-focus:outline-none
-focus:border-accent
-focus:shadow-sm focus:shadow-accent/20
-```
+**即座の反応**
 
-### Loading States
+ユーザーのアクションに対して、即座にフィードバックを返す。
 
-**3つの状態**:
-1. **Idle**: 通常状態
-2. **Loading**: スピナー + メッセージ
-3. **Success/Error**: フィードバック
+**原則**:
+- Click: 即座に視覚的変化
+- Hover: 100ms以内に反応
+- Loading: 200ms以上かかる場合は表示
+
+### Visual Feedback
+
+**状態を明確に**
+
+現在の状態を視覚的に表現する。
 
 **実装**:
-```tsx
-{isLoading && <Spinner />}
-{error && <ErrorMessage />}
-{success && <SuccessMessage />}
-```
+- Selected: 色、影、スケール、位置の変化
+- Disabled: 透明度、色の変化
+- Loading: スピナー、プログレスバー
+
+**強度**: 重要度に応じて調整（控えめ → 劇的）
+
+### Keyboard Navigation
+
+**キーボードだけで完結**
+
+マウスなしで全ての操作が可能に。
+
+**原則**:
+- Tab順序が論理的
+- Focus statesが明確
+- Escape/Enterで操作可能
+- 矢印キーで移動
+
+**実装**: 検索 → 選択 → 実行の流れをキーボードで
 
 ### Error Handling
 
-**User-Friendly**:
-- 明確なエラーメッセージ
-- Retryボタン
-- 次のアクションを提示
+**User-Friendly**
 
-**例**:
-```tsx
-<div>
-  <h2>Failed to load projects</h2>
-  <p>{error}</p>
-  <button onClick={retry}>Retry</button>
-</div>
-```
+エラーは明確に、次のアクションを提示。
+
+**原則**:
+- 何が起きたか（明確なメッセージ）
+- なぜ起きたか（理由）
+- どうすればいいか（次のアクション）
 
 ---
 
@@ -224,30 +213,21 @@ focus:shadow-sm focus:shadow-accent/20
 
 ### 60fps Animations
 
-**GPU Acceleration**:
-```css
-transform: translateZ(0);
-will-change: transform, opacity;
-```
+**滑らかさの維持**
 
-**Avoid**:
-- Layout thrashing
-- Excessive repaints
-- Heavy computations during animation
+**原則**:
+- GPU accelerationを使う（transform, opacity）
+- Layout thrashingを避ける
+- 重い計算はアニメーション外で
 
-### Lazy Loading
+### Perceived Performance
 
-**画像の遅延読み込み**:
-```tsx
-<img loading="lazy" />
-```
+**体感速度の向上**
 
-### Debouncing
-
-**検索入力**:
-```tsx
-const debouncedSearch = debounce(search, 300);
-```
+**テクニック**:
+- Optimistic UI（先に表示、後で確認）
+- Skeleton screens（ローディング中も構造を表示）
+- Debouncing（不要な処理を減らす）
 
 ---
 
@@ -255,56 +235,67 @@ const debouncedSearch = debounce(search, 300);
 
 ### WCAG 2.1 Compliance
 
-**Contrast Ratios**:
-- text-primary: 高コントラスト（7:1以上）
-- text-secondary: 中コントラスト（4.5:1以上）
-- text-tertiary: 低コントラスト（3:1以上）
+**全てのユーザーに使いやすく**
 
-**Keyboard Navigation**:
+**Contrast**:
+- Primary text: 7:1以上
+- Secondary text: 4.5:1以上
+- Interactive elements: 3:1以上
+
+**Keyboard**:
 - Tab順序が論理的
 - Focus statesが明確
-- Escape/Enterで操作可能
+- ショートカットキー提供
 
-### Screen Reader Support
-
-**Semantic HTML**:
-```tsx
-<button aria-label="Start recording">
-  <Circle />
-</button>
-```
+**Screen Reader**:
+- Semantic HTML
+- ARIA labels
+- 状態の読み上げ
 
 ---
 
 ## World-Class References
 
 ### Linear
-- **Minimalism**: 黒・白・グレー
-- **Smooth Transitions**: 心地よいアニメーション
-- **Action-driven CTA**: 明確なアクション
+- Minimalism（黒・白・グレー）
+- Smooth transitions
+- Action-driven design
 
-### Netflix
-- **Horizontal Carousel**: 効率的なブラウジング
-- **Card Design**: 視覚的な魅力
-- **Hover Effects**: 情報の段階的表示
-
-### Spotify
-- **Card Carousel**: 音楽ブラウジング
-- **Smooth Scroll**: 滑らかな操作
-- **Visual Hierarchy**: 明確な優先順位
-
-### Arc Browser
-- **Tab Carousel**: 横スクロール
-- **Minimal UI**: 必要最小限
-- **Fast Interactions**: 即座の反応
+### Raycast
+- Keyboard-first navigation
+- Instant feedback
+- Progressive disclosure
 
 ### Notion
-- **Clean Layout**: シンプルで明確
-- **Centered Design**: 中央配置
-- **Subtle Animations**: 控えめな動き
+- Clean layout
+- Centered design
+- Subtle animations
 
 ### Figma
-- **Microinteractions**: 細部へのこだわり
-- **Fast Performance**: 60fps維持
-- **Intuitive UI**: 直感的な操作
+- Microinteractions
+- 60fps performance
+- Intuitive UI
 
+### Spotify
+- Card-based design
+- Smooth scrolling
+- Visual hierarchy
+
+### Arc Browser
+- Minimal UI
+- Fast interactions
+- Context-aware design
+
+---
+
+## Key Takeaways
+
+1. **Context matters** - 状態に応じて最適なUIを
+2. **Less is more** - 必要最小限が美しい
+3. **Feedback is instant** - 即座の反応が重要
+4. **Details matter** - 細部が全体の印象を決める
+5. **Accessible by default** - 全てのユーザーに使いやすく
+6. **Performance is UX** - 速さは体験の一部
+
+---
+**Last Updated**: 2025-11-12
