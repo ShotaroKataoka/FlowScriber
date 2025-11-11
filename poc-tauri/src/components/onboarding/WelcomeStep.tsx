@@ -8,17 +8,17 @@ const features = [
   {
     icon: <Video size={32} strokeWidth={2} />,
     title: 'Record',
-    subtitle: '1 click'
+    subtitle: 'your screen'
   },
   {
     icon: <Scissors size={32} strokeWidth={2} />,
     title: 'Edit',
-    subtitle: '1 click'
+    subtitle: 'key moments'
   },
   {
     icon: <FileDown size={32} strokeWidth={2} />,
     title: 'Export',
-    subtitle: '1 click'
+    subtitle: 'to PowerPoint'
   }
 ];
 
@@ -30,8 +30,8 @@ export default function WelcomeStep({ onNext }: WelcomeStepProps) {
       </h1>
       
       <p className="hero-subtitle">
-        Screen recordings → PowerPoint.<br />
-        In 3 clicks.
+        Record your screen.<br />
+        Get a PowerPoint.
       </p>
       
       <div className="feature-cards">
