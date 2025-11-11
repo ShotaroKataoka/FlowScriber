@@ -61,6 +61,15 @@ function App() {
     // Stay on timeline view
   };
 
+  const handleBackToProjects = () => {
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setSessionId(null);
+      setCurrentView('empty');
+      setIsTransitioning(false);
+    }, 200);
+  };
+
   // Command handlers
   const commands = useMemo(() => createCommands(
     // onStartRecording
@@ -103,6 +112,7 @@ function App() {
         return <TimelineCanvas 
           sessionId={sessionId} 
           onRecordingComplete={handleRecordingComplete}
+          onBack={handleBackToProjects}
           setCommandCallbacks={setCommandCallbacks}
         />;
     }

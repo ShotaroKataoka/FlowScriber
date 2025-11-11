@@ -3,9 +3,11 @@ import { Play, Pause, Plus, X, Download, ChevronLeft, ChevronRight, Check, Loade
 import Button from '../common/Button';
 import Card from '../common/Card';
 import Toast from '../common/Toast';
+import TimelineHeader from './TimelineHeader';
 import { useFrames, type Frame } from '../../hooks/useFrames';
 import { useExport } from '../../hooks/useExport';
 import { useEdits, type SessionEdits } from '../../hooks/useEdits';
+import { useProjects } from '../../hooks/useProjects';
 
 // @ts-ignore
 const { convertFileSrc } = window.__TAURI__.core;
@@ -15,6 +17,7 @@ type ExportState = 'idle' | 'exporting' | 'success' | 'error';
 interface TimelineCanvasProps {
   sessionId: string | null;
   onRecordingComplete: () => void;
+  onBack: () => void;
   setCommandCallbacks?: (callbacks: {
     onCaptureFrame?: () => void;
     onExport?: () => void;
@@ -27,11 +30,13 @@ interface TimelineCanvasProps {
 
 export default function TimelineCanvas({ 
   sessionId,
+  onBack,
   setCommandCallbacks,
 }: TimelineCanvasProps) {
   const { frames, videoPath, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint } = useExport();
   const { saveEdits } = useEdits();
+  const { projects, renameProject } = useProjects();
   
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -569,24 +574,24 @@ export default function TimelineCanvas({
   };
 
   return (
-    <div className="h-full flex flex-col p-8 animate-fade-in">
-      {/* Header */}
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-4">
-          <h1 className="text-4xl font-bold tracking-tight">FlowScriber</h1>
-          {sessionId && typeof sessionId === 'string' && (
-            <span className="text-sm text-text-tertiary">
-              Session: {sessionId.slice(0, 8)}...
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-4">
-          {/* Header actions can go here if needed */}
-        </div>
-      </div>
+    <div className="h-full flex flex-col animate-fade-in">
+      {/* Timeline Header */}
+      <TimelineHeader
+        projectName={
+          sessionId 
+            ? projects.find(p => p.sessionId === sessionId)?.name || `Session ${sessionId.slice(0, 8)}`
+            : 'Untitled Project'
+        }
+        onBack={onBack}
+        onRename={async (newName) => {
+          if (sessionId) {
+            await renameProject(sessionId, newName);
+          }
+        }}
+      />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex gap-6">
+      <div className="flex-1 flex gap-6 p-8">
         {/* Video Preview with Timeline */}
         <Card className="flex-1 p-6 flex flex-col">
           {/* Video Preview */}
