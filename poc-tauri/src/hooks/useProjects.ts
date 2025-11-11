@@ -1,21 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import Fuse from 'fuse.js';
 import type { Project } from '../types/project';
+import { formatDate, formatDateTime } from '../utils/format';
 
-export function useProjects() {
-  const [projects, setProjects] = useState<Project[]>([]);
+interface ProjectWithFormattedDate extends Project {
+  formattedDate: string;
+  formattedDateTime: string;
+}
+
+export function useProjects(searchQuery?: string, limit?: number) {
+  const [projects, setProjects] = useState<ProjectWithFormattedDate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
-  // Search
-  const [searchQuery, setSearchQuery] = useState('');
 
   const loadProjects = async () => {
     try {
       setIsLoading(true);
       setError(null);
       const result = await invoke<Project[]>('list_projects');
-      setProjects(result);
+      
+      // Add formatted date fields for search
+      const projectsWithFormattedDate = result.map(p => ({
+        ...p,
+        formattedDate: formatDate(p.createdAt),
+        formattedDateTime: formatDateTime(p.createdAt),
+      }));
+      
+      setProjects(projectsWithFormattedDate);
     } catch (err) {
       setError(err as string);
       console.error('Failed to load projects:', err);
@@ -27,7 +39,7 @@ export function useProjects() {
   const deleteProject = async (sessionId: string) => {
     try {
       await invoke('delete_project', { sessionId });
-      await loadProjects(); // Refresh list
+      await loadProjects();
     } catch (err) {
       setError(err as string);
       console.error('Failed to delete project:', err);
@@ -55,25 +67,41 @@ export function useProjects() {
     loadProjects();
   }, []);
 
-  // Filter by search query
-  const filteredBySearch = projects.filter(p =>
-    p.name.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Fuzzy search with fuse.js
+  const filteredProjects = useMemo(() => {
+    let result = projects;
 
-  // Sort by date (newest first)
-  const filteredProjects = [...filteredBySearch].sort((a, b) => {
-    return (b.createdAt || '').localeCompare(a.createdAt || '');
-  });
+    // Apply fuzzy search if query exists
+    if (searchQuery && searchQuery.trim() !== '') {
+      const fuse = new Fuse(projects, {
+        keys: [
+          { name: 'name', weight: 0.7 },
+          { name: 'formattedDate', weight: 0.2 },
+          { name: 'formattedDateTime', weight: 0.1 },
+        ],
+        threshold: 0.4,
+        ignoreLocation: true,
+        minMatchCharLength: 2,
+      });
+
+      result = fuse.search(searchQuery).map(r => r.item);
+    }
+
+    // Apply limit if specified
+    if (limit && limit > 0) {
+      result = result.slice(0, limit);
+    }
+
+    return result;
+  }, [projects, searchQuery, limit]);
 
   return {
     projects: filteredProjects,
-    totalProjects: projects.length, // 検索前の全プロジェクト数
+    totalProjects: projects.length,
     isLoading,
     error,
     refresh: loadProjects,
     deleteProject,
     renameProject,
-    searchQuery,
-    setSearchQuery,
   };
 }

@@ -1,0 +1,271 @@
+import { useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, ChevronLeft, X } from 'lucide-react';
+import { useProjects } from '../../hooks/useProjects';
+import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
+import { useDebounce } from '../../hooks/useDebounce';
+import ProjectCard from '../common/ProjectCard';
+
+interface SearchProjectsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onProjectSelect: (sessionId: string) => void;
+  onBack?: () => void;
+}
+
+export function SearchProjectsModal({
+  isOpen,
+  onClose,
+  onProjectSelect,
+  onBack,
+}: SearchProjectsModalProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const debouncedSearchQuery = useDebounce(searchQuery, 150);
+  const [deletedProjects, setDeletedProjects] = useState<Set<string>>(new Set());
+  const [showUndo, setShowUndo] = useState(false);
+  const [undoProjectId, setUndoProjectId] = useState<string | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+
+  const {
+    projects,
+    totalProjects,
+    isLoading,
+    deleteProject,
+    renameProject,
+  } = useProjects(debouncedSearchQuery);
+
+  const { selectedIndex } = useKeyboardNavigation({
+    itemCount: projects.length,
+    onSelect: (index) => {
+      if (projects[index]) {
+        onProjectSelect(projects[index].sessionId);
+      }
+    },
+    onClose,
+    isEnabled: isOpen,
+    searchInputRef,
+  });
+
+  // Auto-focus search input when modal opens
+  useEffect(() => {
+    if (isOpen && searchInputRef.current) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 100);
+    }
+  }, [isOpen]);
+
+  // Auto-scroll to selected card
+  useEffect(() => {
+    const selectedCard = cardRefs.current.get(selectedIndex);
+    if (selectedCard && contentRef.current) {
+      selectedCard.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }
+  }, [selectedIndex]);
+
+  const handleDelete = async (sessionId: string) => {
+    setDeletedProjects(prev => new Set(prev).add(sessionId));
+    setUndoProjectId(sessionId);
+    setShowUndo(true);
+
+    // Auto-hide undo after 5 seconds
+    setTimeout(() => {
+      if (undoProjectId === sessionId) {
+        setShowUndo(false);
+        deleteProject(sessionId);
+      }
+    }, 5000);
+  };
+
+  const handleUndo = () => {
+    if (undoProjectId) {
+      setDeletedProjects(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(undoProjectId);
+        return newSet;
+      });
+      setUndoProjectId(null);
+      setShowUndo(false);
+    }
+  };
+
+  const filteredProjects = projects.filter(p => !deletedProjects.has(p.sessionId));
+
+  if (!isOpen) return null;
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-8">
+        {/* Overlay */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+          onClick={onClose}
+        />
+
+        {/* Modal */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.95 }}
+          transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-[90%] max-w-7xl h-[85vh] bg-background border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="flex items-center gap-4 px-6 py-4 border-b border-white/10 bg-white/5">
+            {/* Back Button */}
+            {onBack && (
+              <button
+                onClick={onBack}
+                className="flex items-center gap-2 text-text-secondary hover:text-text-primary transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span className="text-sm">Back to Commands</span>
+              </button>
+            )}
+
+            {/* Search Input */}
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-tertiary" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder="Search projects..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="
+                  w-full pl-11 pr-4 py-3
+                  bg-white/5 border border-white/10
+                  rounded-lg text-text-primary placeholder-text-tertiary
+                  focus:outline-none focus:border-accent focus:shadow-sm focus:shadow-accent/20
+                  transition-all duration-200
+                "
+              />
+            </div>
+
+            {/* Close Button */}
+            <button
+              onClick={onClose}
+              className="text-text-secondary hover:text-text-primary transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div ref={contentRef} className="flex-1 overflow-y-auto p-6">
+            {isLoading ? (
+              <LoadingState />
+            ) : filteredProjects.length === 0 ? (
+              <EmptyState searchQuery={searchQuery} />
+            ) : (
+              <div className="grid grid-cols-4 gap-4">
+                {filteredProjects.map((project, index) => (
+                  <motion.div
+                    key={project.sessionId}
+                    ref={(el) => {
+                      if (el) {
+                        cardRefs.current.set(index, el);
+                      } else {
+                        cardRefs.current.delete(index);
+                      }
+                    }}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{
+                      delay: Math.min(index * 0.03, 0.3),
+                      duration: 0.3,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                  >
+                    <ProjectCard
+                      project={project}
+                      index={index}
+                      isSelected={index === selectedIndex}
+                      highlightText={searchQuery}
+                      onClick={() => onProjectSelect(project.sessionId)}
+                      onDelete={() => handleDelete(project.sessionId)}
+                      onRename={(newName) => renameProject(project.sessionId, newName)}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="px-6 py-3 border-t border-white/10 bg-white/5">
+            <p className="text-sm text-text-secondary">
+              Showing {filteredProjects.length} of {totalProjects} projects
+            </p>
+          </div>
+        </motion.div>
+
+        {/* Undo Toast */}
+        <AnimatePresence>
+          {showUndo && (
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 50 }}
+              className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60]"
+            >
+              <div className="bg-background border border-white/10 rounded-lg shadow-xl px-6 py-4 flex items-center gap-4">
+                <p className="text-text-primary">Project deleted</p>
+                <button
+                  onClick={handleUndo}
+                  className="text-accent hover:text-accent/80 font-medium transition-colors"
+                >
+                  Undo
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </AnimatePresence>
+  );
+}
+
+function LoadingState() {
+  return (
+    <div className="flex flex-col items-center justify-center py-20">
+      <div className="w-8 h-8 border-2 border-accent border-t-transparent rounded-full animate-spin mb-4" />
+      <p className="text-text-secondary">Loading projects...</p>
+    </div>
+  );
+}
+
+function EmptyState({ searchQuery }: { searchQuery: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 text-center">
+      <Search className="w-16 h-16 text-text-tertiary mb-4 opacity-50" />
+      <h3 className="text-xl font-semibold text-text-primary mb-2">
+        No projects found
+      </h3>
+      {searchQuery && (
+        <p className="text-text-secondary mb-6">
+          No results for "{searchQuery}"
+        </p>
+      )}
+      <div className="text-sm text-text-tertiary space-y-2">
+        <p className="font-medium mb-3">Try:</p>
+        <ul className="space-y-1 text-left">
+          <li>• "handson" for tutorials</li>
+          <li>• "2025-11" for recent ones</li>
+          <li>• "aws" for cloud projects</li>
+        </ul>
+      </div>
+    </div>
+  );
+}

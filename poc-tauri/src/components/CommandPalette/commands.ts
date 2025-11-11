@@ -30,9 +30,17 @@ export const createCommands = (
   onDeleteFrame: () => void,
   onNextFrame: () => void,
   onPrevFrame: () => void,
-  onOpenSettings: () => void
+  onOpenSettings: () => void,
+  onSearchProjects: () => void
 ): CommandItem[] => [
   // Global commands
+  {
+    id: 'search',
+    label: 'Search Projects',
+    icon: Search,
+    context: 'global',
+    action: onSearchProjects,
+  },
   {
     id: 'settings',
     label: 'Open Settings',
@@ -49,19 +57,6 @@ export const createCommands = (
     icon: Circle,
     context: 'empty',
     action: onStartRecording,
-  },
-  {
-    id: 'search',
-    label: 'Search Projects',
-    icon: Search,
-    context: 'empty',
-    action: () => {
-      // Focus search input in EmptyState
-      const searchInput = document.querySelector('input[placeholder*="Search"]') as HTMLInputElement;
-      if (searchInput) {
-        searchInput.focus();
-      }
-    },
   },
   
   // Recording

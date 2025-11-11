@@ -4,6 +4,7 @@ import EmptyState from './components/pages/EmptyState';
 import RecordingScreen from './components/pages/RecordingScreen';
 import TimelineCanvas from './components/pages/TimelineCanvas';
 import { CommandPalette } from './components/CommandPalette/CommandPalette';
+import { SearchProjectsModal } from './components/CommandPalette/SearchProjectsModal';
 import { createCommands } from './components/CommandPalette/commands';
 import Onboarding from './components/onboarding/Onboarding';
 import SettingsModal from './components/SettingsModal';
@@ -18,6 +19,7 @@ function App() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showSearchProjects, setShowSearchProjects] = useState(false);
   const [onSettingsSaved, setOnSettingsSaved] = useState<(() => void) | null>(null);
   
   // Stable callback to prevent infinite loop
@@ -121,7 +123,9 @@ function App() {
     // onPrevFrame
     () => commandCallbacks.onPrevFrame?.(),
     // onOpenSettings
-    () => setShowSettings(true)
+    () => setShowSettings(true),
+    // onSearchProjects
+    () => setShowSearchProjects(true)
   ), [commandCallbacks]);
 
   const renderView = () => {
@@ -132,6 +136,7 @@ function App() {
             onRecordingStarted={handleRecordingStarted}
             onProjectSelect={handleProjectSelect}
             onRefreshProjects={handleRefreshProjects}
+            onViewAllProjects={() => setShowSearchProjects(true)}
           />
         );
       case 'recording':
@@ -174,6 +179,12 @@ function App() {
         onViewTutorial={handleViewTutorial}
       />
       
+      {/* Search Projects Modal */}
+      <SearchProjectsModal
+        isOpen={showSearchProjects}
+        onClose={() => setShowSearchProjects(false)}
+        onProjectSelect={handleProjectSelect}
+      />
       
       <div className={`h-screen transition-opacity duration-200 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
         {renderView()}

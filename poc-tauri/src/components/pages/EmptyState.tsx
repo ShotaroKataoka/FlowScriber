@@ -9,10 +9,12 @@ interface EmptyStateProps {
   onRecordingStarted: () => void;
   onProjectSelect: (sessionId: string) => void;
   onRefreshProjects?: (refresh: () => Promise<void>) => void;
+  onViewAllProjects?: () => void;
 }
 
-export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefreshProjects }: EmptyStateProps) {
+export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefreshProjects, onViewAllProjects }: EmptyStateProps) {
   const { startSession, error } = useSession();
+  const [searchQuery, setSearchQuery] = useState('');
   const {
     projects,
     totalProjects,
@@ -21,9 +23,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
     refresh,
     deleteProject,
     renameProject,
-    searchQuery,
-    setSearchQuery,
-  } = useProjects();
+  } = useProjects(searchQuery, 20); // Limit to 20 projects for Recent Projects
 
   const [isStarting, setIsStarting] = useState(false);
   const [showError, setShowError] = useState(false);
@@ -201,9 +201,19 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
       <div className="flex-[4] px-8 py-4 flex flex-col">
         {/* Section Header */}
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-xl font-semibold text-text-primary">
-            Recent Projects
-          </h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-xl font-semibold text-text-primary">
+              Recent Projects
+            </h2>
+            {totalProjects > 20 && (
+              <button
+                onClick={onViewAllProjects}
+                className="text-sm text-text-secondary hover:text-accent transition-colors"
+              >
+                View all {totalProjects} projects...
+              </button>
+            )}
+          </div>
 
           {/* Search Only */}
           <div className="relative">

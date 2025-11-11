@@ -3,6 +3,7 @@ import { Play, Trash2, Edit2, Check, X } from 'lucide-react';
 import Card from './Card';
 import type { Project } from '../../types/project';
 import { formatRelativeTime, formatDuration } from '../../utils/format';
+import { HighlightedText } from './HighlightedText';
 
 // @ts-ignore
 const { convertFileSrc } = window.__TAURI__.core;
@@ -13,6 +14,8 @@ interface ProjectCardProps {
   onClick: () => void;
   onDelete: () => void;
   onRename: (newName: string) => void;
+  isSelected?: boolean;
+  highlightText?: string;
 }
 
 export default function ProjectCard({
@@ -21,6 +24,8 @@ export default function ProjectCard({
   onClick,
   onDelete,
   onRename,
+  isSelected = false,
+  highlightText = '',
 }: ProjectCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(project.name);
@@ -47,16 +52,17 @@ export default function ProjectCard({
 
   return (
     <Card
-      className="
+      className={`
         group relative overflow-hidden cursor-pointer
-        transition-all duration-300 ease-out
+        transition-all duration-200 ease-out
         hover:-translate-y-2
         hover:shadow-xl hover:shadow-accent/30
         hover:scale-[1.02]
         hover:border-accent/50
         active:scale-98
         animate-fade-in
-      "
+        ${isSelected ? 'ring-4 ring-accent -translate-y-3 shadow-2xl shadow-accent/60 scale-105 !border-accent bg-accent/10' : ''}
+      `}
       style={{ animationDelay: `${index * 50}ms` }}
       onClick={onClick}
     >
@@ -149,7 +155,11 @@ export default function ProjectCard({
         ) : (
           <div className="flex items-center gap-2 mb-1 group/title">
             <h3 className="flex-1 font-semibold text-text-primary line-clamp-2">
-              {project.name}
+              {highlightText ? (
+                <HighlightedText text={project.name} highlight={highlightText} />
+              ) : (
+                project.name
+              )}
             </h3>
             <button
               className="
