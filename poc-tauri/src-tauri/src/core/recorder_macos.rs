@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 extern "C" {
-    fn swift_recorder_create(output_path: *const i8, width: i32, height: i32, fps: i32) -> *mut c_void;
+    fn swift_recorder_create(output_path: *const i8, width: i32, height: i32, fps: i32, bitrate: i32) -> *mut c_void;
     fn swift_recorder_start(handle: *mut c_void) -> bool;
     fn swift_recorder_stop(handle: *mut c_void) -> bool;
     fn swift_recorder_destroy(handle: *mut c_void);
@@ -41,6 +41,10 @@ impl ScreenRecorder for MacOSRecorder {
     }
 
     fn start(&mut self) -> Result<()> {
+        self.start_with_settings(60, "high")
+    }
+
+    fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<()> {
         if self.is_recording() {
             anyhow::bail!("Already recording");
         }
@@ -52,8 +56,23 @@ impl ScreenRecorder for MacOSRecorder {
         let path_cstr = CString::new(file_path.to_str().unwrap())
             .context("Failed to create CString")?;
 
+        // Map quality to bitrate
+        let bitrate = match quality {
+            "high" => 10_000_000,
+            "medium" => 5_000_000,
+            "low" => 2_000_000,
+            _ => 5_000_000,
+        };
+
         unsafe {
-            self.swift_handle = swift_recorder_create(path_cstr.as_ptr(), 1920, 1080, 30);
+            self.swift_handle = swift_recorder_create(
+                path_cstr.as_ptr(),
+                1920,
+                1080,
+                frame_rate as i32,
+                bitrate
+            );
+            
             if self.swift_handle.is_null() {
                 anyhow::bail!("Failed to create Swift recorder");
             }

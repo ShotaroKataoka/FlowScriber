@@ -4,27 +4,32 @@
 
 ## Design Concept
 
-**"Settings → Recording Pipeline"**
+**"Settings → SessionManager → ScreenRecorder → Swift"**
 
-設定値をフロントエンドからRustに渡し、ffmpegコマンドに反映させる。
+設定値をフロントエンドからRustに渡し、Swift ScreenRecorderのAVFoundation設定に反映させる。
 
 ## Architecture
 
 ```
-Frontend (TypeScript)          Backend (Rust)
-┌─────────────────┐           ┌──────────────────┐
-│ Settings Modal  │           │ start_recording  │
-│  - frameRate    │──────────▶│  - frameRate     │
-│  - quality      │           │  - quality       │
-│  - saveLocation │           │  - saveLocation  │
-└─────────────────┘           └──────────────────┘
+Frontend (TypeScript)          Backend (Rust)                    Native (Swift)
+┌─────────────────┐           ┌──────────────────┐             ┌──────────────────┐
+│ useSession      │           │ start_session    │             │ ScreenRecorder   │
+│  - frameRate    │──────────▶│  - frameRate     │────────────▶│  - fps           │
+│  - quality      │           │  - quality       │             │  - bitrate       │
+└─────────────────┘           └──────────────────┘             └──────────────────┘
+        │                              │                                │
+        │                              ▼                                ▼
+        │                     ┌──────────────────┐             ┌──────────────────┐
+        │                     │ SessionManager   │             │ AVAssetWriter    │
+        │                     │  - start_with_   │             │  - AVVideoAverage│
+        │                     │    settings()    │             │    BitRateKey    │
+        │                     └──────────────────┘             └──────────────────┘
         │                              │
         │                              ▼
         │                     ┌──────────────────┐
-        │                     │ ffmpeg command   │
-        │                     │  -r {frameRate}  │
-        │                     │  -crf {quality}  │
-        │                     │  -o {location}   │
+        │                     │ ScreenRecorder   │
+        │                     │  - start_with_   │
+        │                     │    settings()    │
         │                     └──────────────────┘
         ▼
 ┌─────────────────┐
@@ -35,190 +40,342 @@ Frontend (TypeScript)          Backend (Rust)
 
 ## Implementation Approach
 
-### Option 1: 設定を引数として渡す（推奨）
+**設定を引数として渡す**
 
-**Frontend**:
-```typescript
-// RecordingScreen.tsx
-const handleStartRecording = async () => {
-  const settings = await loadSettings();
-  
-  await invoke('start_recording', {
-    frameRate: settings.frameRate,
-    quality: settings.quality,
-    saveLocation: settings.saveLocation,
-  });
-};
-```
-
-**Backend**:
-```rust
-#[tauri::command]
-async fn start_recording(
-    frame_rate: u32,
-    quality: String,
-    save_location: String,
-    state: State<'_, AppState>
-) -> Result<String, String> {
-    // Use settings in ffmpeg command
-}
-```
+設定値をフロントエンドからRustに明示的に渡し、各レイヤーで伝播させる。
 
 **利点**:
 - シンプル
 - Rust側でStoreを読む必要がない
 - テストしやすい
-
-### Option 2: Rust側でStoreを読む
-
-**Backend**:
-```rust
-use tauri_plugin_store::StoreExt;
-
-#[tauri::command]
-async fn start_recording(
-    app: AppHandle,
-    state: State<'_, AppState>
-) -> Result<String, String> {
-    let store = app.store("settings.json")?;
-    let frame_rate: u32 = store.get("frameRate").unwrap_or(60);
-    // ...
-}
-```
-
-**欠点**:
-- 複雑
-- Storeの読み込みエラー処理が必要
+- 依存が明確
 
 ## Detailed Design
 
 ### 1. Frontend Changes
 
-#### RecordingScreen.tsx
+#### useSession.ts
 ```typescript
 import { loadSettings } from '../utils/store';
 
-const handleStartRecording = async () => {
+const startSession = async () => {
   try {
+    setError(null);
     const settings = await loadSettings();
     
-    const sessionId = await invoke<string>('start_recording', {
+    await invoke('start_session', {
       frameRate: settings.frameRate,
       quality: settings.quality,
-      saveLocation: settings.saveLocation,
     });
     
-    // ...
-  } catch (error) {
-    console.error('Failed to start recording:', error);
+    setIsRecording(true);
+  } catch (err) {
+    setError(err as string);
+    throw err;
   }
 };
 ```
 
 ### 2. Backend Changes
 
-#### lib.rs - Command Signature
+#### commands/session.rs
 ```rust
 #[tauri::command]
-async fn start_recording(
+pub async fn start_session(
     frame_rate: u32,
     quality: String,
-    save_location: String,
     state: State<'_, AppState>
-) -> Result<String, String> {
-    // Expand ~ in save_location
-    let expanded_path = expand_tilde(&save_location);
-    
-    // Create directory if not exists
-    std::fs::create_dir_all(&expanded_path)
-        .map_err(|e| format!("Failed to create directory: {}", e))?;
-    
-    // Start recording with settings
-    let mut recorder = state.recorder.lock().unwrap();
-    recorder.start_with_settings(frame_rate, &quality, &expanded_path)
-        .map_err(|e| e.to_string())?;
-    
-    // ...
+) -> Result<SessionId, String> {
+    let mut manager = state.session_manager.lock().unwrap();
+    manager.start_with_settings(frame_rate, &quality)
+        .map_err(|e| e.to_string())
 }
 ```
 
-#### screen_recorder.rs - Quality Mapping
+#### core/session_manager.rs
 ```rust
-pub struct RecordingSettings {
-    pub frame_rate: u32,
-    pub crf: u32,
-    pub preset: String,
+pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<SessionId> {
+    if self.current_session.is_some() {
+        return Err(anyhow::anyhow!("Session already started"));
+    }
+
+    let session_id = SessionId::new();
+    let session_path = self.base_dir.join(&session_id.0);
+    std::fs::create_dir_all(&session_path)?;
+
+    let flowscriber_dir = session_path.join("flowscriber");
+    std::fs::create_dir_all(&flowscriber_dir)?;
+
+    let start_time = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_secs_f64();
+    self.recording_start_time = Some(start_time);
+
+    self.recorder.set_output_path(session_path.clone());
+    
+    // Pass settings to recorder
+    self.recorder.start_with_settings(frame_rate, quality)?;
+    
+    self.click_detector.start_with_time(start_time)?;
+    self.current_session = Some(session_id.clone());
+    
+    Ok(session_id)
+}
+```
+
+#### core/recorder_macos.rs
+```rust
+extern "C" {
+    fn swift_recorder_create(
+        output_path: *const i8,
+        width: i32,
+        height: i32,
+        fps: i32,
+        bitrate: i32  // 追加
+    ) -> *mut c_void;
+    // ... other functions
 }
 
-impl RecordingSettings {
-    pub fn from_quality(quality: &str, frame_rate: u32) -> Self {
-        let (crf, preset) = match quality {
-            "high" => (18, "slow"),
-            "medium" => (23, "medium"),
-            "low" => (28, "fast"),
-            _ => (23, "medium"), // default
+impl MacOSRecorder {
+    pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<()> {
+        if self.is_recording() {
+            anyhow::bail!("Already recording");
+        }
+
+        std::fs::create_dir_all(&self.output_dir)
+            .context("Failed to create output directory")?;
+
+        let file_path = self.output_dir.join("recording.mp4");
+        let path_cstr = CString::new(file_path.to_str().unwrap())
+            .context("Failed to create CString")?;
+
+        // Map quality to bitrate
+        let bitrate = match quality {
+            "high" => 10_000_000,
+            "medium" => 5_000_000,
+            "low" => 2_000_000,
+            _ => 5_000_000,
         };
-        
-        Self {
-            frame_rate,
-            crf,
-            preset: preset.to_string(),
-        }
-    }
-}
 
-pub fn start_with_settings(
-    &mut self,
-    frame_rate: u32,
-    quality: &str,
-    output_dir: &Path
-) -> Result<(), RecordingError> {
-    let settings = RecordingSettings::from_quality(quality, frame_rate);
-    
-    let output_path = output_dir.join("recording.mp4");
-    
-    let mut cmd = Command::new("ffmpeg");
-    cmd.args(&[
-        "-f", "avfoundation",
-        "-i", "1:0",
-        "-r", &settings.frame_rate.to_string(),
-        "-c:v", "libx264",
-        "-crf", &settings.crf.to_string(),
-        "-preset", &settings.preset,
-        output_path.to_str().unwrap(),
-    ]);
-    
-    // ...
+        unsafe {
+            self.swift_handle = swift_recorder_create(
+                path_cstr.as_ptr(),
+                1920,
+                1080,
+                frame_rate as i32,
+                bitrate
+            );
+            
+            if self.swift_handle.is_null() {
+                anyhow::bail!("Failed to create Swift recorder");
+            }
+
+            if !swift_recorder_start(self.swift_handle) {
+                swift_recorder_destroy(self.swift_handle);
+                self.swift_handle = std::ptr::null_mut();
+                anyhow::bail!("Failed to start recording");
+            }
+        }
+
+        let start_time = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as u64;
+
+        self.start_time = Some(start_time);
+        self.current_file = Some(file_path);
+        self.state = RecordingState::Recording { start_time };
+
+        Ok(())
+    }
 }
 ```
 
-### 3. Path Expansion
-
+#### core/recorder_trait.rs
 ```rust
-fn expand_tilde(path: &str) -> PathBuf {
-    if path.starts_with("~/") {
-        if let Some(home) = dirs::home_dir() {
-            return home.join(&path[2..]);
-        }
-    }
-    PathBuf::from(path)
+pub trait ScreenRecorder: Send + Sync {
+    fn new(output_dir: PathBuf) -> Self;
+    fn set_output_path(&mut self, path: PathBuf);
+    fn start(&mut self) -> Result<()>;
+    fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<()>;  // 追加
+    fn stop(&mut self) -> Result<RecordingResult>;
+    fn is_recording(&self) -> bool;
 }
+```
+
+### 3. Swift Changes
+
+#### swift/ScreenRecorderBridge.swift
+```swift
+@_cdecl("swift_recorder_create")
+func swift_recorder_create(
+    outputPath: UnsafePointer<CChar>,
+    width: Int32,
+    height: Int32,
+    fps: Int32,
+    bitrate: Int32  // 追加
+) -> UnsafeMutableRawPointer? {
+    let path = String(cString: outputPath)
+    
+    do {
+        let recorder = try ScreenRecorder(
+            outputPath: path,
+            width: Int(width),
+            height: Int(height),
+            fps: Int(fps),
+            bitrate: Int(bitrate)  // 追加
+        )
+        return Unmanaged.passRetained(recorder).toOpaque()
+    } catch {
+        print("Failed to create recorder: \(error)")
+        return nil
+    }
+}
+```
+
+#### swift/ScreenRecorder.swift
+```swift
+class ScreenRecorder {
+    private let assetWriter: AVAssetWriter
+    private let videoInput: AVAssetWriterInput
+    private var stream: SCStream?
+    private let streamOutput: StreamOutput
+    private var isRecording = false
+    private let outputPath: String
+    
+    init(outputPath: String, width: Int, height: Int, fps: Int, bitrate: Int) throws {
+        self.outputPath = outputPath
+        let url = URL(fileURLWithPath: outputPath)
+        
+        assetWriter = try AVAssetWriter(url: url, fileType: .mp4)
+        
+        let videoSettings: [String: Any] = [
+            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoWidthKey: width,
+            AVVideoHeightKey: height,
+            AVVideoCompressionPropertiesKey: [
+                AVVideoAverageBitRateKey: bitrate,  // 可変に変更
+                AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
+            ]
+        ]
+        
+        videoInput = AVAssetWriterInput(mediaType: .video, outputSettings: videoSettings)
+        videoInput.expectsMediaDataInRealTime = true
+        
+        guard assetWriter.canAdd(videoInput) else {
+            throw NSError(domain: "ScreenRecorder", code: 1, userInfo: [NSLocalizedDescriptionKey: "Cannot add video input"])
+        }
+        assetWriter.add(videoInput)
+        
+        streamOutput = StreamOutput(videoInput: videoInput)
+    }
+    
+    // ... rest of the implementation
+}
+```
+
+### 4. Save Location (起動時設定)
+
+#### lib.rs
+```rust
+use tauri_plugin_store::StoreExt;
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_store::Builder::new().build())
+        .setup(|app| {
+            // Load save location from store
+            let store = app.store("settings.json")?;
+            let save_location: String = store
+                .get("saveLocation")
+                .and_then(|v| v.as_str().map(String::from))
+                .unwrap_or_else(|| {
+                    let home = dirs::home_dir().expect("Failed to get home directory");
+                    home.join("Movies").join("FlowScriber")
+                        .to_str()
+                        .unwrap()
+                        .to_string()
+                });
+            
+            let output_dir = PathBuf::from(save_location);
+            std::fs::create_dir_all(&output_dir)?;
+            
+            app.manage(AppState {
+                session_manager: Mutex::new(SessionManager::new(output_dir)),
+            });
+            
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::session::start_session,
+            commands::session::stop_session,
+            commands::session::get_session_status,
+            // ... other commands (古いコマンドは削除)
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running tauri application");
+}
+```
+
+### 5. 古いコード削除
+
+#### lib.rs
+```rust
+// 削除:
+// - start_recording 関数
+// - stop_recording 関数
+// - get_click_count 関数
+// - AppState の recorder, click_detector フィールド
+// - invoke_handler から start_screen_recording, stop_screen_recording
+```
+
+#### commands/recording.rs
+```rust
+// ファイル全体を削除
+```
+
+#### commands/mod.rs
+```rust
+// 削除:
+// pub mod recording;
 ```
 
 ## Testing Strategy
 
 ### Manual Testing
-1. 設定を変更
-2. 録画開始
-3. 録画ファイルを確認
-   - フレームレート: `ffprobe`で確認
-   - 品質: ファイルサイズで確認
-   - 保存先: ファイルの場所を確認
+
+1. **Frame Rate確認**
+   ```bash
+   ffprobe recording.mp4 2>&1 | grep "fps"
+   # 30fps, 60fps, 120fps を確認
+   ```
+
+2. **Quality確認**
+   ```bash
+   ffprobe recording.mp4 2>&1 | grep "bitrate"
+   # High: ~10 Mbps
+   # Medium: ~5 Mbps
+   # Low: ~2 Mbps
+   ```
+
+3. **Save Location確認**
+   - 設定で保存先を変更
+   - アプリを再起動
+   - 録画後、指定した場所にファイルが存在することを確認
 
 ### Test Cases
-- Frame Rate: 30fps, 60fps, 120fps
-- Quality: High, Medium, Low
-- Save Location: デフォルト, カスタム
+
+| Setting | Value | Expected Result |
+|---------|-------|----------------|
+| Frame Rate | 30 | 30 fps |
+| Frame Rate | 60 | 60 fps |
+| Frame Rate | 120 | 120 fps |
+| Quality | High | ~10 Mbps |
+| Quality | Medium | ~5 Mbps |
+| Quality | Low | ~2 Mbps |
+| Save Location | Default | ~/Movies/FlowScriber/ |
+| Save Location | Custom | 指定したパス |
 
 ---
 **Created**: 2025-11-11

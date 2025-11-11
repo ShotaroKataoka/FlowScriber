@@ -25,6 +25,10 @@ impl SessionManager {
     }
 
     pub fn start(&mut self) -> Result<SessionId> {
+        self.start_with_settings(60, "high")
+    }
+
+    pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<SessionId> {
         if self.current_session.is_some() {
             return Err(anyhow::anyhow!("Session already started"));
         }
@@ -49,8 +53,8 @@ impl SessionManager {
         // Set recorder output path to session directory
         self.recorder.set_output_path(session_path.clone());
 
-        // Start recording
-        self.recorder.start()?;
+        // Start recording with settings
+        self.recorder.start_with_settings(frame_rate, quality)?;
 
         // Start click detection with start time
         self.click_detector.start_with_time(start_time)?;

@@ -6,54 +6,10 @@ mod commands;
 mod core;
 mod models;
 
-use core::click_detector::ClickDetector;
-use core::recorder::ScreenRecorder;
 use core::session_manager::SessionManager;
-use models::click::ClickEvent;
 
 pub struct AppState {
     pub session_manager: Mutex<SessionManager>,
-    // Keep old ones for compatibility
-    pub recorder: Mutex<ScreenRecorder>,
-    pub click_detector: Mutex<ClickDetector>,
-}
-
-#[tauri::command]
-fn start_recording(state: State<AppState>) -> Result<String, String> {
-    // Start click detection
-    state
-        .click_detector
-        .lock()
-        .unwrap()
-        .start()
-        .map_err(|e| e.to_string())?;
-
-    Ok("Recording started".to_string())
-}
-
-#[tauri::command]
-fn stop_recording(state: State<AppState>) -> Result<Vec<ClickEvent>, String> {
-    // Stop click detection and get clicks
-    let clicks = state
-        .click_detector
-        .lock()
-        .unwrap()
-        .stop()
-        .map_err(|e| e.to_string())?;
-
-    // Save clicks to JSON
-    let timestamp = chrono::Local::now().format("%Y%m%d_%H%M%S");
-    let filename = format!("../recordings/clicks_{}.json", timestamp);
-    let json = serde_json::to_string_pretty(&clicks).map_err(|e| e.to_string())?;
-    std::fs::write(&filename, json).map_err(|e| e.to_string())?;
-
-    Ok(clicks)
-}
-
-#[tauri::command]
-fn get_click_count(state: State<AppState>) -> Result<usize, String> {
-    let count = state.click_detector.lock().unwrap().get_click_count();
-    Ok(count)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -70,15 +26,8 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .manage(AppState {
             session_manager: Mutex::new(SessionManager::new(output_dir.clone())),
-            recorder: Mutex::new(ScreenRecorder::new(output_dir.clone())),
-            click_detector: Mutex::new(ClickDetector::new()),
         })
         .invoke_handler(tauri::generate_handler![
-            start_recording,
-            stop_recording,
-            get_click_count,
-            commands::recording::start_screen_recording,
-            commands::recording::stop_screen_recording,
             commands::session::start_session,
             commands::session::stop_session,
             commands::session::get_session_status,

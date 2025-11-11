@@ -11,7 +11,7 @@ class ScreenRecorder {
     private var isRecording = false
     private let outputPath: String
     
-    init(outputPath: String, width: Int, height: Int, fps: Int) throws {
+    init(outputPath: String, width: Int, height: Int, fps: Int, bitrate: Int) throws {
         self.outputPath = outputPath
         let url = URL(fileURLWithPath: outputPath)
         
@@ -24,7 +24,7 @@ class ScreenRecorder {
             AVVideoWidthKey: width,
             AVVideoHeightKey: height,
             AVVideoCompressionPropertiesKey: [
-                AVVideoAverageBitRateKey: 5_000_000,
+                AVVideoAverageBitRateKey: bitrate,
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
             ]
         ]

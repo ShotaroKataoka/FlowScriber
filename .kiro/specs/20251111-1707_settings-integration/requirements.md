@@ -7,8 +7,8 @@
 ### User Problems
 
 Settings Modalで設定を変更できますが、実際の録画処理に反映されていません。
-- Frame Rate設定 → ffmpegに未反映
-- Quality設定 → ffmpegに未反映
+- Frame Rate設定 → Swift ScreenRecorderに未反映
+- Quality設定 → AVFoundationの品質設定に未反映
 - Save Location設定 → 録画ファイル保存先に未反映
 
 ### Related Issues
@@ -16,10 +16,27 @@ Settings Modalで設定を変更できますが、実際の録画処理に反映
 - ユーザーが設定を変更しても効果がない
 - 設定UIが「飾り」になっている
 - 世界水準のアプリとして不完全
+- 古い未使用コード（`start_recording`/`stop_recording`）が残っている
+
+### Current Implementation
+
+**実際に使用されているフロー**:
+```
+Frontend (useSession) 
+  → start_session 
+  → SessionManager::start() 
+  → ScreenRecorder::start() 
+  → swift_recorder_create(1920, 1080, 30) ← 固定値
+```
+
+**未使用の古いコード**:
+- `start_recording` / `stop_recording` (lib.rs)
+- `start_screen_recording` / `stop_screen_recording` (commands/recording.rs)
 
 ## Objectives
 
-設定値を実際の録画処理に反映させる。
+1. 設定値を実際の録画処理に反映させる
+2. 未使用の古いコードを削除してコードベースをクリーンに保つ
 
 ## Scope
 
@@ -27,81 +44,154 @@ Settings Modalで設定を変更できますが、実際の録画処理に反映
 
 1. **Frame Rate統合**
    - Tauri Storeから設定を読み込み
-   - ffmpegの`-r`オプションに反映
+   - Swift `ScreenRecorder`の`fps`パラメータに反映
 
 2. **Quality統合**
    - Tauri Storeから設定を読み込み
-   - ffmpegの品質オプションに反映
-   - High: `-crf 18 -preset slow`
-   - Medium: `-crf 23 -preset medium`
-   - Low: `-crf 28 -preset fast`
+   - AVFoundationの`AVVideoAverageBitRateKey`に反映
+   - High: 10 Mbps
+   - Medium: 5 Mbps (現在のデフォルト)
+   - Low: 2 Mbps
 
 3. **Save Location統合**
    - Tauri Storeから設定を読み込み
-   - 録画ファイルの保存先に反映
+   - `SessionManager`の`base_dir`に反映
    - デフォルト: `~/Movies/FlowScriber`
+   - 起動時に1回だけ読み込み
+
+4. **古いコード削除**
+   - `lib.rs`: `start_recording`, `stop_recording`, `get_click_count`
+   - `commands/recording.rs`: ファイル全体
+   - `AppState`: `recorder`, `click_detector`フィールド
 
 ### Out of Scope
 
 - 新しい設定項目の追加
 - 設定UIの変更
 - リアルタイムプレビュー
+- 録画中の設定変更
 
 ## Detailed Requirements
 
-### 1. Rust側でTauri Storeを読み込む
+### 1. Frontend: 設定を引数として渡す
 
-**課題**: 
-- 現在、Rust側は固定値を使用
-- Tauri Storeの値を読み込む必要がある
+**変更箇所**: `useSession.ts`
 
-**解決策**:
-- `start_recording`コマンドで設定を引数として受け取る
-- または、Rust側でStoreを直接読み込む
-
-### 2. Frame Rate反映
-
-**現在のffmpegコマンド**:
-```bash
-ffmpeg -f avfoundation -i "1:0" -r 30 output.mp4
+```typescript
+const startSession = async () => {
+  const settings = await loadSettings();
+  await invoke('start_session', {
+    frameRate: settings.frameRate,
+    quality: settings.quality,
+  });
+};
 ```
 
-**変更後**:
-```bash
-ffmpeg -f avfoundation -i "1:0" -r {frameRate} output.mp4
+### 2. Backend: 設定を受け取る
+
+**変更箇所**: `commands/session.rs`
+
+```rust
+#[tauri::command]
+pub async fn start_session(
+    frame_rate: u32,
+    quality: String,
+    state: State<'_, AppState>
+) -> Result<SessionId, String> {
+    let mut manager = state.session_manager.lock().unwrap();
+    manager.start_with_settings(frame_rate, &quality)
+        .map_err(|e| e.to_string())
+}
 ```
 
-### 3. Quality反映
+### 3. SessionManager: 設定をScreenRecorderに渡す
 
-**現在**: 品質オプションなし
+**変更箇所**: `core/session_manager.rs`
 
-**変更後**:
-```bash
-# High
-ffmpeg ... -c:v libx264 -crf 18 -preset slow ...
-
-# Medium
-ffmpeg ... -c:v libx264 -crf 23 -preset medium ...
-
-# Low
-ffmpeg ... -c:v libx264 -crf 28 -preset fast ...
+```rust
+pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<SessionId> {
+    // ... session setup ...
+    self.recorder.start_with_settings(frame_rate, quality)?;
+    // ...
+}
 ```
 
-### 4. Save Location反映
+### 4. ScreenRecorder: 設定をSwiftに渡す
 
-**現在**: `~/Movies/FlowScriber/` 固定
+**変更箇所**: `core/recorder_macos.rs`
 
-**変更後**: 設定値を使用
+```rust
+pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<()> {
+    let bitrate = match quality {
+        "high" => 10_000_000,
+        "medium" => 5_000_000,
+        "low" => 2_000_000,
+        _ => 5_000_000,
+    };
+    
+    unsafe {
+        self.swift_handle = swift_recorder_create(
+            path_cstr.as_ptr(),
+            1920,
+            1080,
+            frame_rate as i32,
+            bitrate as i32
+        );
+    }
+}
+```
 
-**注意点**:
-- パスの展開（`~` → 実際のホームディレクトリ）
-- ディレクトリが存在しない場合は作成
+### 5. Swift: bitrateパラメータを追加
+
+**変更箇所**: `swift/ScreenRecorder.swift`, `swift/ScreenRecorderBridge.swift`
+
+```swift
+init(outputPath: String, width: Int, height: Int, fps: Int, bitrate: Int) throws {
+    let videoSettings: [String: Any] = [
+        AVVideoCodecKey: AVVideoCodecType.h264,
+        AVVideoWidthKey: width,
+        AVVideoHeightKey: height,
+        AVVideoCompressionPropertiesKey: [
+            AVVideoAverageBitRateKey: bitrate,  // 可変に
+            AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel
+        ]
+    ]
+}
+```
+
+### 6. Save Location: 起動時に読み込み
+
+**変更箇所**: `lib.rs`
+
+```rust
+pub fn run() {
+    // Load settings from store
+    let output_dir = load_save_location_or_default();
+    std::fs::create_dir_all(&output_dir).unwrap();
+    
+    tauri::Builder::default()
+        // ...
+        .manage(AppState {
+            session_manager: Mutex::new(SessionManager::new(output_dir)),
+        })
+}
+```
+
+**注意**: Save Locationは起動時のみ読み込み。変更には再起動が必要。
+
+### 7. 古いコード削除
+
+**削除対象**:
+- `lib.rs`: `start_recording`, `stop_recording`, `get_click_count`関数
+- `commands/recording.rs`: ファイル全体
+- `AppState`: `recorder`, `click_detector`フィールド
+- `lib.rs`の`invoke_handler`から古いコマンドを削除
 
 ## Design Principles
 
 ### シンプルな実装
-- 過度な抽象化を避ける
-- 設定値を直接ffmpegコマンドに反映
+- 設定は引数として明示的に渡す
+- 未使用コードは削除
 
 ### エラーハンドリング
 - 設定が読み込めない場合はデフォルト値を使用

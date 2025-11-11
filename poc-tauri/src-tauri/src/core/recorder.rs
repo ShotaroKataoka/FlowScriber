@@ -1,5 +1,5 @@
 use crate::core::{PlatformRecorder, ScreenRecorderTrait};
-use crate::models::recording::{RecordingState, RecordingResult};
+use crate::models::recording::RecordingResult;
 use anyhow::Result;
 use std::path::PathBuf;
 
@@ -20,6 +20,10 @@ impl ScreenRecorder {
 
     pub fn start(&mut self) -> Result<()> {
         self.inner.start()
+    }
+
+    pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<()> {
+        self.inner.start_with_settings(frame_rate, quality)
     }
 
     pub fn stop(&mut self) -> Result<RecordingResult> {

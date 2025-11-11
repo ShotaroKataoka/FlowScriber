@@ -49,7 +49,7 @@ export async function saveSettings(settings: Partial<Settings>): Promise<void> {
 export async function getSetting<K extends keyof Settings>(key: K): Promise<Settings[K]> {
   const store = await getStore();
   const value = await store.get(key);
-  return value ?? defaultSettings[key];
+  return (value ?? defaultSettings[key]) as Settings[K];
 }
 
 export async function setSetting<K extends keyof Settings>(key: K, value: Settings[K]): Promise<void> {
