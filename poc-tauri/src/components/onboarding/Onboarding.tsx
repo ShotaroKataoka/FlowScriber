@@ -81,6 +81,11 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     setStep(step + 1);
   };
 
+  const handleSkip = () => {
+    // Skip to completion step
+    setStep(4);
+  };
+
   const handleComplete = async () => {
     await setSetting('onboarding_completed', true);
     onComplete();
@@ -91,19 +96,10 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       <div className="onboarding-container">
         <div className="onboarding-content">
           {step === 0 && <WelcomeStep onNext={handleNext} />}
-          {step === 1 && <PermissionStep type="screen_recording" onNext={handleNext} onCelebrate={celebrateLight} />}
-          {step === 2 && <PermissionStep type="accessibility" onNext={handleNext} onCelebrate={celebrateColorful} />}
-          {step === 3 && <PermissionStep type="input_monitoring" onNext={handleNext} onCelebrate={celebrateStrong} />}
+          {step === 1 && <PermissionStep type="screen_recording" onNext={handleNext} onCelebrate={celebrateLight} onSkip={handleSkip} />}
+          {step === 2 && <PermissionStep type="accessibility" onNext={handleNext} onCelebrate={celebrateColorful} onSkip={handleSkip} />}
+          {step === 3 && <PermissionStep type="input_monitoring" onNext={handleNext} onCelebrate={celebrateStrong} onSkip={handleSkip} />}
           {step === 4 && <CompletionStep onComplete={handleComplete} onCelebrate={celebrateGrandFinale} />}
-        </div>
-        
-        <div className="onboarding-progress">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className={`progress-dot ${i === step ? 'active' : ''} ${i < step ? 'completed' : ''}`}
-            />
-          ))}
         </div>
       </div>
     </div>
