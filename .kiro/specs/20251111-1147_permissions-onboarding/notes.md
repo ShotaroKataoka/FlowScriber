@@ -725,3 +725,46 @@ Record your screen to create step-by-step tutorials
 - JS: 311.14 kB (gzip: 96.59 kB)
 
 **次のステップ**: 動作確認テスト
+
+
+### [2025-11-11 14:32] シンプルな解決策へ回帰 🔄
+
+**決断**: 複雑な権限チェックを削除し、手動設定に変更
+
+**削除したもの**:
+- ❌ `CGPreflightScreenCaptureAccess()` / `CGRequestScreenCaptureAccess()`
+- ❌ Objective-Cコード（permissions_macos.m）
+- ❌ 権限チェックロジック（permissions.rs）
+- ❌ ポーリング機能
+- ❌ 自動検出
+- ❌ 紙吹雪アニメーション
+
+**新しいシンプルなフロー**:
+1. システム設定を開くリンクボタン
+2. 手動で権限を有効化
+3. 「I've enabled the permission →」ボタンで次へ
+4. ユーザーの自己申告に頼る
+
+**実装**:
+```tsx
+<button onClick={handleOpenSettings}>
+  <ExternalLink /> Open System Preferences
+</button>
+<p>Enable <strong>{title}</strong> permission for FlowScriber</p>
+<Button onClick={onNext}>
+  I've enabled the permission →
+</Button>
+```
+
+**メリット**:
+- ✅ シンプル
+- ✅ 依存なし
+- ✅ 確実に動作
+- ✅ ユーザーが制御
+- ✅ メンテナンス不要
+
+**ビルド結果**: ✅ 成功
+- Frontend: 1.32s
+- Rust: 53.11s
+
+**哲学**: 複雑な自動化より、シンプルな手動設定

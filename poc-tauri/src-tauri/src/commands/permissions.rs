@@ -1,21 +1,29 @@
-use crate::core::permissions::*;
-
-#[tauri::command]
-pub fn check_permissions() -> PermissionsStatus {
-    crate::core::permissions::check_permissions()
-}
+use std::process::Command;
 
 #[tauri::command]
 pub fn open_accessibility_settings() -> Result<(), String> {
-    open_system_preferences("Privacy_Accessibility")
+    Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[tauri::command]
 pub fn open_input_monitoring_settings() -> Result<(), String> {
-    open_system_preferences("Privacy_ListenEvent")
+    Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[tauri::command]
 pub fn open_screen_recording_settings() -> Result<(), String> {
-    open_system_preferences("Privacy_ScreenCapture")
+    Command::new("open")
+        .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    Ok(())
 }
+
