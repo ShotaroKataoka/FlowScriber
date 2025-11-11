@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Check, ExternalLink, Monitor, MousePointer, Keyboard } from 'lucide-react';
+import { X, Check, ExternalLink, Monitor, MousePointer, Keyboard, Circle } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 import { loadSettings, saveSettings as saveSettingsToStore } from '../utils/store';
@@ -16,9 +16,10 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSettingsSaved?: () => void;
+  onViewTutorial?: () => void;
 }
 
-export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: SettingsModalProps) {
+export default function SettingsModal({ isOpen, onClose, onSettingsSaved, onViewTutorial }: SettingsModalProps) {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [showSaved, setShowSaved] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -289,6 +290,43 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: Sett
                     </div>
                   </div>
                   <ExternalLink className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
+                </button>
+              </div>
+            </div>
+
+            {/* Help Section */}
+            <div>
+              <SectionHeader title="Help" />
+              
+              <div className="space-y-3">
+                <button
+                  onClick={() => {
+                    onClose();
+                    onViewTutorial?.();
+                  }}
+                  className="
+                    group
+                    w-full
+                    flex items-center gap-3
+                    px-4 py-3
+                    bg-white/5 hover:bg-white/10
+                    border border-white/10 hover:border-accent/30
+                    rounded-xl
+                    transition-all duration-[var(--duration-fast)]
+                    hover:scale-[1.02]
+                    active:scale-[0.98]
+                    hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
+                  "
+                >
+                  <Circle className="w-5 h-5 text-text-tertiary group-hover:text-accent transition-colors" />
+                  <div className="flex-1 text-left">
+                    <div className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors">
+                      View Tutorial
+                    </div>
+                    <div className="text-xs text-text-tertiary mt-0.5">
+                      Replay the onboarding tutorial
+                    </div>
+                  </div>
                 </button>
               </div>
             </div>

@@ -63,6 +63,11 @@ function App() {
     setShowOnboarding(false);
   };
 
+  const handleViewTutorial = () => {
+    setShowSettings(false);
+    setShowOnboarding(true);
+  };
+
   const handleRecordingStarted = () => {
     setCurrentView('recording');
   };
@@ -166,6 +171,7 @@ function App() {
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
         onSettingsSaved={() => onSettingsSaved?.()}
+        onViewTutorial={handleViewTutorial}
       />
       
       

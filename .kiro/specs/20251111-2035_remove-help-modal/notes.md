@@ -23,5 +23,29 @@
 - Onboardingで十分
 - シンプル = 世界クラス
 
+### [2025-11-11 20:39] Phase 1完了 - Help Modal削除
+
+**実装**:
+- showHelp state削除
+- Help Modal JSX削除
+- Cmd+/ショートカット削除
+- CommandPaletteからHelp command削除
+
+**ビルド結果**:
+- 警告のみ、正常動作
+
+### [2025-11-11 20:40] Phase 2完了 - View Tutorial追加
+
+**実装**:
+- SettingsModalに onViewTutorial prop追加
+- Help sectionに "View Tutorial" ボタン追加
+- App.tsxで handleViewTutorial実装
+- Settings閉じる → Onboarding表示
+
+**ビルド結果**:
+- 警告のみ、正常動作
+
+次: テストして完了
+
 ---
 **Created**: 2025-11-11

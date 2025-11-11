@@ -8,10 +8,10 @@
 - [x] Remove Cmd+/ shortcut handler
 
 ## Phase 2: Add View Tutorial
-- [ ] Add onViewTutorial prop to SettingsModal
-- [ ] Add "View Tutorial" button in Settings UI
-- [ ] Implement handleViewTutorial in App.tsx
-- [ ] Connect Settings → Onboarding flow
+- [x] Add onViewTutorial prop to SettingsModal
+- [x] Add "View Tutorial" button in Settings UI
+- [x] Implement handleViewTutorial in App.tsx
+- [x] Connect Settings → Onboarding flow
 
 ## Phase 3: Testing
 - [ ] Verify Help modal removed
