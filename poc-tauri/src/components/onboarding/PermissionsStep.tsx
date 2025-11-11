@@ -49,7 +49,15 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
 
   const allGranted = permissions.screen_recording && permissions.accessibility && permissions.input_monitoring;
 
-  // Sequential checking animation
+  // Check if permissions are already granted on mount
+  useEffect(() => {
+    if (allGranted && !hasStartedChecking) {
+      // Already granted, no need to animate
+      return;
+    }
+  }, []);
+
+  // Sequential checking animation (only if user clicked the button)
   useEffect(() => {
     if (!hasStartedChecking) return;
 
@@ -92,9 +100,12 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
       <h2 className="step-title">Grant Permissions</h2>
       
       <p className="step-description">
-        FlowScriber needs these permissions to work properly.
+        {allGranted 
+          ? "All permissions are already granted!"
+          : "FlowScriber needs these permissions to work properly."
+        }
         <br />
-        Click the button below to open System Preferences.
+        {!allGranted && "Click the button below to open System Preferences."}
       </p>
       
       <div className="permissions-list">
@@ -130,7 +141,7 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
         </div>
       )}
       
-      {allGranted && (
+      {allGranted && hasStartedChecking && (
         <div className="permission-success">
           <Check size={20} />
           <span>All permissions granted! Proceeding...</span>
@@ -138,21 +149,29 @@ export default function PermissionsStep({ permissions, onRequest, onCheck }: Per
       )}
       
       <div className="step-actions">
-        <Button
-          onClick={handleRequest}
-          className="step-button"
-          disabled={allGranted}
-        >
-          {allGranted ? 'All Permissions Granted ✓' : 'Open System Preferences'}
-        </Button>
-        
-        {hasStartedChecking && !allGranted && (
-          <button
-            onClick={onCheck}
-            className="text-button"
-          >
-            Check Again
-          </button>
+        {!allGranted ? (
+          <>
+            <Button
+              onClick={handleRequest}
+              className="step-button"
+            >
+              Open System Preferences
+            </Button>
+            
+            {hasStartedChecking && (
+              <button
+                onClick={onCheck}
+                className="text-button"
+              >
+                Check Again
+              </button>
+            )}
+          </>
+        ) : (
+          <div className="permission-success-large">
+            <Check size={32} />
+            <span>Ready to continue!</span>
+          </div>
         )}
       </div>
     </div>
