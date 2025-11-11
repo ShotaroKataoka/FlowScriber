@@ -1,4 +1,4 @@
-import { Monitor, MousePointer, Keyboard, ExternalLink } from 'lucide-react';
+import { Monitor, MousePointer, Keyboard, ExternalLink, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import ProgressDots from './ProgressDots';
@@ -8,7 +8,6 @@ type PermissionType = 'screen_recording' | 'accessibility' | 'input_monitoring';
 interface PermissionStepProps {
   type: PermissionType;
   onNext: () => void;
-  onCelebrate?: () => void;
   onSkip?: () => void;
 }
 
@@ -16,30 +15,27 @@ const permissionConfig = {
   screen_recording: {
     icon: Monitor,
     title: 'Screen Recording',
-    benefit: 'We need this to capture your screen.',
-    detail: 'Don\'t worry, you control when we record.',
+    description: 'We need this to capture your screen. Don\'t worry, you control when we record.',
     command: 'open_screen_recording_settings',
     step: 1,
   },
   accessibility: {
     icon: MousePointer,
     title: 'Accessibility',
-    benefit: 'This lets us capture clicks automatically.',
-    detail: 'So you don\'t have to pause recording.',
+    description: 'This lets us capture clicks automatically. So you don\'t have to pause recording.',
     command: 'open_accessibility_settings',
     step: 2,
   },
   input_monitoring: {
     icon: Keyboard,
     title: 'Input Monitoring',
-    benefit: 'Use Cmd+K shortcuts to control recording.',
-    detail: 'Hands-free control while you work.',
+    description: 'Use Cmd+K shortcuts to control recording. Hands-free control while you work.',
     command: 'open_input_monitoring_settings',
     step: 3,
   },
 };
 
-export default function PermissionStep({ type, onNext, onCelebrate, onSkip }: PermissionStepProps) {
+export default function PermissionStep({ type, onNext, onSkip }: PermissionStepProps) {
   const [isOpening, setIsOpening] = useState(false);
   const config = permissionConfig[type];
   const Icon = config.icon;
@@ -55,11 +51,6 @@ export default function PermissionStep({ type, onNext, onCelebrate, onSkip }: Pe
     }
   };
 
-  const handleNext = () => {
-    onCelebrate?.();
-    setTimeout(onNext, 300);
-  };
-
   const handleSkip = () => {
     if (onSkip) {
       onSkip();
@@ -69,32 +60,31 @@ export default function PermissionStep({ type, onNext, onCelebrate, onSkip }: Pe
   };
 
   return (
-    <div className="onboarding-step fade-in">
+    <div className="onboarding-step">
       <ProgressDots total={5} current={config.step} />
       
-      <div className="permission-icon-simple">
-        <Icon size={60} strokeWidth={1.5} />
+      <div className="permission-icon">
+        <Icon size={64} strokeWidth={1.5} />
       </div>
       
-      <h2 className="onboarding-title">{config.title}</h2>
+      <h2 className="permission-title">{config.title}</h2>
       
-      <p className="onboarding-body">
-        {config.benefit}<br />
-        {config.detail}
+      <p className="permission-description">
+        {config.description}
       </p>
       
       <button
         onClick={handleOpenSettings}
-        className="button-simple"
+        className="cta-button"
         disabled={isOpening}
-        style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', justifyContent: 'center' }}
       >
-        <ExternalLink size={18} />
+        <ExternalLink size={18} strokeWidth={2.5} />
         Open Settings
       </button>
       
-      <button className="button-simple" onClick={handleNext} style={{ marginTop: '0.75rem' }}>
-        I've enabled the permission →
+      <button className="cta-button secondary" onClick={onNext}>
+        I've enabled the permission
+        <ArrowRight size={18} strokeWidth={2.5} />
       </button>
       
       <button className="skip-link" onClick={handleSkip}>
