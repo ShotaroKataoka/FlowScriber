@@ -9,7 +9,7 @@ export default function CompletionStep({ onComplete }: CompletionStepProps) {
   useEffect(() => {
     const timer = setTimeout(() => {
       onComplete();
-    }, 2000);
+    }, 3000); // Extended from 2s to 3s for more afterglow
     
     return () => clearTimeout(timer);
   }, [onComplete]);
