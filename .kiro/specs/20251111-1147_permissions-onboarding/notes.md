@@ -515,3 +515,40 @@
 - JS: 312.08 kB (gzip: 96.82 kB)
 
 **次のステップ**: 動作確認テスト
+
+
+### [2025-11-11 13:09] 権限チェックの修正 🐛
+
+**問題点**:
+- ❌ `check_screen_recording()` が常に `true` を返す
+- ❌ `check_input_monitoring()` が常に `true` を返す
+- ❌ 実際には権限がないのに「OK」と表示
+
+**原因**:
+- 実装が未完成（コメントで「Will be checked when...」）
+- 実際のチェックロジックがない
+
+**修正内容**:
+
+1. **Screen Recording権限チェック**
+   - `tccutil list kTCCServiceScreenCapture` を使用
+   - `net.flowscriber.app` が含まれているか確認
+   - 失敗時は `false` を返す
+
+2. **Input Monitoring権限チェック**
+   - `tccutil list kTCCServiceListenEvent` を使用
+   - `net.flowscriber.app` が含まれているか確認
+   - 失敗時は `false` を返す
+
+3. **Accessibility権限チェック**
+   - 既存の実装を維持（AppleScript使用）
+   - `tell application "System Events" to get name of first process`
+
+**注意点**:
+- TCCデータベースへの直接アクセスはmacOS 10.15以降で制限
+- `tccutil` コマンドを使用する方が確実
+- Bundle ID: `net.flowscriber.app` を使用
+
+**ビルド結果**: ✅ 成功（3.48s）
+
+**次のステップ**: 動作確認テスト（実際に権限がない状態で確認）

@@ -15,9 +15,19 @@ impl PermissionsStatus {
 }
 
 pub fn check_screen_recording() -> bool {
-    // Check if we can access screen capture
-    // If ScreenCaptureKit works, permission is granted
-    true // Will be checked when actually recording
+    // Use tccutil to check screen recording permission
+    // This is a more reliable method than querying TCC database
+    let output = Command::new("sh")
+        .arg("-c")
+        .arg("tccutil list kTCCServiceScreenCapture 2>/dev/null | grep -q 'net.flowscriber.app'")
+        .output();
+    
+    if let Ok(output) = output {
+        return output.status.success();
+    }
+    
+    // Fallback: assume not granted if we can't check
+    false
 }
 
 pub fn check_accessibility() -> bool {
@@ -31,9 +41,18 @@ pub fn check_accessibility() -> bool {
 }
 
 pub fn check_input_monitoring() -> bool {
-    // For now, assume granted
-    // Will be checked when keyboard shortcuts are used
-    true
+    // Use tccutil to check input monitoring permission
+    let output = Command::new("sh")
+        .arg("-c")
+        .arg("tccutil list kTCCServiceListenEvent 2>/dev/null | grep -q 'net.flowscriber.app'")
+        .output();
+    
+    if let Ok(output) = output {
+        return output.status.success();
+    }
+    
+    // Fallback: assume not granted if we can't check
+    false
 }
 
 pub fn open_system_preferences(pane: &str) -> Result<(), String> {
