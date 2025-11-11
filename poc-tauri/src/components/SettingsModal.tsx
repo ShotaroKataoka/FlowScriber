@@ -278,6 +278,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     rounded-xl
                     transition-all duration-[var(--duration-fast)]
                     hover:scale-[1.02]
+                    active:scale-[0.98]
                     hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
                   "
                 >
@@ -306,6 +307,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     rounded-xl
                     transition-all duration-[var(--duration-fast)]
                     hover:scale-[1.02]
+                    active:scale-[0.98]
                     hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
                   "
                 >
@@ -334,6 +336,7 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     rounded-xl
                     transition-all duration-[var(--duration-fast)]
                     hover:scale-[1.02]
+                    active:scale-[0.98]
                     hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
                   "
                 >
