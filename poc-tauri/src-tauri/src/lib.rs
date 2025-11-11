@@ -89,6 +89,10 @@ pub fn run() {
             commands::projects::list_projects,
             commands::projects::delete_project,
             commands::projects::rename_project,
+            commands::permissions::check_permissions,
+            commands::permissions::open_accessibility_settings,
+            commands::permissions::open_input_monitoring_settings,
+            commands::permissions::open_screen_recording_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
