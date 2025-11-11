@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Check, ExternalLink, Monitor, MousePointer, Keyboard } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
+import { open } from '@tauri-apps/plugin-dialog';
 
 interface Settings {
   frameRate: 30 | 60 | 120;
@@ -50,8 +51,19 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   };
 
   const handleChangeSaveLocation = async () => {
-    // TODO: Integrate with Tauri dialog
-    alert('Folder picker coming soon!');
+    try {
+      const selected = await open({
+        directory: true,
+        multiple: false,
+        title: 'Select Save Location',
+      });
+      
+      if (selected) {
+        saveSettings({ ...settings, saveLocation: selected as string });
+      }
+    } catch (error) {
+      console.error('Failed to open folder picker:', error);
+    }
   };
 
   const handleOpenScreenRecordingSettings = async () => {
