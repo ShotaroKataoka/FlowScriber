@@ -626,5 +626,35 @@ let timestamp = Date().timeIntervalSince1970  // 秒
 
 **次のステップ**: 最終テスト
 
+### [2025-11-11 10:40] 根本原因の修正 🎯
+
+**問題**: UIが933:07.5（55987秒）を表示
+
+**調査結果**:
+- Rust: 正しい相対時刻（0.667秒、5.084秒）✅
+- Frontend: 正しいタイムスタンプ受信 ✅
+- **video.duration**: 55987秒 ❌
+
+**根本原因**:
+- Swiftが絶対時刻（Unix timestamp）を保存
+- 動画ファイルの実際の長さが巨大になる
+- `onLoadedMetadata`で`video.duration`を使用
+
+**修正**:
+```swift
+// 録画開始時刻を記録
+var recordingStartTime: Double = 0.0
+
+// 相対時刻を保存
+let currentTime = Date().timeIntervalSince1970
+if recordingStartTime == 0.0 {
+    recordingStartTime = currentTime
+}
+let relativeTimestamp = currentTime - recordingStartTime
+frameTimestamps.append(relativeTimestamp)
+```
+
+**次のステップ**: 最終テスト
+
 ---
 **Created**: 2025-11-11

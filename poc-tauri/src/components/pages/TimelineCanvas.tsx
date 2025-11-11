@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Plus, Video, X, Download, ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
+import { Play, Pause, Plus, X, Download, ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import Toast from '../common/Toast';
@@ -27,11 +27,10 @@ interface TimelineCanvasProps {
 
 export default function TimelineCanvas({ 
   sessionId,
-  onRecordingComplete,
   setCommandCallbacks,
 }: TimelineCanvasProps) {
   const { frames, videoPath, isLoading } = useFrames(sessionId);
-  const { exportToPowerPoint, isExporting } = useExport();
+  const { exportToPowerPoint } = useExport();
   const { saveEdits } = useEdits();
   
   const [currentTime, setCurrentTime] = useState(0);
@@ -44,7 +43,6 @@ export default function TimelineCanvas({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [isDragging, setIsDragging] = useState(false);
-  const [isClicking, setIsClicking] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
   
   // Export state
@@ -63,7 +61,11 @@ export default function TimelineCanvas({
   // Update videoDuration when frames change
   useEffect(() => {
     if (frames.length > 0 && !videoRef.current) {
-      setVideoDuration(frames[frames.length - 1].timestamp);
+      const newDuration = frames[frames.length - 1].timestamp;
+      console.log('=== Setting videoDuration ===');
+      console.log('Last frame timestamp:', newDuration);
+      console.log('All frames:', frames.map(f => ({ id: f.id, timestamp: f.timestamp })));
+      setVideoDuration(newDuration);
     }
   }, [frames]);
 
@@ -820,7 +822,7 @@ export default function TimelineCanvas({
               return (
                 <div
                   key={frame.id}
-                  ref={(el) => (frameRefs.current[frame.id] = el)}
+                  ref={(el) => { frameRefs.current[frame.id] = el; }}
                   onMouseEnter={() => setHoveredFrameId(frame.id)}
                   onMouseLeave={() => setHoveredFrameId(null)}
                   className={`group rounded-lg transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] relative hover:scale-105 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_30px_rgba(255,255,255,0.08)] animate-fade-in will-change-transform ${

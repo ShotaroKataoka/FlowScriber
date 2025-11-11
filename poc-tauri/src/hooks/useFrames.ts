@@ -49,11 +49,15 @@ export function useFrames(sessionId: string | null) {
         sessionId: sessionId,
       });
 
-      const loadedFrames: Frame[] = result.frames.map((frame, index) => ({
+      const loadedFrames: Frame[] = result.frames.map((frame: any, index: number) => ({
         id: `frame-${index}`,
         timestamp: frame.timestamp,
         thumbnail: convertFileSrc(frame.thumbnail_path),
       }));
+
+      console.log('=== Loaded frames ===');
+      console.log('First frame:', loadedFrames[0]);
+      console.log('Last frame:', loadedFrames[loadedFrames.length - 1]);
 
       setFrames(loadedFrames);
     } catch (err) {

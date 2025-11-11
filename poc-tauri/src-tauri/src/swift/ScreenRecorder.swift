@@ -124,6 +124,7 @@ private class StreamOutput: NSObject, SCStreamOutput {
     
     // ✅ Frame timestamps recording
     var frameTimestamps: [Double] = []
+    var recordingStartTime: Double = 0.0  // Recording start time
     
     init(videoInput: AVAssetWriterInput) {
         self.videoInput = videoInput
@@ -140,9 +141,13 @@ private class StreamOutput: NSObject, SCStreamOutput {
         
         guard type == .screen, videoInput.isReadyForMoreMediaData else { return }
         
-        // ✅ Record real-time timestamp in seconds (to match clicks.json relative_time)
-        let timestamp = Date().timeIntervalSince1970
-        frameTimestamps.append(timestamp)
+        // ✅ Record relative timestamp (seconds from recording start)
+        let currentTime = Date().timeIntervalSince1970
+        if recordingStartTime == 0.0 {
+            recordingStartTime = currentTime
+        }
+        let relativeTimestamp = currentTime - recordingStartTime
+        frameTimestamps.append(relativeTimestamp)
         
         if firstSampleTime == .zero {
             firstSampleTime = sampleBuffer.presentationTimeStamp

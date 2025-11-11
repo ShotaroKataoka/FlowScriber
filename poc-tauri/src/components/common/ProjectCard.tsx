@@ -4,6 +4,7 @@ import Card from './Card';
 import type { Project } from '../../types/project';
 import { formatRelativeTime, formatDuration } from '../../utils/format';
 
+// @ts-ignore
 const { convertFileSrc } = window.__TAURI__.core;
 
 interface ProjectCardProps {

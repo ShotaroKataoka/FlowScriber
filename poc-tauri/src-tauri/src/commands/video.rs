@@ -130,6 +130,13 @@ pub async fn process_session_frames(session_id: String) -> Result<SessionFramesR
     result_frames.sort_by(|a, b| a.timestamp.partial_cmp(&b.timestamp).unwrap());
     
     println!("=== Finished process_session_frames: {} frames ===", result_frames.len());
+    
+    // Debug: Print first and last frame timestamps
+    if !result_frames.is_empty() {
+        println!("First frame timestamp: {}", result_frames[0].timestamp);
+        println!("Last frame timestamp: {}", result_frames[result_frames.len() - 1].timestamp);
+    }
+    
     Ok(SessionFramesResult {
         video_path,
         frames: result_frames,

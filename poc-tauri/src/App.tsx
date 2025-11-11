@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo } from 'react';
 import Background from './components/common/Background';
 import EmptyState from './components/pages/EmptyState';
 import RecordingScreen from './components/pages/RecordingScreen';

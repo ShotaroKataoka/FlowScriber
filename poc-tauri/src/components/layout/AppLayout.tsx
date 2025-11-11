@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import TabNavigation from './TabNavigation';
 import Background from '../common/Background';
 import type { Page } from '../../hooks/useNavigation';

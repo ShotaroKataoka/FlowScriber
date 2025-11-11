@@ -1,6 +1,7 @@
-import { KBarProvider, KBarPortal, KBarPositioner, KBarAnimator, KBarSearch, KBarResults, useMatches, ActionImpl, Action } from 'kbar';
-import { ReactNode, useMemo } from 'react';
-import { Plus, Play, Download, Settings, FolderOpen, Folder } from 'lucide-react';
+import { KBarProvider, KBarPortal, KBarPositioner, KBarAnimator, KBarSearch, KBarResults, useMatches, ActionImpl, type Action } from 'kbar';
+import type { ReactNode } from 'react';
+import { useMemo } from 'react';
+import { Plus, Play, Download, Settings, Folder } from 'lucide-react';
 import type { Project } from '../../hooks/useProject';
 
 interface CommandPaletteProps {
