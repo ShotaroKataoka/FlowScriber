@@ -1,0 +1,86 @@
+# Notes: Settings Modal
+
+## How to Write Notes
+- **Append-only**: Never edit or delete existing content, always add new discoveries at the end
+- **Natural language**: Write as if explaining to a colleague, in plain language
+- **Capture thought process**: "Initially thought X, but actually it was Y"
+- **Be specific**: Include numbers, error messages, commands, and concrete examples
+- **Use complete sentences**: "Implemented X" not "X implementation"
+
+## Log
+
+### [2025-11-11 16:26] SPEC作成完了
+
+世界最高水準の設定モーダルを実装するSPECを作成しました。
+
+**コンセプト**: "Instant Settings with Elegant Simplicity"
+
+**魔法の正体**:
+- 即座に保存（待たせない）
+- 明確な説明（迷わせない）
+- 美しいデザイン（信頼感）
+- スムーズなアニメーション（心地よい）
+
+**設計方針**:
+- シングルページ（Figma型）
+- グラスモーフィズム
+- インスタント保存
+- 視覚的フィードバック
+
+**設定項目**:
+1. Recording (Frame Rate, Quality)
+2. Storage (Save Location)
+3. General (Launch at startup)
+4. About (Version)
+
+**次のステップ**: 実装開始
+
+### [2025-11-11 16:30] 実装完了
+
+世界最高水準の設定モーダルを実装しました。
+
+**実装内容**:
+
+1. **SettingsModal.tsx作成**
+   - グラスモーフィズムデザイン
+   - スクロール可能なコンテンツ
+   - Helpモーダルと統一感
+
+2. **設定項目**
+   - Frame Rate: 30/60/120fps（ラジオボタン）
+   - Quality: High/Medium/Low（ラジオボタン）
+   - Save Location: フォルダパス表示 + Changeボタン
+   - Launch at startup: トグルスイッチ
+   - About: バージョン情報
+
+3. **インスタント保存**
+   - 設定変更 → 即座にlocalStorageに保存
+   - "Saved"フィードバック（2秒間表示）
+   - チェックマークアニメーション
+
+4. **デザイン**
+   - セクションヘッダー（ライン装飾）
+   - ラジオボタン（スケールアニメーション）
+   - トグルスイッチ（スライドアニメーション）
+   - 説明文（各設定項目）
+
+5. **App.tsx統合**
+   - showSettings state追加
+   - ⌘,でモーダルを開く
+   - コマンドパレットからも開ける
+   - アラート削除
+
+**技術的な工夫**:
+- localStorage for persistence
+- TypeScript型安全性（Settings interface）
+- アニメーション（slide-in, zoom-in, fade-in）
+- 即座のフィードバック（showSaved state）
+
+**未実装**:
+- Tauriのdialog.open（フォルダ選択）→ 現在はアラート
+- Launch at startup機能（Tauri autolaunch）→ 設定は保存される
+
+**次のステップ**: 動作確認
+
+---
+**Created**: 2025-11-11

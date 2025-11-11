@@ -6,6 +6,7 @@ import TimelineCanvas from './components/pages/TimelineCanvas';
 import { CommandPalette } from './components/CommandPalette/CommandPalette';
 import { createCommands } from './components/CommandPalette/commands';
 import Onboarding from './components/onboarding/Onboarding';
+import SettingsModal from './components/SettingsModal';
 
 type View = 'empty' | 'recording' | 'timeline';
 
@@ -16,6 +17,7 @@ function App() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   
   // Command callbacks from child components
   const [commandCallbacks, setCommandCallbacks] = useState<{
@@ -45,7 +47,7 @@ function App() {
       // ⌘, or Ctrl+, - Settings
       if (e.key === ',' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        alert('Settings feature coming soon!');
+        setShowSettings(true);
       }
     };
     
@@ -131,10 +133,7 @@ function App() {
     // onPrevFrame
     () => commandCallbacks.onPrevFrame?.(),
     // onOpenSettings
-    () => {
-      // TODO: Implement settings dialog
-      alert('Settings feature coming soon!');
-    },
+    () => setShowSettings(true),
     // onOpenHelp
     () => setShowHelp(true)
   ), [commandCallbacks]);
@@ -179,6 +178,12 @@ function App() {
     <>
       <Background />
       <CommandPalette commands={commands} screen={currentView} />
+      
+      {/* Settings Modal */}
+      <SettingsModal 
+        isOpen={showSettings}
+        onClose={() => setShowSettings(false)}
+      />
       
       {/* Help Modal */}
       {showHelp && (
