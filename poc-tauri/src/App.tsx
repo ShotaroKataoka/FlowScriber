@@ -46,10 +46,10 @@ function App() {
   // Global shortcuts (⌘,)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // ⌘, or Ctrl+, - Settings
+      // ⌘, or Ctrl+, - Settings (toggle)
       if (e.key === ',' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setShowSettings(true);
+        setShowSettings(prev => !prev);
       }
     };
     
