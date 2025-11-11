@@ -76,3 +76,37 @@ _swift_free_string
 すべてのシンボルが正しくエクスポートされている。
 
 **次のステップ**: Phase 3 既存コード統合
+
+
+### [2025-11-11 11:23] Phase 3-4完了 ✅
+
+**Phase 3: 既存コード統合**:
+- ✅ `video_processor.rs` 更新
+  - `PlatformVideoProcessor` 使用
+  - ffmpegコード削除（`get_ffmpeg_path()`, `get_ffprobe_path()`）
+  - `extract_frame()` をネイティブ実装に置き換え
+  - サムネイル生成を簡略化（コピーのみ、リサイズは将来対応）
+  
+- ✅ `pptx_generator.rs` 更新
+  - `PlatformImageMetadata` 使用
+  - ffprobeコード削除
+  - `get_image_dimensions_emu()` をネイティブ実装に置き換え
+
+**Phase 4: ffmpeg完全削除**:
+- ✅ tauri.conf.json確認（既に削除済み）
+- ✅ ビルドテスト成功（7.11s）
+- ✅ DMGビルド成功（31.44s）
+
+**実装の簡略化**:
+- サムネイル生成: リサイズせずコピーのみ
+  - 理由: AVFoundationでのリサイズは追加実装が必要
+  - 影響: ファイルサイズ増加（許容範囲）
+  - 将来対応: 必要に応じてネイティブリサイズ実装
+
+**ffmpeg依存の完全削除**:
+- 録画: ✅ ScreenCaptureKit
+- フレーム抽出: ✅ AVAssetImageGenerator
+- 解像度取得: ✅ AVAsset
+- サムネイル生成: ✅ ファイルコピー（リサイズなし）
+
+**次のステップ**: 動作確認テスト

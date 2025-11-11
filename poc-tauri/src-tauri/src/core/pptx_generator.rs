@@ -1,4 +1,5 @@
 use anyhow::{Context, Result};
+use crate::core::{PlatformImageMetadata, ImageMetadataTrait};
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -9,42 +10,28 @@ use zip::CompressionMethod;
 
 pub struct PowerPointGenerator {
     template_path: PathBuf,
+    metadata: PlatformImageMetadata,
 }
 
 impl PowerPointGenerator {
     pub fn new(template_path: PathBuf) -> Self {
-        Self { template_path }
+        Self {
+            template_path,
+            metadata: PlatformImageMetadata::new(),
+        }
     }
 
     /// 画像の解像度を取得（EMU単位で返す）
     fn get_image_dimensions_emu(&self, image_path: &Path) -> Result<(i64, i64)> {
-        // ffprobeで画像の解像度を取得
-        let output = std::process::Command::new("ffprobe")
-            .args(&[
-                "-v", "error",
-                "-select_streams", "v:0",
-                "-show_entries", "stream=width,height",
-                "-of", "csv=p=0",
-                image_path.to_str().unwrap(),
-            ])
-            .output()?;
-
-        let output_str = String::from_utf8_lossy(&output.stdout);
-        let parts: Vec<&str> = output_str.trim().split(',').collect();
-        
-        if parts.len() != 2 {
-            return Err(anyhow::anyhow!("Failed to parse image dimensions"));
-        }
-
-        let width: i64 = parts[0].parse()?;
-        let height: i64 = parts[1].parse()?;
+        // Use native platform implementation
+        let (width, height) = self.metadata.get_dimensions(image_path)?;
 
         // ピクセルをEMUに変換（96 DPI基準）
         // 1 inch = 914400 EMU
         // 1 inch = 96 pixels (at 96 DPI)
         // 1 pixel = 914400 / 96 = 9525 EMU
-        let width_emu = width * 9525;
-        let height_emu = height * 9525;
+        let width_emu = (width as i64) * 9525;
+        let height_emu = (height as i64) * 9525;
 
         println!("Image dimensions: {}x{} pixels = {}x{} EMU", width, height, width_emu, height_emu);
 

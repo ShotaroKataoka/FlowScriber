@@ -1,44 +1,19 @@
 use crate::models::{click::ClickEvent, frame::FrameInfo};
+use crate::core::{PlatformVideoProcessor, VideoProcessorTrait};
 use anyhow::Result;
 use std::path::{Path, PathBuf};
 
 pub struct VideoProcessor {
     session_dir: PathBuf,
+    processor: PlatformVideoProcessor,
 }
 
 impl VideoProcessor {
     pub fn new(session_dir: PathBuf) -> Self {
-        Self { session_dir }
-    }
-
-    fn get_ffmpeg_path(&self) -> String {
-        // Try bundled ffmpeg first
-        if let Ok(exe_dir) = std::env::current_exe() {
-            if let Some(parent) = exe_dir.parent() {
-                let bundled_ffmpeg = parent.join("../Resources/ffmpeg");
-                if bundled_ffmpeg.exists() {
-                    return bundled_ffmpeg.to_string_lossy().to_string();
-                }
-            }
+        Self {
+            session_dir,
+            processor: PlatformVideoProcessor::new(),
         }
-        
-        // Fallback to system ffmpeg
-        "ffmpeg".to_string()
-    }
-
-    fn get_ffprobe_path(&self) -> String {
-        // Try bundled ffprobe first
-        if let Ok(exe_dir) = std::env::current_exe() {
-            if let Some(parent) = exe_dir.parent() {
-                let bundled_ffprobe = parent.join("../Resources/ffprobe");
-                if bundled_ffprobe.exists() {
-                    return bundled_ffprobe.to_string_lossy().to_string();
-                }
-            }
-        }
-        
-        // Fallback to system ffprobe
-        "ffprobe".to_string()
     }
 
     /// フレーム抽出（相対時刻ベース）
@@ -46,69 +21,13 @@ impl VideoProcessor {
         let thumbnails_dir = self.session_dir.join("flowscriber").join("thumbnails");
         std::fs::create_dir_all(&thumbnails_dir)?;
 
-        // Get video duration
-        let duration_output = std::process::Command::new(self.get_ffprobe_path())
-            .args(&[
-                "-v", "error",
-                "-show_entries", "format=duration",
-                "-of", "default=noprint_wrappers=1:nokey=1",
-                video_path.to_str().unwrap(),
-            ])
-            .output()?;
-        
-        let duration_str = String::from_utf8_lossy(&duration_output.stdout);
-        let duration: f64 = duration_str.trim().parse().unwrap_or(0.0);
-        
-        // Clamp relative_time to video duration
-        let clamped_time = if relative_time >= duration {
-            println!("Warning: relative_time {} exceeds video duration {}, using last frame", relative_time, duration);
-            (duration - 0.1).max(0.0)  // 最後から0.1秒前
-        } else {
-            relative_time
-        };
-
         let output_path = thumbnails_dir.join(format!("frame_{:.3}.png", relative_time));
 
-        println!("Extracting frame at {} seconds (clamped: {}) from {:?}", relative_time, clamped_time, video_path);
+        println!("Extracting frame at {} seconds from {:?}", relative_time, video_path);
         println!("Output path: {:?}", output_path);
 
-        // ffmpegで指定時刻のフレームを抽出（最高品質）
-        // Note: -ss を -i の後に置くことで正確なシークが可能
-        let output = std::process::Command::new(self.get_ffmpeg_path())
-            .args(&[
-                "-i",
-                video_path.to_str().unwrap(),
-                "-ss",
-                &clamped_time.to_string(),
-                "-vframes",
-                "1",
-                "-q:v",
-                "1",  // 最高品質
-                "-y",
-                output_path.to_str().unwrap(),
-            ])
-            .output()?;
-
-        // Check both status and file existence
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            eprintln!("ffmpeg stderr: {}", stderr);
-            return Err(anyhow::anyhow!(
-                "Failed to extract frame at {}: {}",
-                relative_time,
-                stderr
-            ));
-        }
-
-        // Verify file was created
-        if !output_path.exists() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            eprintln!("ffmpeg stderr: {}", stderr);
-            return Err(anyhow::anyhow!(
-                "Frame file was not created: {:?}",
-                output_path
-            ));
-        }
+        // Use native platform implementation
+        self.processor.extract_frame(video_path, relative_time, &output_path)?;
 
         println!("Frame extracted successfully: {:?}", output_path);
         Ok(output_path)
@@ -131,34 +50,9 @@ impl VideoProcessor {
 
         println!("Generating thumbnail from {:?}", frame_path);
 
-        // ffmpegでリサイズ
-        let output = std::process::Command::new(self.get_ffmpeg_path())
-            .args(&[
-                "-i",
-                frame_path.to_str().unwrap(),
-                "-vf",
-                "scale=320:180",
-                "-y",
-                thumbnail_path.to_str().unwrap(),
-            ])
-            .output()?;
-
-        if !output.status.success() {
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            eprintln!("ffmpeg stderr: {}", stderr);
-            return Err(anyhow::anyhow!(
-                "Failed to generate thumbnail: {}",
-                stderr
-            ));
-        }
-
-        // Verify file was created
-        if !thumbnail_path.exists() {
-            return Err(anyhow::anyhow!(
-                "Thumbnail file was not created: {:?}",
-                thumbnail_path
-            ));
-        }
+        // For now, just copy the frame as thumbnail
+        // TODO: Implement native resizing if needed
+        std::fs::copy(frame_path, &thumbnail_path)?;
 
         println!("Thumbnail generated: {:?}", thumbnail_path);
         Ok(thumbnail_path)

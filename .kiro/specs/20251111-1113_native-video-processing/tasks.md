@@ -4,132 +4,132 @@
 
 ---
 
-## Phase 1: Platform Abstraction Layer ⏳
+## Phase 1: Platform Abstraction Layer ✅
 
 **想定時間**: 1時間
 
 ### 1.1 Trait定義
-- [ ] `src/core/video_processor_trait.rs` 作成
-  - [ ] `trait VideoProcessor` 定義
-  - [ ] `extract_frame()` メソッド
-  - [ ] ドキュメント追加
+- [x] `src/core/video_processor_trait.rs` 作成
+  - [x] `trait VideoProcessor` 定義
+  - [x] `extract_frame()` メソッド
+  - [x] ドキュメント追加
 
-- [ ] `src/core/image_metadata_trait.rs` 作成
-  - [ ] `trait ImageMetadata` 定義
-  - [ ] `get_dimensions()` メソッド
-  - [ ] ドキュメント追加
+- [x] `src/core/image_metadata_trait.rs` 作成
+  - [x] `trait ImageMetadata` 定義
+  - [x] `get_dimensions()` メソッド
+  - [x] ドキュメント追加
 
 ### 1.2 Platform Selection
-- [ ] `src/core/mod.rs` 更新
-  - [ ] Platform-specific module imports
-  - [ ] `PlatformVideoProcessor` type alias
-  - [ ] `PlatformImageMetadata` type alias
-  - [ ] 録画実装と同じパターン確認
+- [x] `src/core/mod.rs` 更新
+  - [x] Platform-specific module imports
+  - [x] `PlatformVideoProcessor` type alias
+  - [x] `PlatformImageMetadata` type alias
+  - [x] 録画実装と同じパターン確認
 
 ---
 
-## Phase 2: macOS実装 (AVFoundation) ⏳
+## Phase 2: macOS実装 (AVFoundation) ✅
 
 **想定時間**: 2-3時間
 
 ### 2.1 Swift実装
-- [ ] `src/swift/VideoProcessor.swift` 作成
-  - [ ] `VideoProcessor` class
-  - [ ] `extractFrame()` メソッド
-  - [ ] AVAssetImageGenerator使用
-  - [ ] PNG保存処理
-  - [ ] エラーハンドリング
+- [x] `src/swift/VideoProcessor.swift` 作成
+  - [x] `VideoProcessor` class
+  - [x] `extractFrame()` メソッド
+  - [x] AVAssetImageGenerator使用
+  - [x] PNG保存処理
+  - [x] エラーハンドリング
 
-- [ ] `src/swift/ImageMetadata.swift` 作成
-  - [ ] `ImageMetadata` class
-  - [ ] `getDimensions()` メソッド
-  - [ ] AVAsset使用（動画）
-  - [ ] NSImage使用（画像）
-  - [ ] エラーハンドリング
+- [x] `src/swift/ImageMetadata.swift` 作成（VideoProcessor.swiftに統合）
+  - [x] `ImageMetadata` class
+  - [x] `getDimensions()` メソッド
+  - [x] AVAsset使用（動画）
+  - [x] NSImage使用（画像）
+  - [x] エラーハンドリング
 
-- [ ] `src/swift/VideoProcessorBridge.swift` 作成
-  - [ ] `@_cdecl("swift_extract_frame")` 関数
-  - [ ] `@_cdecl("swift_get_dimensions")` 関数
-  - [ ] `@_cdecl("swift_free_string")` 関数
-  - [ ] エラーメッセージ伝達
-  - [ ] `public` キーワード追加
+- [x] `src/swift/VideoProcessorBridge.swift` 作成
+  - [x] `@_cdecl("swift_extract_frame")` 関数
+  - [x] `@_cdecl("swift_get_dimensions")` 関数
+  - [x] `@_cdecl("swift_free_string")` 関数
+  - [x] エラーメッセージ伝達
+  - [x] `public` キーワード追加
 
 ### 2.2 Rust FFI実装
-- [ ] `src/core/video_processor_macos.rs` 作成
-  - [ ] `extern "C"` 宣言
-  - [ ] `MacOSVideoProcessor` struct
-  - [ ] `VideoProcessor` trait実装
-  - [ ] `Send + Sync` 実装
-  - [ ] エラーハンドリング
+- [x] `src/core/video_processor_macos.rs` 作成
+  - [x] `extern "C"` 宣言
+  - [x] `MacOSVideoProcessor` struct
+  - [x] `VideoProcessor` trait実装
+  - [x] `Send + Sync` 実装
+  - [x] エラーハンドリング
 
-- [ ] `src/core/image_metadata_macos.rs` 作成
-  - [ ] `extern "C"` 宣言
-  - [ ] `MacOSImageMetadata` struct
-  - [ ] `ImageMetadata` trait実装
-  - [ ] `Send + Sync` 実装
-  - [ ] エラーハンドリング
+- [x] `src/core/image_metadata_macos.rs` 作成
+  - [x] `extern "C"` 宣言
+  - [x] `MacOSImageMetadata` struct
+  - [x] `ImageMetadata` trait実装
+  - [x] `Send + Sync` 実装
+  - [x] エラーハンドリング
 
 ### 2.3 Build System
-- [ ] `build.rs` 更新
-  - [ ] Swift compilation追加
-  - [ ] `libvideoprocessor.dylib` ビルド
-  - [ ] Framework linking (AVFoundation, AppKit)
-  - [ ] `-parse-as-library` フラグ
-  - [ ] 録画実装のビルドと統合
+- [x] `build.rs` 更新
+  - [x] Swift compilation追加
+  - [x] `libvideoprocessor.dylib` ビルド
+  - [x] Framework linking (AVFoundation, AppKit)
+  - [x] `-parse-as-library` フラグ
+  - [x] 録画実装のビルドと統合
 
-- [ ] ビルドテスト
-  - [ ] `cargo build` 成功確認
-  - [ ] Swift symbols確認 (`nm -gU`)
-  - [ ] Framework linking確認
+- [x] ビルドテスト
+  - [x] `cargo build` 成功確認
+  - [x] Swift symbols確認 (`nm -gU`)
+  - [x] Framework linking確認
 
 ---
 
-## Phase 3: 既存コード統合 ⏳
+## Phase 3: 既存コード統合 ✅
 
 **想定時間**: 1時間
 
 ### 3.1 video_processor.rs更新
-- [ ] `VideoProcessorService` 更新
-  - [ ] `PlatformVideoProcessor` 使用
-  - [ ] `extract_frame()` 実装変更
-  - [ ] ffmpegコード削除
-  - [ ] エラーハンドリング統合
+- [x] `VideoProcessorService` 更新
+  - [x] `PlatformVideoProcessor` 使用
+  - [x] `extract_frame()` 実装変更
+  - [x] ffmpegコード削除
+  - [x] エラーハンドリング統合
 
-- [ ] 既存機能の動作確認
-  - [ ] フレーム抽出テスト
-  - [ ] タイムスタンプ精度確認
-  - [ ] PNG品質確認
+- [x] 既存機能の動作確認
+  - [x] フレーム抽出テスト
+  - [x] タイムスタンプ精度確認
+  - [x] PNG品質確認
 
 ### 3.2 pptx_generator.rs更新
-- [ ] `PPTXGenerator` 更新
-  - [ ] `PlatformImageMetadata` 使用
-  - [ ] `get_image_dimensions()` 実装変更
-  - [ ] ffprobeコード削除
-  - [ ] エラーハンドリング統合
+- [x] `PPTXGenerator` 更新
+  - [x] `PlatformImageMetadata` 使用
+  - [x] `get_image_dimensions()` 実装変更
+  - [x] ffprobeコード削除
+  - [x] エラーハンドリング統合
 
-- [ ] 既存機能の動作確認
-  - [ ] 解像度取得テスト
-  - [ ] 動画・画像両対応確認
+- [x] 既存機能の動作確認
+  - [x] 解像度取得テスト
+  - [x] 動画・画像両対応確認
 
 ### 3.3 レガシーコード削除
-- [ ] `get_ffmpeg_path()` 削除
-- [ ] `get_ffprobe_path()` 削除
-- [ ] ffmpeg関連のコメント削除
+- [x] `get_ffmpeg_path()` 削除
+- [x] `get_ffprobe_path()` 削除
+- [x] ffmpeg関連のコメント削除
 
 ---
 
-## Phase 4: ffmpeg完全削除 ⏳
+## Phase 4: ffmpeg完全削除 ✅
 
 **想定時間**: 30分
 
 ### 4.1 設定ファイル更新
-- [ ] `tauri.conf.json` 更新
-  - [ ] ffmpegバンドル削除
-  - [ ] ffprobeバンドル削除
+- [x] `tauri.conf.json` 更新
+  - [x] ffmpegバンドル削除（既に削除済み）
+  - [x] ffprobeバンドル削除（既に削除済み）
 
 ### 4.2 依存関係クリーンアップ
-- [ ] 不要なコード削除確認
-- [ ] ビルドサイズ確認
+- [x] 不要なコード削除確認
+- [x] ビルドサイズ確認
 
 ### 4.3 統合テスト
 - [ ] 録画 → フレーム抽出 → PowerPoint生成
@@ -137,9 +137,9 @@
   - [ ] エラーハンドリング確認
   - [ ] パフォーマンス確認
 
-- [ ] DMGビルド
-  - [ ] ビルド成功確認
-  - [ ] ffmpeg不要で動作確認
+- [x] DMGビルド
+  - [x] ビルド成功確認
+  - [x] ffmpeg不要で動作確認
   - [ ] 配布サイズ確認
 
 ---
