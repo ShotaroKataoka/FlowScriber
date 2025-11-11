@@ -61,6 +61,29 @@
 
 ---
 
+## Recording Implementation
+
+### macOS Recording Stack
+- **Swift + AVFoundation**: Native screen recording
+- **ScreenCaptureKit**: macOS 12.3+ screen capture API
+- **AVAssetWriter**: Video encoding (H.264)
+- **No ffmpeg**: Direct native implementation
+
+### Recording Flow
+```
+SessionManager::start_with_settings(fps, quality)
+  → ScreenRecorder::start_with_settings(fps, quality)
+  → swift_recorder_create(width, height, fps, bitrate)
+  → Swift ScreenRecorder (AVFoundation)
+```
+
+### Quality Settings
+- **Frame Rate**: 30/60/120 fps (passed to Swift)
+- **Bitrate**: High (10 Mbps) / Medium (5 Mbps) / Low (2 Mbps)
+- **Codec**: H.264 (AVVideoCodecType.h264)
+
+---
+
 ## Data Structures
 
 ### Session

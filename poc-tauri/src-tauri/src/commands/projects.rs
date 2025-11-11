@@ -1,19 +1,38 @@
 use crate::models::click::ClickEvent;
 use crate::models::edit::SessionEdits;
 use crate::models::project::{Project, ProjectMetadata};
+use crate::AppState;
 use chrono::{DateTime, Utc};
 use std::fs;
 use std::path::PathBuf;
-use tauri::command;
+use tauri::{command, AppHandle, Manager, State};
+use tauri_plugin_store::StoreExt;
 
-fn get_base_path() -> PathBuf {
-    let home = std::env::var("HOME").expect("HOME not set");
-    PathBuf::from(home).join("Movies").join("FlowScriber")
+fn get_base_path_from_store(app: &AppHandle) -> PathBuf {
+    let store = app.store("settings.json").ok();
+    
+    let save_location = store
+        .and_then(|s| s.get("saveLocation"))
+        .and_then(|v| v.as_str().map(|s| s.to_string()));
+    
+    if let Some(location) = save_location {
+        // Expand ~ to home directory
+        if location.starts_with("~/") {
+            if let Some(home) = dirs::home_dir() {
+                return home.join(&location[2..]);
+            }
+        }
+        PathBuf::from(location)
+    } else {
+        // Default location
+        let home = dirs::home_dir().expect("Failed to get home directory");
+        home.join("Movies").join("FlowScriber")
+    }
 }
 
 #[command]
-pub async fn list_projects() -> Result<Vec<Project>, String> {
-    let base_path = get_base_path();
+pub async fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
+    let base_path = get_base_path_from_store(&app);
 
     if !base_path.exists() {
         return Ok(Vec::new());
@@ -46,9 +65,9 @@ pub async fn list_projects() -> Result<Vec<Project>, String> {
 }
 
 #[command(rename_all = "camelCase")]
-pub async fn delete_project(session_id: String) -> Result<(), String> {
+pub async fn delete_project(session_id: String, app: AppHandle) -> Result<(), String> {
     eprintln!("delete_project called with session_id: {}", session_id);
-    let base_path = get_base_path();
+    let base_path = get_base_path_from_store(&app);
     let session_path = base_path.join(&session_id);
 
     if !session_path.exists() {
@@ -62,8 +81,8 @@ pub async fn delete_project(session_id: String) -> Result<(), String> {
 }
 
 #[command(rename_all = "camelCase")]
-pub async fn rename_project(session_id: String, new_name: String) -> Result<(), String> {
-    let base_path = get_base_path();
+pub async fn rename_project(session_id: String, new_name: String, app: AppHandle) -> Result<(), String> {
+    let base_path = get_base_path_from_store(&app);
     let session_path = base_path.join(&session_id);
 
     if !session_path.exists() {

@@ -1,5 +1,5 @@
 import { Circle, Search, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Toast from '../common/Toast';
 import { useSession } from '../../hooks/useSession';
 import { useProjects } from '../../hooks/useProjects';
@@ -8,15 +8,17 @@ import ProjectCard from '../common/ProjectCard';
 interface EmptyStateProps {
   onRecordingStarted: () => void;
   onProjectSelect: (sessionId: string) => void;
+  onRefreshProjects?: (refresh: () => Promise<void>) => void;
 }
 
-export default function EmptyState({ onRecordingStarted, onProjectSelect }: EmptyStateProps) {
+export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefreshProjects }: EmptyStateProps) {
   const { startSession, error } = useSession();
   const {
     projects,
     totalProjects,
     isLoading,
     error: projectsError,
+    refresh,
     deleteProject,
     renameProject,
     searchQuery,
@@ -28,6 +30,13 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect }: Empt
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isHoveringCarousel, setIsHoveringCarousel] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
+
+  // Expose refresh function to parent
+  useEffect(() => {
+    if (onRefreshProjects) {
+      onRefreshProjects(refresh);
+    }
+  }, [onRefreshProjects]); // Remove refresh from dependencies
 
   const handleStartRecording = async () => {
     try {

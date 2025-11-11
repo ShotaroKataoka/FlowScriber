@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import Background from './components/common/Background';
 import EmptyState from './components/pages/EmptyState';
 import RecordingScreen from './components/pages/RecordingScreen';
@@ -19,6 +19,12 @@ function App() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [onSettingsSaved, setOnSettingsSaved] = useState<(() => void) | null>(null);
+  
+  // Stable callback to prevent infinite loop
+  const handleRefreshProjects = useCallback((refresh: () => Promise<void>) => {
+    setOnSettingsSaved(() => refresh);
+  }, []);
   
   // Command callbacks from child components
   const [commandCallbacks, setCommandCallbacks] = useState<{
@@ -147,6 +153,7 @@ function App() {
           <EmptyState
             onRecordingStarted={handleRecordingStarted}
             onProjectSelect={handleProjectSelect}
+            onRefreshProjects={handleRefreshProjects}
           />
         );
       case 'recording':
@@ -185,6 +192,7 @@ function App() {
       <SettingsModal 
         isOpen={showSettings}
         onClose={() => setShowSettings(false)}
+        onSettingsSaved={() => onSettingsSaved?.()}
       />
       
       {/* Help Modal */}

@@ -10,6 +10,7 @@ use core::session_manager::SessionManager;
 
 pub struct AppState {
     pub session_manager: Mutex<SessionManager>,
+    pub base_dir: PathBuf,
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -45,7 +46,8 @@ pub fn run() {
             std::fs::create_dir_all(&output_dir)?;
             
             app.manage(AppState {
-                session_manager: Mutex::new(SessionManager::new(output_dir)),
+                session_manager: Mutex::new(SessionManager::new(output_dir.clone())),
+                base_dir: output_dir,
             });
             
             Ok(())

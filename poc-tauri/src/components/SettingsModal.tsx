@@ -19,9 +19,10 @@ const defaultSettings: Settings = {
 interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSettingsSaved?: () => void;
 }
 
-export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
+export default function SettingsModal({ isOpen, onClose, onSettingsSaved }: SettingsModalProps) {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [showSaved, setShowSaved] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -44,6 +45,9 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const saveSettings = async (newSettings: Settings) => {
     setSettings(newSettings);
     await saveSettingsToStore(newSettings);
+    
+    // Notify parent that settings changed
+    onSettingsSaved?.();
     
     // Show saved feedback
     setShowSaved(true);
