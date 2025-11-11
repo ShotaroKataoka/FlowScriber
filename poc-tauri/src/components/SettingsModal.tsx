@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { X, Check, ExternalLink } from 'lucide-react';
+import { X, Check, ExternalLink, Monitor, MousePointer, Keyboard } from 'lucide-react';
+import { invoke } from '@tauri-apps/api/core';
 
 interface Settings {
   frameRate: 30 | 60 | 120;
@@ -53,10 +54,27 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     alert('Folder picker coming soon!');
   };
 
-  const handleOpenSystemSettings = () => {
-    // Open macOS System Settings > Privacy & Security > Screen Recording
-    if (window.__TAURI__) {
-      window.__TAURI__.shell.open('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture');
+  const handleOpenScreenRecordingSettings = async () => {
+    try {
+      await invoke('open_screen_recording_settings');
+    } catch (error) {
+      console.error('Failed to open settings:', error);
+    }
+  };
+
+  const handleOpenAccessibilitySettings = async () => {
+    try {
+      await invoke('open_accessibility_settings');
+    } catch (error) {
+      console.error('Failed to open settings:', error);
+    }
+  };
+
+  const handleOpenInputMonitoringSettings = async () => {
+    try {
+      await invoke('open_input_monitoring_settings');
+    } catch (error) {
+      console.error('Failed to open settings:', error);
     }
   };
 
@@ -244,33 +262,93 @@ export default function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
             {/* System Section */}
             <div>
-              <SectionHeader title="System" />
+              <SectionHeader title="Permissions" />
               
-              <button
-                onClick={handleOpenSystemSettings}
-                className="
-                  group
-                  w-full
-                  flex items-center justify-between
-                  px-4 py-3
-                  bg-white/5 hover:bg-white/10
-                  border border-white/10 hover:border-accent/30
-                  rounded-xl
-                  transition-all duration-[var(--duration-fast)]
-                  hover:scale-[1.02]
-                  hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
-                "
-              >
-                <div className="text-left">
-                  <div className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors">
-                    Screen Recording Permissions
+              <div className="space-y-3">
+                {/* Screen Recording */}
+                <button
+                  onClick={handleOpenScreenRecordingSettings}
+                  className="
+                    group
+                    w-full
+                    flex items-center gap-3
+                    px-4 py-3
+                    bg-white/5 hover:bg-white/10
+                    border border-white/10 hover:border-accent/30
+                    rounded-xl
+                    transition-all duration-[var(--duration-fast)]
+                    hover:scale-[1.02]
+                    hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
+                  "
+                >
+                  <Monitor className="w-5 h-5 text-text-tertiary group-hover:text-accent transition-colors" />
+                  <div className="flex-1 text-left">
+                    <div className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors">
+                      Screen Recording
+                    </div>
+                    <div className="text-xs text-text-tertiary mt-0.5">
+                      Record your screen
+                    </div>
                   </div>
-                  <div className="text-xs text-text-tertiary mt-0.5">
-                    Open System Settings
+                  <ExternalLink className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
+                </button>
+
+                {/* Accessibility */}
+                <button
+                  onClick={handleOpenAccessibilitySettings}
+                  className="
+                    group
+                    w-full
+                    flex items-center gap-3
+                    px-4 py-3
+                    bg-white/5 hover:bg-white/10
+                    border border-white/10 hover:border-accent/30
+                    rounded-xl
+                    transition-all duration-[var(--duration-fast)]
+                    hover:scale-[1.02]
+                    hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
+                  "
+                >
+                  <MousePointer className="w-5 h-5 text-text-tertiary group-hover:text-accent transition-colors" />
+                  <div className="flex-1 text-left">
+                    <div className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors">
+                      Accessibility
+                    </div>
+                    <div className="text-xs text-text-tertiary mt-0.5">
+                      Capture clicks automatically
+                    </div>
                   </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
-              </button>
+                  <ExternalLink className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
+                </button>
+
+                {/* Input Monitoring */}
+                <button
+                  onClick={handleOpenInputMonitoringSettings}
+                  className="
+                    group
+                    w-full
+                    flex items-center gap-3
+                    px-4 py-3
+                    bg-white/5 hover:bg-white/10
+                    border border-white/10 hover:border-accent/30
+                    rounded-xl
+                    transition-all duration-[var(--duration-fast)]
+                    hover:scale-[1.02]
+                    hover:shadow-[0_0_20px_rgba(255,153,0,0.1)]
+                  "
+                >
+                  <Keyboard className="w-5 h-5 text-text-tertiary group-hover:text-accent transition-colors" />
+                  <div className="flex-1 text-left">
+                    <div className="text-sm font-medium text-text-primary group-hover:text-accent transition-colors">
+                      Input Monitoring
+                    </div>
+                    <div className="text-xs text-text-tertiary mt-0.5">
+                      Use keyboard shortcuts
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-text-tertiary group-hover:text-accent transition-colors" />
+                </button>
+              </div>
             </div>
 
             {/* About Section */}
