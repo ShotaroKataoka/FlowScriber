@@ -100,14 +100,23 @@ export default function PermissionStep({ type, granted, onCheck }: PermissionSte
           <Check size={64} className="text-green-500" />
         </div>
         
-        <h2 className="step-title">{config.title} Granted</h2>
+        <h2 className="step-title">{config.title}</h2>
         
-        <p className="step-subtitle">
-          {wasAlreadyGranted ? 'Already configured' : 'Permission granted!'}
-        </p>
+        <div className="granted-context">
+          <p className="granted-status">
+            {wasAlreadyGranted ? '✓ Already configured' : '✓ Permission granted!'}
+          </p>
+          <p className="granted-description">
+            {wasAlreadyGranted 
+              ? `${config.title} permission is already set up. Moving to the next step.`
+              : `Great! You've granted ${config.title} permission. FlowScriber can now ${config.title === 'Screen Recording' ? 'record your screen' : config.title === 'Accessibility' ? 'detect your clicks' : 'use keyboard shortcuts'}.`
+            }
+          </p>
+        </div>
         
-        <div className="transition-message">
-          Moving to next step in a moment...
+        <div className="transition-countdown">
+          <div className="countdown-bar"></div>
+          <span className="countdown-text">Next step in a moment...</span>
         </div>
       </div>
     );

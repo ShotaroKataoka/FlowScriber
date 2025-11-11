@@ -475,3 +475,43 @@
 - JS: 311.62 kB (gzip: 96.69 kB)
 
 **次のステップ**: 動作確認テスト
+
+
+### [2025-11-11 13:05] コンテキスト追加 📝
+
+**問題点**:
+- ❌ ユーザーは何を祝福されているか不明
+- ❌ 急に「権限あります！」と言われる
+- ❌ なぜ次に進むのか不明
+
+**改善内容**:
+
+1. **権限取得状態の明確化**
+   - タイトル: "{Permission Name}" （権限名を明示）
+   - ステータス: "✓ Permission granted!" / "✓ Already configured"
+   - 説明文追加:
+     - 新規取得: "Great! You've granted {Permission} permission. FlowScriber can now {action}."
+     - 既存: "{Permission} permission is already set up. Moving to the next step."
+
+2. **アクションの具体化**
+   - Screen Recording → "record your screen"
+   - Accessibility → "detect your clicks"
+   - Input Monitoring → "use keyboard shortcuts"
+
+3. **カウントダウンバーの追加**
+   - 視覚的なフィードバック
+   - 1.8秒のプログレスバー
+   - グラデーション（#667eea → #764ba2）
+   - "Next step in a moment..." テキスト
+
+**結果**:
+- ✅ 何の権限か明確
+- ✅ なぜ祝福されているか理解できる
+- ✅ 次に何が起こるか予測できる
+- ✅ 待ち時間が視覚化
+
+**ビルド結果**: ✅ 成功（1.37s）
+- CSS: 69.39 kB (gzip: 11.48 kB)
+- JS: 312.08 kB (gzip: 96.82 kB)
+
+**次のステップ**: 動作確認テスト
