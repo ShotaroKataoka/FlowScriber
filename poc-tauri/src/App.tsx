@@ -34,6 +34,44 @@ function App() {
     setIsCheckingOnboarding(false);
   }, []);
 
+  // Global shortcuts (⌘/ and ⌘,)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // ⌘/ or Ctrl+/ - Help
+      if (e.key === '/' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setShowHelp(true);
+      }
+      // ⌘, or Ctrl+, - Settings
+      if (e.key === ',' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        alert('Settings feature coming soon!');
+      }
+    };
+    
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Global shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // ⌘/ or Ctrl+/ - Help
+      if (e.key === '/' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setShowHelp(true);
+      }
+      // ⌘, or Ctrl+, - Settings
+      if (e.key === ',' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        alert('Settings feature coming soon!');
+      }
+    };
+    
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   const handleOnboardingComplete = () => {
     localStorage.setItem('onboarding_completed', 'true');
     localStorage.setItem('permissions_granted_at', new Date().toISOString());
