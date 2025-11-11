@@ -80,16 +80,10 @@ class ScreenRecorder {
         
         try await stream?.stopCapture()
         
-        // Add last frame
-        if let lastBuffer = streamOutput.lastSampleBuffer {
-            let additionalTime = CMTime(seconds: ProcessInfo.processInfo.systemUptime, preferredTimescale: 100) - streamOutput.firstSampleTime
-            let timing = CMSampleTimingInfo(duration: lastBuffer.duration, presentationTimeStamp: additionalTime, decodeTimeStamp: lastBuffer.decodeTimeStamp)
-            if let additionalBuffer = try? CMSampleBuffer(copying: lastBuffer, withNewTiming: [timing]) {
-                videoInput.append(additionalBuffer)
-            }
-        }
+        // Get the last adjusted timestamp
+        let lastTimestamp = streamOutput.lastAdjustedTime
         
-        assetWriter.endSession(atSourceTime: streamOutput.lastSampleBuffer?.presentationTimeStamp ?? .zero)
+        assetWriter.endSession(atSourceTime: lastTimestamp)
         videoInput.markAsFinished()
         await assetWriter.finishWriting()
         
@@ -121,6 +115,7 @@ private class StreamOutput: NSObject, SCStreamOutput {
     var sessionStarted = false
     var firstSampleTime: CMTime = .zero
     var lastSampleBuffer: CMSampleBuffer?
+    var lastAdjustedTime: CMTime = .zero
     
     // ✅ Frame timestamps recording
     var frameTimestamps: [Double] = []
@@ -155,6 +150,7 @@ private class StreamOutput: NSObject, SCStreamOutput {
         
         let adjustedTime = sampleBuffer.presentationTimeStamp - firstSampleTime
         lastSampleBuffer = sampleBuffer
+        lastAdjustedTime = adjustedTime
         
         let timing = CMSampleTimingInfo(duration: sampleBuffer.duration, presentationTimeStamp: adjustedTime, decodeTimeStamp: sampleBuffer.decodeTimeStamp)
         if let retimedBuffer = try? CMSampleBuffer(copying: sampleBuffer, withNewTiming: [timing]) {

@@ -658,3 +658,61 @@ frameTimestamps.append(relativeTimestamp)
 
 ---
 **Created**: 2025-11-11
+
+
+### [2025-11-11 10:55] 動画の長さ異常問題の修正 ✅
+
+**問題**:
+- 録画終了後、edit画面で動画の長さが933:07.5（55987秒）のように異常に長く表示される
+- 実際の動画ファイルは7.47秒で正常
+
+**根本原因**:
+```swift
+// ❌ Before: stop()メソッドで最後のフレームを追加
+let additionalTime = CMTime(seconds: ProcessInfo.processInfo.systemUptime, preferredTimescale: 100) - streamOutput.firstSampleTime
+```
+
+- `ProcessInfo.processInfo.systemUptime`はシステム起動からの経過時間
+- 例: システム起動から55987秒経過している場合、その値がタイムスタンプになる
+- `assetWriter.endSession(atSourceTime:)`に巨大な値が渡される
+- 結果: 動画ファイルのメタデータが異常に長くなる
+
+**修正内容**:
+1. `StreamOutput`に`lastAdjustedTime`プロパティ追加
+2. フレーム処理時に調整済みタイムスタンプを記録
+3. `stop()`で最後のフレーム追加処理を削除
+4. `endSession()`に正しい調整済みタイムスタンプを使用
+
+```swift
+// ✅ After
+var lastAdjustedTime: CMTime = .zero
+
+// フレーム処理時
+let adjustedTime = sampleBuffer.presentationTimeStamp - firstSampleTime
+lastAdjustedTime = adjustedTime
+
+// stop()時
+assetWriter.endSession(atSourceTime: lastTimestamp)
+```
+
+**ビルド結果**: ✅ 成功（30.97s）
+
+**次のステップ**: 動作確認テスト
+
+
+### [2025-11-11 11:04] 動作確認完了 ✅
+
+**テスト結果**:
+- ✅ 動画の長さが正しく表示される
+- ✅ フレームとクリックの同期が正常
+- ✅ 相対時刻による統一実装が機能
+
+**実装の整合性確認**:
+1. クリック記録: 録画開始からの相対時刻 ✅
+2. フレームタイムスタンプ: 録画開始からの相対時刻 ✅
+3. 動画ファイル: 録画開始からの相対時刻 ✅
+4. 動画プレイヤー: `video.currentTime`（0秒から） ✅
+
+すべて同じ基準（録画開始時刻）で統一されており、完全に同期している。
+
+**次のステップ**: コミット
