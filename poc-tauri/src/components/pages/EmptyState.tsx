@@ -205,7 +205,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
             text-gray-900 font-medium
             rounded-lg
             shadow-md hover:shadow-lg
-            transition-all duration-200
+            transition-all duration-[250ms]
             hover:-translate-y-1
             active:scale-98
             disabled:opacity-50 disabled:cursor-not-allowed
@@ -261,7 +261,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
             text-gray-900 font-semibold
             rounded-lg
             shadow-lg hover:shadow-xl
-            transition-all duration-200
+            transition-all duration-[250ms]
             hover:-translate-y-1
             active:scale-98
             disabled:opacity-50 disabled:cursor-not-allowed

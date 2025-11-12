@@ -19,8 +19,8 @@
 - [x] Delete button: 洗練されたデザインに変更
 
 ### 3. EmptyState.tsx
-- [ ] Start Recordingボタン: Buttonコンポーネント使用確認
-- [ ] カスタムスタイルがあれば削除
+- [x] Start Recordingボタン: duration統一（200ms → 250ms）
+- [x] カスタムスタイル確認（既にButtonと同じスタイル使用）
 
 ### 4. Testing
 - [ ] Button: Primary/Secondaryの表示確認

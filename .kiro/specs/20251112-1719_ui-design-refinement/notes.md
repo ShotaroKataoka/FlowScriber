@@ -25,29 +25,15 @@ Q-SPEC Frameworkに従ってインタビューを実施し、UI Design Refinemen
 
 **次のステップ**: 実装開始
 
-### [2025-11-12 18:03] Delete Button Research & Implementation
-世界トップクラスのアプリの削除ボタンデザインを調査し、ProjectCardの削除ボタンを改善した。
+### [2025-11-12 18:05] EmptyState.tsx Animation Timing Update
+EmptyState.tsxのStart Recordingボタンのアニメーションタイミングを統一した。
 
-**調査結果**:
-- Gmail: Undo Snackbar（即座に削除、5-10秒でUndo可能）
-- Notion: Soft Delete（Trashフォルダに移動、後で復元可能）
-- Instagram: Confirmation + 30日間の復元期間
-- Figma: 確認なし、Undo History
+**変更内容**:
+- duration: 200ms → 250ms（2箇所）
+- 既にButtonコンポーネントと同じスタイル（bg-white、rounded-lg、hover:-translate-y-1）を使用していた
 
-**削除ボタンのベストプラクティス**:
-1. アイコンのみ（背景なし or 最小限）
-2. Trash Icon（ゴミ箱）が標準（赤い"X"は「閉じる」と混同）
-3. 段階的な視覚フィードバック（デフォルト透明 → カードホバーで表示 → ボタンホバーで色変化）
-
-**実装内容**:
-- 背景削除（デフォルトは透明）
-- text-white/60 → hover:text-status-error（色変化）
-- hover:bg-status-error/10（薄い背景）
-- hover:scale-110（小さな拡大）
-- rounded-md、p-1.5（コンパクト）
-- top-3 right-3（余白調整）
-
-**次のステップ**: EmptyState.tsxの確認
+**実装完了**: Button.tsx、ProjectCard.tsx、EmptyState.tsx
+**次のステップ**: テスト実施
 
 ---
 **Created**: 2025-11-12
