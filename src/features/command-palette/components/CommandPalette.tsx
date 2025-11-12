@@ -30,8 +30,16 @@ export function CommandPalette({ commands, screen }: CommandPaletteProps) {
       }
     };
 
+    const openPalette = () => {
+      setOpen(true);
+    };
+
     document.addEventListener('keydown', down);
-    return () => document.removeEventListener('keydown', down);
+    window.addEventListener('open-command-palette', openPalette);
+    return () => {
+      document.removeEventListener('keydown', down);
+      window.removeEventListener('open-command-palette', openPalette);
+    };
   }, []);
 
   const handleSelect = async (cmd: CommandItem) => {

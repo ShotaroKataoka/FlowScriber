@@ -46,7 +46,23 @@ CommandPaletteHintコンポーネントを実装し、全画面に統合した�
 - MutationObserverは `childList: true, subtree: true` で全体を監視
 - CSS Transitionで `top-4` → `top-[88px]` の切り替えがスムーズ
 
-次のステップ: Phase 4のテスト実施。
+### [2025-11-13 00:38] クリックイベント修正
+クリックでコマンドパレットが開かない問題を修正。
+
+**問題**:
+- KeyboardEventのシミュレーションが機能しなかった
+- Enter/Spaceキーは不要（ボタンのデフォルト動作と競合）
+
+**解決策**:
+- CustomEvent `open-command-palette` を使用
+- CommandPaletteにイベントリスナーを追加
+- キーボードハンドラーを削除（クリックのみ）
+
+**変更内容**:
+1. CommandPaletteHint: CustomEventを発火、キーボードハンドラー削除
+2. CommandPalette: `open-command-palette` イベントリスナー追加
+
+シンプルで確実な実装になった。
 
 ---
 **Created**: 2025-11-13

@@ -18,27 +18,13 @@ export default function CommandPaletteHint() {
   }, []);
 
   const handleClick = () => {
-    window.dispatchEvent(new KeyboardEvent('keydown', {
-      key: 'k',
-      metaKey: true,
-      bubbles: true,
-    }));
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleClick();
-    }
+    window.dispatchEvent(new CustomEvent('open-command-palette'));
   };
 
   return (
     <button
       onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      role="button"
-      aria-label="Open command palette (⌘K)"
-      tabIndex={0}
+      aria-label="Open command palette"
       className={`
         fixed right-4
         ${isToastVisible ? 'top-[88px]' : 'top-4'}

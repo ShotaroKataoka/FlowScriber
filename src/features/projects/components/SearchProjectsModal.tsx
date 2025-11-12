@@ -229,6 +229,18 @@ export function SearchProjectsModal({
     }
   };
 
+  const handleRenameProject = async (sessionId: string, newName: string) => {
+    await renameProject(sessionId, newName);
+    
+    // Update local state immediately
+    setAllProjects(prev => 
+      prev.map(p => p.sessionId === sessionId ? { ...p, name: newName } : p)
+    );
+    setTrashedProjects(prev =>
+      prev.map(p => p.sessionId === sessionId ? { ...p, name: newName } : p)
+    );
+  };
+
   const filteredProjects = allProjects.filter(p => !deletedProjects.has(p.sessionId));
 
   if (!isOpen) return null;
@@ -376,7 +388,7 @@ export function SearchProjectsModal({
                         onClose(); // Close modal after selecting project
                       }}
                       onDelete={() => handleDelete(project.sessionId)}
-                      onRename={(newName) => renameProject(project.sessionId, newName)}
+                      onRename={(newName) => handleRenameProject(project.sessionId, newName)}
                     />
                   </motion.div>
                 ))}
@@ -410,7 +422,7 @@ export function SearchProjectsModal({
                           index={index}
                           onClick={() => {}}
                           onDelete={undefined} // Hide delete button in trash
-                          onRename={() => {}}
+                          onRename={(newName) => handleRenameProject(project.sessionId, newName)}
                         />
                         <div className="flex gap-2 mt-2">
                           <button
