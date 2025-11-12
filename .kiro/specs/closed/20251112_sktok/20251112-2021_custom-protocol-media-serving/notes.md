@@ -100,5 +100,18 @@ Phase 3のテストを実施します。
 **残課題**:
 - クリックカウントが2ずつ増える問題（別SPEC）
 
+### [2025-11-12 21:38] クリックカウント問題も解決
+
+**問題**:
+- 出力ディレクトリを変更するたびに、クリックカウントが2ずつ、3ずつと増えていく
+- 原因: `update_base_dir`で`SessionManager::new()`を呼ぶたびに、新しい`ClickDetector`が作られ、グローバルマウスフックが重複登録されていた
+
+**解決策**:
+- `ClickDetector`を`AppState`に移動（シングルトン化）
+- `SessionManager`は`Arc<ClickDetector>`を受け取るように変更
+- `update_base_dir`で`SessionManager`を再作成しても、同じ`ClickDetector`インスタンスを再利用
+
+**コミット**: `22cffd7` - fix(click-detector): prevent duplicate event listeners
+
 ---
 **Created**: 2025-11-12
