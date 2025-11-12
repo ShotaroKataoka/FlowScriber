@@ -150,7 +150,6 @@ export function SearchProjectsModal({
       console.log('Trash reloaded');
       await refresh();
       console.log('Projects refreshed');
-      setActiveTab('all'); // Switch to All Projects tab
     } catch (err) {
       console.error('Failed to restore:', err);
     }
