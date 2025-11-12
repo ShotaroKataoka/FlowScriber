@@ -77,16 +77,27 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
     setUndoSessionId(sessionId);
     setShowUndo(true);
 
-    // Auto-hide undo after 5 seconds and execute move_to_trash
-    setTimeout(async () => {
+    // Execute move_to_trash immediately
+    try {
+      await invoke('move_to_trash', { sessionId });
+      await loadTrashCount();
+    } catch (err) {
+      console.error('Failed to move to trash:', err);
+      // Revert UI on error
+      setDeletedProjects(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(sessionId);
+        return newSet;
+      });
+      setUndoSessionId(null);
+      setShowUndo(false);
+      return;
+    }
+
+    // Auto-hide undo after 5 seconds
+    setTimeout(() => {
       setUndoSessionId(current => {
         if (current === sessionId) {
-          // Execute move_to_trash
-          invoke('move_to_trash', { sessionId })
-            .then(() => loadTrashCount())
-            .catch(err => {
-              console.error('Failed to move to trash:', err);
-            });
           setShowUndo(false);
           return null;
         }
@@ -95,15 +106,25 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
     }, 5000);
   };
 
-  const handleUndo = () => {
-    if (undoSessionId) {
+  const handleUndo = async () => {
+    if (!undoSessionId) return;
+
+    const sessionId = undoSessionId;
+    setUndoSessionId(null);
+    setShowUndo(false);
+
+    // Restore from trash
+    try {
+      await invoke('restore_from_trash', { sessionId });
+      await loadTrashCount();
+      // Remove from deletedProjects to show in UI again
       setDeletedProjects(prev => {
         const newSet = new Set(prev);
-        newSet.delete(undoSessionId);
+        newSet.delete(sessionId);
         return newSet;
       });
-      setUndoSessionId(null);
-      setShowUndo(false);
+    } catch (err) {
+      console.error('Failed to restore:', err);
     }
   };
 

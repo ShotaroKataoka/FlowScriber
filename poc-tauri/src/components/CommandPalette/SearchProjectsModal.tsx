@@ -78,17 +78,27 @@ export function SearchProjectsModal({
     setUndoProjectId(sessionId);
     setShowUndo(true);
 
-    // Auto-hide undo after 5 seconds and execute move_to_trash
-    setTimeout(async () => {
-      // Check if this is still the current undo session
+    // Execute move_to_trash immediately
+    try {
+      await invoke('move_to_trash', { sessionId });
+      await loadTrash();
+    } catch (err) {
+      console.error('Failed to move to trash:', err);
+      // Revert UI on error
+      setDeletedProjects(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(sessionId);
+        return newSet;
+      });
+      setUndoProjectId(null);
+      setShowUndo(false);
+      return;
+    }
+
+    // Auto-hide undo after 5 seconds
+    setTimeout(() => {
       setUndoProjectId(current => {
         if (current === sessionId) {
-          // Execute move_to_trash
-          invoke('move_to_trash', { sessionId })
-            .then(() => loadTrash())
-            .catch(err => {
-              console.error('Failed to move to trash:', err);
-            });
           setShowUndo(false);
           return null;
         }
@@ -97,15 +107,25 @@ export function SearchProjectsModal({
     }, 5000);
   };
 
-  const handleUndo = () => {
-    if (undoProjectId) {
+  const handleUndo = async () => {
+    if (!undoProjectId) return;
+
+    const sessionId = undoProjectId;
+    setUndoProjectId(null);
+    setShowUndo(false);
+
+    // Restore from trash
+    try {
+      await invoke('restore_from_trash', { sessionId });
+      await loadTrash();
+      // Remove from deletedProjects to show in UI again
       setDeletedProjects(prev => {
         const newSet = new Set(prev);
-        newSet.delete(undoProjectId);
+        newSet.delete(sessionId);
         return newSet;
       });
-      setUndoProjectId(null);
-      setShowUndo(false);
+    } catch (err) {
+      console.error('Failed to restore:', err);
     }
   };
 

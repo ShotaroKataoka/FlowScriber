@@ -7,7 +7,9 @@ import {
   Play,
   Trash2,
   ArrowDown,
-  ArrowUp
+  ArrowUp,
+  ArrowLeft,
+  ArrowRight
 } from 'lucide-react';
 
 export type Screen = 'empty' | 'recording' | 'timeline';
@@ -30,6 +32,8 @@ export const createCommands = (
   onDeleteFrame: () => void,
   onNextFrame: () => void,
   onPrevFrame: () => void,
+  onRewind: () => void,
+  onForward: () => void,
   onOpenSettings: () => void,
   onSearchProjects: () => void
 ): CommandItem[] => [
@@ -116,5 +120,21 @@ export const createCommands = (
     shortcut: '↑',
     context: 'timeline',
     action: onPrevFrame,
+  },
+  {
+    id: 'rewind',
+    label: 'Rewind 0.1s',
+    icon: ArrowLeft,
+    shortcut: '←',
+    context: 'timeline',
+    action: onRewind,
+  },
+  {
+    id: 'forward',
+    label: 'Forward 0.1s',
+    icon: ArrowRight,
+    shortcut: '→',
+    context: 'timeline',
+    action: onForward,
   },
 ];

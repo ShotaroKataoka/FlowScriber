@@ -174,6 +174,37 @@ export default function TimelineCanvas({
           }
           break;
 
+        case 'c':
+        case 'C': // C: Capture frame
+          e.preventDefault();
+          if (commandCallbacks.onCaptureFrame) {
+            commandCallbacks.onCaptureFrame();
+          }
+          break;
+
+        case 'Delete':
+        case 'Backspace': // Delete: Remove closest frame
+          e.preventDefault();
+          if (selectedFrames.length > 0) {
+            // Find closest frame to current time
+            let closestFrame = selectedFrames[0];
+            let minDiff = Math.abs(closestFrame.timestamp - currentTime);
+            
+            for (const frame of selectedFrames) {
+              const diff = Math.abs(frame.timestamp - currentTime);
+              if (diff < minDiff) {
+                minDiff = diff;
+                closestFrame = frame;
+              }
+            }
+            
+            // Delete closest frame
+            if (commandCallbacks.onDeleteFrame) {
+              commandCallbacks.onDeleteFrame(closestFrame.id);
+            }
+          }
+          break;
+
         case 'ArrowUp': // ↑: Previous frame
           e.preventDefault();
           if (selectedFrames.length > 0) {

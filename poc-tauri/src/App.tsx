@@ -140,6 +140,10 @@ function App() {
     () => commandCallbacks.onNextFrame?.(),
     // onPrevFrame
     () => commandCallbacks.onPrevFrame?.(),
+    // onRewind
+    () => {}, // Implemented in TimelineCanvas
+    // onForward
+    () => {}, // Implemented in TimelineCanvas
     // onOpenSettings
     () => setShowSettings(true),
     // onSearchProjects

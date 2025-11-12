@@ -165,3 +165,42 @@ SearchProjectsModalにTrashタブを追加し、ゴミ箱機能の基本実装�
 - 動作確認
 - 必要に応じてUI/UXの改善
 - コミット
+
+### [2025-11-12 14:41] Undo機構の改善
+
+ゴミ箱への反映が遅い問題を修正した。
+
+**問題**:
+- 削除ボタンをクリックしてから5秒後に`move_to_trash`が実行されていた
+- Trashタブに反映されるまで5秒かかっていた
+
+**原因**:
+- Undoのタイムアウト内で`move_to_trash`を実行していた
+- ユーザーがUndoをクリックしない場合のみ実行される設計
+
+**解決策**:
+- `move_to_trash`を即座に実行
+- Undoがクリックされたら`restore_from_trash`を実行
+- エラー時はUIを元に戻す
+
+**変更内容**:
+```typescript
+// Before
+setTimeout(() => {
+  invoke('move_to_trash', { sessionId }); // 5秒後
+}, 5000);
+
+// After
+await invoke('move_to_trash', { sessionId }); // 即座に実行
+// Undoクリック時
+await invoke('restore_from_trash', { sessionId });
+```
+
+**メリット**:
+- ✅ 即座にゴミ箱に反映
+- ✅ Undoも正常に機能
+- ✅ エラーハンドリングが改善
+
+**次のステップ**:
+- 動作確認
+- 必要に応じてさらなる改善
