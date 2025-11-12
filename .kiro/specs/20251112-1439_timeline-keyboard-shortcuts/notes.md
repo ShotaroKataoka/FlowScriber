@@ -24,5 +24,27 @@
 
 次は実装フェーズに進む。
 
+### [2025-11-12 14:42] 実装完了
+Phase 1とPhase 2の実装を完了した。
+
+**変更内容**:
+1. `TimelineCanvas.tsx`: `C`キーと`Delete`キーのハンドラを追加
+   - `C`/`c`: `commandCallbacks.onCaptureFrame()`を呼び出し
+   - `Delete`/`Backspace`: 最も近いフレームを検索して`commandCallbacks.onDeleteFrame(closestFrame.id)`を呼び出し
+   
+2. `commands.ts`: `ArrowLeft`, `ArrowRight`アイコンをインポートし、`←`/`→`コマンドを追加
+   - `onRewind`, `onForward`パラメータを追加
+   - "Rewind 0.1s" / "Forward 0.1s" コマンドを追加
+
+3. `App.tsx`: `createCommands`呼び出しに空実装のコールバックを追加
+   - 実際の動作はTimelineCanvasで既に実装済み
+
+**実装のポイント**:
+- `Delete`と`Backspace`の両方に対応（macOSではBackspaceキーがDelete）
+- 大文字小文字両方に対応（`c`と`C`）
+- 既存のコールバック機構を活用してコードの重複を避けた
+
+次はテストフェーズ。
+
 ---
 **Created**: 2025-11-12
