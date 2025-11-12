@@ -2,26 +2,9 @@ use crate::core::{click_detector::ClickDetector, recorder::ScreenRecorder};
 use crate::models::session::{SessionId, SessionResult};
 use crate::models::edit::SessionEdits;
 use anyhow::Result;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::AppHandle;
-
-/// Get video duration in seconds using ffprobe
-fn get_video_duration(video_path: &Path) -> Result<f64> {
-    let output = Command::new("ffprobe")
-        .args([
-            "-v", "error",
-            "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
-            video_path.to_str().unwrap(),
-        ])
-        .output()?;
-
-    let duration_str = String::from_utf8(output.stdout)?;
-    let duration = duration_str.trim().parse::<f64>()?;
-    Ok(duration)
-}
 
 pub struct SessionManager {
     recorder: ScreenRecorder,
@@ -96,7 +79,7 @@ impl SessionManager {
             .ok_or_else(|| anyhow::anyhow!("No active session"))?;
 
         // Stop recording
-        let _recording_result = self.recorder.stop()?;
+        let recording_result = self.recorder.stop()?;
 
         // Stop click recording
         let mut clicks = self.click_detector.stop_recording()?;
@@ -107,10 +90,9 @@ impl SessionManager {
         let session_path = self.base_dir.join(&session_id.0);
         let video_path = session_path.join("recording.mp4");
 
-        // Get video duration and filter clicks
-        if let Ok(duration) = get_video_duration(&video_path) {
-            clicks.retain(|click| click.relative_time <= duration);
-        }
+        // Filter clicks by video duration
+        let video_duration_sec = recording_result.duration_ms as f64 / 1000.0;
+        clicks.retain(|click| click.relative_time <= video_duration_sec);
 
         // Save clicks to flowscriber subdirectory
         let flowscriber_dir = session_path.join("flowscriber");
