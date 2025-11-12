@@ -204,3 +204,25 @@ await invoke('restore_from_trash', { sessionId });
 **次のステップ**:
 - 動作確認
 - 必要に応じてさらなる改善
+
+### [2025-11-12 14:45] サムネイル表示問題の調査
+
+Trashタブでサムネイルが?（表示されない）問題を調査中。
+
+**問題**:
+- Trashタブ内のプロジェクトでサムネイルが表示されない
+
+**可能性**:
+1. `thumbnailPath`が空文字列
+2. パスの解決が正しくない
+3. サムネイルファイルが見つからない
+
+**調査のための変更**:
+- `loadTrash()`にログ追加
+- ProjectCardに`onError`ハンドラ追加
+- 空のthumbnailPathのチェック強化
+
+**次のステップ**:
+- コンソールログを確認
+- `thumbnailPath`の値を確認
+- 必要に応じて`find_first_thumbnail`を修正

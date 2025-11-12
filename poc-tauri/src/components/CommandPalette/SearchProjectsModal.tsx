@@ -132,6 +132,7 @@ export function SearchProjectsModal({
   const loadTrash = async () => {
     try {
       const result = await invoke('list_trash');
+      console.log('Trash items:', result);
       setTrashedProjects(result as any[]);
       setTrashCount((result as any[]).length);
     } catch (err) {

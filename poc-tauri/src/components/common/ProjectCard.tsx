@@ -86,11 +86,15 @@ export default function ProjectCard({
 
       {/* Thumbnail */}
       <div className="relative aspect-video overflow-hidden rounded-t-lg bg-white/5">
-        {project.thumbnailPath ? (
+        {project.thumbnailPath && project.thumbnailPath.length > 0 ? (
           <>
             <img
               src={convertFileSrc(project.thumbnailPath)}
               alt={project.name}
+              onError={(e) => {
+                console.error('Failed to load thumbnail:', project.thumbnailPath);
+                e.currentTarget.style.display = 'none';
+              }}
               className="
                 w-full h-full object-cover
                 transition-transform duration-300
