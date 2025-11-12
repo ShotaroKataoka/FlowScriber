@@ -148,8 +148,7 @@ export function SearchProjectsModal({
       console.log('Restore command successful');
       await loadTrash();
       console.log('Trash reloaded');
-      await refresh();
-      console.log('Projects refreshed');
+      // Don't call refresh here - it will be called when user switches to All Projects tab
     } catch (err) {
       console.error('Failed to restore:', err);
     }

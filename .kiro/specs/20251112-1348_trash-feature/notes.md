@@ -376,3 +376,31 @@ onClose={() => {
 **次のステップ**:
 - 動作確認
 - デバッグログの削除
+
+### [2025-11-12 15:22] Refresh戦略の変更
+
+All Projectsが更新されない問題の根本原因を分析し、解決策を変更した。
+
+**問題分析**:
+1. `refresh()`は呼ばれている（ログ確認済み）
+2. `loadProjects()`も実行されている
+3. しかし、SearchProjectsModalのUIが更新されない
+
+**根本原因**:
+- `useProjects`は初回のみ`loadProjects()`を実行（`useEffect([], [])`）
+- `refresh()`を呼んでも、`projects`のstateは更新されるが、SearchProjectsModalは再レンダリングされない
+- `useProjects`は同じインスタンスを返し続けるため
+
+**解決策**:
+- `handleRestore`から`refresh()`を削除
+- タブ切り替え時のみ`refresh()`を呼ぶ
+- ユーザーがAll Projectsタブに切り替えたときに、その時点で最新のプロジェクト一覧を取得
+
+**メリット**:
+- シンプルで確実
+- タブ切り替え時に必ず最新のデータを取得
+- 無駄な`refresh()`呼び出しを削減
+
+**次のステップ**:
+- 動作確認
+- デバッグログの削除
