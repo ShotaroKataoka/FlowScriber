@@ -230,10 +230,17 @@ pub async fn empty_trash(app: AppHandle) -> Result<(), String> {
 pub async fn rename_project(session_id: String, new_name: String, app: AppHandle) -> Result<(), String> {
     let base_path = get_base_path_from_store(&app);
     let session_path = base_path.join(&session_id);
-
-    if !session_path.exists() {
-        return Err(format!("Project not found: {}", session_id));
-    }
+    
+    // Check trash directory if not found in base path
+    let session_path = if session_path.exists() {
+        session_path
+    } else {
+        let trash_path = base_path.join("trash").join(&session_id);
+        if !trash_path.exists() {
+            return Err(format!("Project not found: {}", session_id));
+        }
+        trash_path
+    };
 
     let flowscriber_path = session_path.join("flowscriber");
     fs::create_dir_all(&flowscriber_path)

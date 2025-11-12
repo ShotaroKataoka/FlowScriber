@@ -230,15 +230,29 @@ export function SearchProjectsModal({
   };
 
   const handleRenameProject = async (sessionId: string, newName: string) => {
-    await renameProject(sessionId, newName);
-    
-    // Update local state immediately
-    setAllProjects(prev => 
-      prev.map(p => p.sessionId === sessionId ? { ...p, name: newName } : p)
-    );
-    setTrashedProjects(prev =>
-      prev.map(p => p.sessionId === sessionId ? { ...p, name: newName } : p)
-    );
+    try {
+      await renameProject(sessionId, newName);
+      
+      // Update local state immediately
+      setAllProjects(prev => 
+        prev.map(p => p.sessionId === sessionId ? { ...p, name: newName } : p)
+      );
+    } catch (err) {
+      console.error('Failed to rename project:', err);
+    }
+  };
+
+  const handleRenameTrashProject = async (sessionId: string, newName: string) => {
+    try {
+      await invoke('rename_project', { sessionId, newName });
+      
+      // Update local state immediately
+      setTrashedProjects(prev =>
+        prev.map(p => p.sessionId === sessionId ? { ...p, name: newName } : p)
+      );
+    } catch (err) {
+      console.error('Failed to rename trash project:', err);
+    }
   };
 
   const filteredProjects = allProjects.filter(p => !deletedProjects.has(p.sessionId));
@@ -422,7 +436,7 @@ export function SearchProjectsModal({
                           index={index}
                           onClick={() => {}}
                           onDelete={undefined} // Hide delete button in trash
-                          onRename={(newName) => handleRenameProject(project.sessionId, newName)}
+                          onRename={(newName) => handleRenameTrashProject(project.sessionId, newName)}
                         />
                         <div className="flex gap-2 mt-2">
                           <button
