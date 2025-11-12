@@ -6,6 +6,7 @@ import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useDebounce } from '../../hooks/useDebounce';
 import { invoke } from '@tauri-apps/api/core';
 import ProjectCard from '../common/ProjectCard';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface SearchProjectsModalProps {
   isOpen: boolean;
@@ -30,6 +31,17 @@ export function SearchProjectsModal({
   const [trashCount, setTrashCount] = useState(0);
   const [allProjects, setAllProjects] = useState<any[]>([]);
   const [isLoadingProjects, setIsLoadingProjects] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void;
+  }>({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: () => {},
+  });
   const searchInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -177,15 +189,21 @@ export function SearchProjectsModal({
   };
 
   const handleEmptyTrash = async () => {
-    if (!window.confirm(`Empty trash? All ${trashCount} items will be permanently deleted.`)) return;
-    
-    try {
-      await invoke('empty_trash');
-      await loadTrash();
-      await refresh();
-    } catch (err) {
-      console.error('Failed to empty trash:', err);
-    }
+    setConfirmDialog({
+      isOpen: true,
+      title: 'Empty Trash?',
+      message: `All ${trashCount} items will be permanently deleted. This cannot be undone.`,
+      onConfirm: async () => {
+        try {
+          await invoke('empty_trash');
+          await loadTrash();
+          await refresh();
+        } catch (err) {
+          console.error('Failed to empty trash:', err);
+        }
+        setConfirmDialog({ ...confirmDialog, isOpen: false });
+      },
+    });
   };
 
   // Load data when modal opens or tab switches
@@ -217,7 +235,19 @@ export function SearchProjectsModal({
   if (!isOpen) return null;
 
   return (
-    <AnimatePresence>
+    <>
+      <ConfirmDialog
+        isOpen={confirmDialog.isOpen}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        confirmText="Delete"
+        cancelText="Cancel"
+        onConfirm={confirmDialog.onConfirm}
+        onCancel={() => setConfirmDialog({ ...confirmDialog, isOpen: false })}
+        variant="danger"
+      />
+
+      <AnimatePresence>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-8">
         {/* Overlay */}
         <motion.div
@@ -392,9 +422,15 @@ export function SearchProjectsModal({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              if (window.confirm('Delete permanently? This cannot be undone.')) {
-                                handleDeletePermanently(project.sessionId);
-                              }
+                              setConfirmDialog({
+                                isOpen: true,
+                                title: 'Delete Permanently?',
+                                message: 'This project will be permanently deleted. This cannot be undone.',
+                                onConfirm: () => {
+                                  handleDeletePermanently(project.sessionId);
+                                  setConfirmDialog({ ...confirmDialog, isOpen: false });
+                                },
+                              });
                             }}
                             className="flex-1 px-4 py-2 bg-status-error/10 hover:bg-status-error/20 text-status-error rounded-lg transition-colors"
                           >
@@ -475,5 +511,6 @@ function EmptyState({ searchQuery }: { searchQuery: string }) {
         </ul>
       </div>
     </div>
+    </>
   );
 }
