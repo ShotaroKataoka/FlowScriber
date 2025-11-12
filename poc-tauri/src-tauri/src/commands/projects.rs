@@ -1,11 +1,10 @@
 use crate::models::click::ClickEvent;
 use crate::models::edit::SessionEdits;
-use crate::models::project::{Project, ProjectMetadata};
-use crate::AppState;
+use crate::models::project::{Project, ProjectMetadata, TrashMetadata, TrashedProject};
 use chrono::{DateTime, Utc};
 use std::fs;
 use std::path::PathBuf;
-use tauri::{command, AppHandle, Manager, State};
+use tauri::{command, AppHandle};
 use tauri_plugin_store::StoreExt;
 
 fn get_base_path_from_store(app: &AppHandle) -> PathBuf {
@@ -48,7 +47,8 @@ pub async fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
 
         if path.is_dir() {
             if let Some(dir_name) = path.file_name().and_then(|n| n.to_str()) {
-                if dir_name.starts_with("session_") {
+                // Exclude .trash directory
+                if dir_name.starts_with("session_") && dir_name != ".trash" {
                     match extract_project_info(&path) {
                         Ok(project) => projects.push(project),
                         Err(e) => eprintln!("Failed to extract project info for {}: {}", dir_name, e),
@@ -66,16 +66,162 @@ pub async fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
 
 #[command(rename_all = "camelCase")]
 pub async fn delete_project(session_id: String, app: AppHandle) -> Result<(), String> {
-    eprintln!("delete_project called with session_id: {}", session_id);
-    let base_path = get_base_path_from_store(&app);
-    let session_path = base_path.join(&session_id);
+    // Call move_to_trash instead of deleting permanently
+    move_to_trash(session_id, app).await
+}
 
-    if !session_path.exists() {
+#[command(rename_all = "camelCase")]
+pub async fn move_to_trash(session_id: String, app: AppHandle) -> Result<(), String> {
+    let base_path = get_base_path_from_store(&app);
+    let source_path = base_path.join(&session_id);
+    let trash_path = base_path.join(".trash");
+    let dest_path = trash_path.join(&session_id);
+
+    // Create .trash directory if it doesn't exist
+    if !trash_path.exists() {
+        fs::create_dir(&trash_path)
+            .map_err(|e| format!("Failed to create trash directory: {}", e))?;
+    }
+
+    // Check if project exists
+    if !source_path.exists() {
         return Err(format!("Project not found: {}", session_id));
     }
 
-    fs::remove_dir_all(&session_path)
-        .map_err(|e| format!("Failed to delete project: {}", e))?;
+    // Check if project already exists in trash
+    if dest_path.exists() {
+        return Err(format!("Project already exists in trash: {}", session_id));
+    }
+
+    // Move project to trash
+    fs::rename(&source_path, &dest_path)
+        .map_err(|e| format!("Failed to move to trash: {}", e))?;
+
+    // Create metadata
+    let metadata = TrashMetadata {
+        deleted_at: Utc::now().to_rfc3339(),
+        deleted_from: "unknown".to_string(),
+        original_path: session_id.clone(),
+    };
+
+    let flowscriber_path = dest_path.join("flowscriber");
+    fs::create_dir_all(&flowscriber_path)
+        .map_err(|e| format!("Failed to create flowscriber directory: {}", e))?;
+
+    let metadata_path = flowscriber_path.join(".trash_metadata.json");
+    let json = serde_json::to_string_pretty(&metadata)
+        .map_err(|e| format!("Failed to serialize metadata: {}", e))?;
+    
+    fs::write(&metadata_path, json)
+        .map_err(|e| format!("Failed to write metadata: {}", e))?;
+
+    Ok(())
+}
+
+#[command(rename_all = "camelCase")]
+pub async fn restore_from_trash(session_id: String, app: AppHandle) -> Result<(), String> {
+    let base_path = get_base_path_from_store(&app);
+    let trash_path = base_path.join(".trash");
+    let source_path = trash_path.join(&session_id);
+    let dest_path = base_path.join(&session_id);
+
+    // Check if project exists in trash
+    if !source_path.exists() {
+        return Err(format!("Project not found in trash: {}", session_id));
+    }
+
+    // Check if project already exists at destination
+    if dest_path.exists() {
+        return Err(format!("Project already exists: {}", session_id));
+    }
+
+    // Restore project
+    fs::rename(&source_path, &dest_path)
+        .map_err(|e| format!("Failed to restore from trash: {}", e))?;
+
+    // Delete metadata
+    let metadata_path = dest_path.join("flowscriber").join(".trash_metadata.json");
+    if metadata_path.exists() {
+        fs::remove_file(&metadata_path).ok();
+    }
+
+    Ok(())
+}
+
+#[command(rename_all = "camelCase")]
+pub async fn delete_permanently(session_id: String, app: AppHandle) -> Result<(), String> {
+    let base_path = get_base_path_from_store(&app);
+    let trash_path = base_path.join(".trash");
+    let project_path = trash_path.join(&session_id);
+
+    // Check if project exists in trash
+    if !project_path.exists() {
+        return Err(format!("Project not found in trash: {}", session_id));
+    }
+
+    // Delete permanently
+    fs::remove_dir_all(&project_path)
+        .map_err(|e| format!("Failed to delete permanently: {}", e))?;
+
+    Ok(())
+}
+
+#[command]
+pub async fn list_trash(app: AppHandle) -> Result<Vec<TrashedProject>, String> {
+    let base_path = get_base_path_from_store(&app);
+    let trash_path = base_path.join(".trash");
+
+    if !trash_path.exists() {
+        return Ok(Vec::new());
+    }
+
+    let mut projects = Vec::new();
+    let entries = fs::read_dir(&trash_path)
+        .map_err(|e| format!("Failed to read trash directory: {}", e))?;
+
+    for entry in entries {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+
+        if path.is_dir() {
+            if let Some(dir_name) = path.file_name().and_then(|n| n.to_str()) {
+                if dir_name.starts_with("session_") {
+                    match extract_trashed_project_info(&path) {
+                        Ok(project) => projects.push(project),
+                        Err(e) => eprintln!("Failed to extract trashed project info: {}", e),
+                    }
+                }
+            }
+        }
+    }
+
+    // Sort by deleted_at descending
+    projects.sort_by(|a, b| b.deleted_at.cmp(&a.deleted_at));
+
+    Ok(projects)
+}
+
+#[command]
+pub async fn empty_trash(app: AppHandle) -> Result<(), String> {
+    let base_path = get_base_path_from_store(&app);
+    let trash_path = base_path.join(".trash");
+
+    if !trash_path.exists() {
+        return Ok(());
+    }
+
+    let entries = fs::read_dir(&trash_path)
+        .map_err(|e| format!("Failed to read trash directory: {}", e))?;
+
+    for entry in entries {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+
+        if path.is_dir() {
+            fs::remove_dir_all(&path)
+                .map_err(|e| format!("Failed to delete project: {}", e))?;
+        }
+    }
 
     Ok(())
 }
@@ -251,4 +397,46 @@ fn get_session_stats(session_path: &PathBuf) -> Result<(usize, f64), String> {
             Ok((0, 0.0))
         }
     }
+}
+
+fn extract_trashed_project_info(session_path: &PathBuf) -> Result<TrashedProject, String> {
+    let session_id = session_path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("Invalid session directory name")?
+        .to_string();
+
+    // Load name
+    let name = load_project_name(session_path, &session_id);
+
+    // Load metadata
+    let metadata_path = session_path.join("flowscriber").join(".trash_metadata.json");
+    let deleted_at = if metadata_path.exists() {
+        let content = fs::read_to_string(&metadata_path)
+            .map_err(|e| format!("Failed to read metadata: {}", e))?;
+        let metadata: TrashMetadata = serde_json::from_str(&content)
+            .map_err(|e| format!("Failed to parse metadata: {}", e))?;
+        metadata.deleted_at
+    } else {
+        // Fallback to directory modified time
+        let metadata = fs::metadata(session_path)
+            .map_err(|e| format!("Failed to get metadata: {}", e))?;
+        let modified: DateTime<Utc> = metadata.modified()
+            .map_err(|e| format!("Failed to get modified time: {}", e))?
+            .into();
+        modified.to_rfc3339()
+    };
+
+    // Get thumbnail, frame count, duration
+    let thumbnail_path = find_first_thumbnail(session_path).unwrap_or_default();
+    let (frame_count, duration) = get_session_stats(session_path).unwrap_or((0, 0.0));
+
+    Ok(TrashedProject {
+        session_id,
+        name,
+        deleted_at,
+        thumbnail_path,
+        frame_count,
+        duration,
+    })
 }

@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ChevronLeft, X } from 'lucide-react';
+import { Search, ChevronLeft, X, Trash2 } from 'lucide-react';
 import { useProjects } from '../../hooks/useProjects';
 import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useDebounce } from '../../hooks/useDebounce';
+import { invoke } from '@tauri-apps/api/core';
+import type { TrashedProject } from '../../types/project';
 import ProjectCard from '../common/ProjectCard';
 
 interface SearchProjectsModalProps {
@@ -11,6 +13,7 @@ interface SearchProjectsModalProps {
   onClose: () => void;
   onProjectSelect: (sessionId: string) => void;
   onBack?: () => void;
+  initialTab?: 'all' | 'trash';
 }
 
 export function SearchProjectsModal({
@@ -18,6 +21,7 @@ export function SearchProjectsModal({
   onClose,
   onProjectSelect,
   onBack,
+  initialTab = 'all',
 }: SearchProjectsModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 150);

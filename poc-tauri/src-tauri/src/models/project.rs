@@ -15,3 +15,22 @@ pub struct Project {
 pub struct ProjectMetadata {
     pub name: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrashMetadata {
+    pub deleted_at: String,
+    pub deleted_from: String,
+    pub original_path: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TrashedProject {
+    pub session_id: String,
+    pub name: String,
+    pub deleted_at: String,
+    pub thumbnail_path: String,
+    pub frame_count: usize,
+    pub duration: f64,
+}
