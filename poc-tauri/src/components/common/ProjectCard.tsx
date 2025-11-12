@@ -12,7 +12,7 @@ interface ProjectCardProps {
   project: Project;
   index: number;
   onClick: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
   onRename: (newName: string) => void;
   isSelected?: boolean;
   highlightText?: string;
@@ -67,22 +67,24 @@ export default function ProjectCard({
       onClick={onClick}
     >
       {/* Delete button */}
-      <button
-        className="
-          absolute top-2 right-2 z-20
-          opacity-0 group-hover:opacity-100
-          transition-opacity duration-200
-          bg-status-error/90 hover:bg-status-error
-          text-white rounded-lg p-2
-          backdrop-blur-sm
-        "
-        onClick={(e) => {
-          e.stopPropagation();
-          onDelete();
-        }}
-      >
-        <Trash2 className="w-4 h-4" />
-      </button>
+      {onDelete && (
+        <button
+          className="
+            absolute top-2 right-2 z-20
+            opacity-0 group-hover:opacity-100
+            transition-opacity duration-200
+            bg-status-error/90 hover:bg-status-error
+            text-white rounded-lg p-2
+            backdrop-blur-sm
+          "
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      )}
 
       {/* Thumbnail */}
       <div className="relative aspect-video overflow-hidden rounded-t-lg bg-white/5">

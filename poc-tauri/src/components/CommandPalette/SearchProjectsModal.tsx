@@ -378,18 +378,29 @@ export function SearchProjectsModal({
                           project={project}
                           index={index}
                           onClick={() => {}}
-                          onDelete={() => handleDeletePermanently(project.sessionId)}
+                          onDelete={undefined} // Hide delete button in trash
                           onRename={() => {}}
                         />
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleRestore(project.sessionId);
-                          }}
-                          className="w-full mt-2 px-4 py-2 bg-status-success/10 hover:bg-status-success/20 text-status-success rounded-lg transition-colors"
-                        >
-                          Restore
-                        </button>
+                        <div className="flex gap-2 mt-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRestore(project.sessionId);
+                            }}
+                            className="flex-1 px-4 py-2 bg-status-success/10 hover:bg-status-success/20 text-status-success rounded-lg transition-colors"
+                          >
+                            Restore
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeletePermanently(project.sessionId);
+                            }}
+                            className="flex-1 px-4 py-2 bg-status-error/10 hover:bg-status-error/20 text-status-error rounded-lg transition-colors"
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
