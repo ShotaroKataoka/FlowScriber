@@ -44,11 +44,6 @@ export default function RecordingScreen({ onStop, clickCount }: RecordingScreenP
 
   return (
     <div className="h-screen flex items-center justify-center relative">
-      {/* Subtle background hint */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-5">
-        <div className="text-9xl">🎬</div>
-      </div>
-
       {/* Floating recording card */}
       <Card className="w-96 p-8 text-center animate-scale-in">
         {/* Recording indicator */}
