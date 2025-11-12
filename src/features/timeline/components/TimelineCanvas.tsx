@@ -779,9 +779,8 @@ export default function TimelineCanvas({
                   border border-white/20 hover:border-accent/50
                   rounded-full
                   flex items-center justify-center
-                  transition-all duration-[var(--duration-normal)]
+                  transition-all duration-150
                   hover:scale-110 active:scale-95
-                  hover:shadow-[0_0_24px_rgba(255,153,0,0.4)]
                   will-change-transform
                 "
               >
@@ -790,15 +789,6 @@ export default function TimelineCanvas({
                 ) : (
                   <Play className="w-5 h-5 ml-0.5 text-white transition-transform group-hover:scale-110" />
                 )}
-                
-                {/* Glow ring on hover */}
-                <div className="
-                  absolute inset-0 rounded-full
-                  bg-gradient-to-r from-accent/20 to-accent/0
-                  opacity-0 group-hover:opacity-100
-                  transition-opacity duration-[var(--duration-normal)]
-                  animate-spin-slow
-                " />
               </button>
               
               {/* Playback Speed */}
@@ -814,18 +804,15 @@ export default function TimelineCanvas({
                     }}
                     className={`
                       relative px-3 py-1.5 rounded-lg
-                      transition-all duration-150 ease-[cubic-bezier(0.16,1,0.3,1)]
+                      transition-all duration-150
                       hover:scale-110 active:scale-95
                       ${playbackSpeed === speed
-                        ? 'bg-accent text-white shadow-[0_0_20px_rgba(255,153,0,0.4)]'
-                        : 'bg-white/10 hover:bg-white/20 text-text-secondary'
+                        ? 'bg-white/20 border border-white/30 text-white'
+                        : 'bg-white/10 hover:bg-white/15 text-text-secondary'
                       }
                     `}
                   >
                     <span className="text-sm font-medium">{speed}x</span>
-                    {playbackSpeed === speed && (
-                      <span className="absolute inset-0 bg-accent/20 rounded-lg animate-pulse" />
-                    )}
                   </button>
                 ))}
               </div>
@@ -839,33 +826,23 @@ export default function TimelineCanvas({
                 relative
                 flex items-center gap-2.5
                 px-5 py-2.5
-                bg-gradient-to-r from-accent via-accent-hover to-accent
-                hover:from-accent-hover hover:via-accent hover:to-accent-hover
-                text-gray-900 font-semibold
+                bg-white/10 hover:bg-white/15
+                border border-white/20 hover:border-white/30
+                text-white font-semibold
                 rounded-xl
-                border border-accent/20
-                shadow-[0_4px_16px_rgba(255,153,0,0.3)]
-                hover:shadow-[0_8px_24px_rgba(255,153,0,0.5)]
-                transition-all duration-[var(--duration-normal)]
-                hover:-translate-y-1
-                active:translate-y-0
+                shadow-sm hover:shadow-md
+                transition-all duration-150
+                hover:scale-105
+                active:scale-95
                 will-change-transform
               "
             >
               <Plus className="
                 w-4 h-4
-                transition-transform duration-[var(--duration-normal)]
+                transition-transform duration-150
                 group-hover:rotate-90
               " />
               <span className="text-sm">Add Frame</span>
-              
-              {/* Pulse effect */}
-              <div className="
-                absolute inset-0 rounded-xl
-                bg-white/20
-                animate-pulse
-                opacity-0 group-hover:opacity-100
-              " />
             </button>
           </div>
         </Card>
@@ -886,12 +863,11 @@ export default function TimelineCanvas({
               {/* Frame count badge */}
               <div className="
                 px-3 py-1
-                bg-accent/20
-                border border-accent/30
+                bg-white/10
+                border border-white/20
                 rounded-full
-                text-sm font-medium text-accent
-                shadow-[0_0_12px_rgba(255,153,0,0.2)]
-                transition-all duration-[var(--duration-fast)]
+                text-sm font-medium text-text-secondary
+                transition-all duration-150
               ">
                 {selectedFrames.length}
               </div>
@@ -969,9 +945,9 @@ export default function TimelineCanvas({
                     frame.id === lastCapturedId
                       ? 'bg-status-success/20 border-2 border-status-success shadow-[0_0_30px_rgba(0,217,163,0.4)] scale-105'
                       : isClosest 
-                        ? 'bg-accent/20 border-2 border-accent shadow-[0_0_20px_rgba(255,153,0,0.3)]' 
+                        ? 'bg-accent/20 border-2 border-accent shadow-[0_0_12px_rgba(255,153,0,0.2)]' 
                         : frame.originalTimestamp !== undefined
-                          ? 'bg-white/5 border-2 border-accent'
+                          ? 'bg-white/5 border-2 border-white/40'
                           : 'bg-white/5 hover:bg-white/10 border-2 border-transparent hover:border-white/20'
                   }`}
                   style={{ animationDelay: `${index * 50}ms` }}
@@ -1012,9 +988,9 @@ export default function TimelineCanvas({
                     rounded-lg
                     flex items-center justify-center
                     opacity-0 group-hover:opacity-100
-                    transition-all duration-[var(--duration-fast)]
+                    transition-all duration-150
                     hover:scale-110 active:scale-95
-                    hover:shadow-[0_0_16px_rgba(255,87,87,0.5)]
+                    hover:shadow-[0_0_12px_rgba(255,87,87,0.4)]
                     will-change-transform
                   "
                   title="削除"
@@ -1042,9 +1018,8 @@ export default function TimelineCanvas({
                       border border-white/20 hover:border-accent/50
                       rounded-lg
                       flex items-center justify-center
-                      transition-all duration-[var(--duration-fast)]
+                      transition-all duration-150
                       hover:scale-110 active:scale-95
-                      hover:shadow-[0_0_12px_rgba(255,153,0,0.3)]
                       will-change-transform
                     "
                     title="0.1秒戻す"
@@ -1066,9 +1041,8 @@ export default function TimelineCanvas({
                       border border-white/20 hover:border-accent/50
                       rounded-lg
                       flex items-center justify-center
-                      transition-all duration-[var(--duration-fast)]
+                      transition-all duration-150
                       hover:scale-110 active:scale-95
-                      hover:shadow-[0_0_12px_rgba(255,153,0,0.3)]
                       will-change-transform
                     "
                     title="0.1秒進める"
@@ -1105,10 +1079,10 @@ export default function TimelineCanvas({
                       group/cancel
                       w-8 h-8 rounded-lg
                       flex items-center justify-center
-                      transition-all duration-[var(--duration-fast)]
+                      transition-all duration-150
                       will-change-transform
                       ${frame.originalTimestamp !== undefined
-                        ? 'bg-white/10 hover:bg-status-error/20 backdrop-blur-md border border-white/20 hover:border-status-error/50 hover:scale-110 active:scale-95 opacity-100 hover:shadow-[0_0_12px_rgba(255,87,87,0.3)]'
+                        ? 'bg-white/10 hover:bg-status-error/20 backdrop-blur-md border border-white/20 hover:border-status-error hover:scale-110 active:scale-95 opacity-100'
                         : 'opacity-0 pointer-events-none'
                       }
                     `}
@@ -1129,16 +1103,16 @@ export default function TimelineCanvas({
                       group/apply
                       w-8 h-8 rounded-lg
                       flex items-center justify-center
-                      transition-all duration-[var(--duration-fast)]
+                      transition-all duration-150
                       will-change-transform
                       ${frame.originalTimestamp !== undefined
-                        ? 'bg-status-success/20 hover:bg-status-success/30 backdrop-blur-md border border-status-success/40 hover:border-status-success hover:scale-110 active:scale-95 opacity-100 hover:shadow-[0_0_16px_rgba(0,217,163,0.4)]'
+                        ? 'bg-white/10 hover:bg-status-success/20 backdrop-blur-md border border-white/20 hover:border-status-success hover:scale-110 active:scale-95 opacity-100'
                         : 'opacity-0 pointer-events-none'
                       }
                     `}
                     title="確定"
                   >
-                    <Check className="w-4 h-4 text-status-success group-hover/apply:scale-110 transition-transform" strokeWidth={2.5} />
+                    <Check className="w-4 h-4 text-white group-hover/apply:text-status-success group-hover/apply:scale-110 transition-all" strokeWidth={2.5} />
                   </button>
                 </div>
               </div>
@@ -1159,15 +1133,15 @@ export default function TimelineCanvas({
                 px-6 py-4
                 rounded-xl
                 font-bold text-base
-                transition-all duration-[var(--duration-normal)]
+                transition-all duration-150
                 will-change-transform
                 overflow-hidden
                 ${exportState === 'idle' 
-                  ? 'bg-gradient-to-r from-accent via-accent-hover to-accent hover:from-accent-hover hover:via-accent hover:to-accent-hover text-gray-900 shadow-[0_8px_32px_rgba(255,153,0,0.4)] hover:shadow-[0_12px_40px_rgba(255,153,0,0.6)] hover:-translate-y-1 active:translate-y-0'
+                  ? 'bg-accent hover:bg-accent-hover text-gray-900 border border-accent/20 shadow-[0_4px_16px_rgba(255,153,0,0.3)] hover:shadow-[0_6px_20px_rgba(255,153,0,0.4)] hover:-translate-y-1 active:translate-y-0'
                   : exportState === 'exporting'
                   ? 'bg-accent/50 text-gray-900 cursor-wait'
                   : exportState === 'success'
-                  ? 'bg-gradient-to-r from-status-success to-status-success/80 text-gray-900 shadow-[0_8px_32px_rgba(0,217,163,0.5)]'
+                  ? 'bg-status-success text-gray-900 shadow-[0_4px_16px_rgba(0,217,163,0.4)]'
                   : 'bg-status-error text-white'
                 }
                 disabled:opacity-50 disabled:cursor-not-allowed
@@ -1203,7 +1177,7 @@ export default function TimelineCanvas({
                   <>
                     <Download className="
                       w-5 h-5
-                      transition-transform duration-[var(--duration-normal)]
+                      transition-transform duration-150
                       group-hover:translate-y-1
                     " />
                     <span>Export to PowerPoint</span>
