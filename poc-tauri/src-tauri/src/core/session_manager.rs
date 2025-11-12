@@ -19,6 +19,9 @@ impl SessionManager {
         let mut click_detector = ClickDetector::new();
         click_detector.set_app_handle(app_handle);
         
+        // Start global mouse hook once
+        let _ = click_detector.start_global_hook();
+        
         Self {
             recorder: ScreenRecorder::new(base_dir.clone()),
             click_detector,
@@ -60,8 +63,8 @@ impl SessionManager {
         // Start recording with settings
         self.recorder.start_with_settings(frame_rate, quality)?;
 
-        // Start click detection with start time
-        self.click_detector.start_with_time(start_time)?;
+        // Start click recording
+        self.click_detector.start_recording(start_time);
 
         // TODO: Start audio recording (tauri-plugin)
 
@@ -78,8 +81,8 @@ impl SessionManager {
         // Stop recording
         let recording_result = self.recorder.stop()?;
 
-        // Stop click detection
-        let clicks = self.click_detector.stop()?;
+        // Stop click recording
+        let clicks = self.click_detector.stop_recording()?;
 
         // TODO: Stop audio recording
 

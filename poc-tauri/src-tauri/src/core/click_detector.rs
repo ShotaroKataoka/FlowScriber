@@ -8,18 +8,20 @@ use tauri::{AppHandle, Emitter};
 
 pub struct ClickDetector {
     clicks: Arc<Mutex<Vec<ClickEvent>>>,
-    is_detecting: Arc<Mutex<bool>>,
+    is_recording: Arc<Mutex<bool>>,
     recording_start_time: Arc<Mutex<Option<f64>>>,
     app_handle: Option<AppHandle>,
+    hook_started: Arc<Mutex<bool>>,
 }
 
 impl ClickDetector {
     pub fn new() -> Self {
         Self {
             clicks: Arc::new(Mutex::new(Vec::new())),
-            is_detecting: Arc::new(Mutex::new(false)),
+            is_recording: Arc::new(Mutex::new(false)),
             recording_start_time: Arc::new(Mutex::new(None)),
             app_handle: None,
+            hook_started: Arc::new(Mutex::new(false)),
         }
     }
 
@@ -27,40 +29,39 @@ impl ClickDetector {
         self.app_handle = Some(handle);
     }
 
-    pub fn start(&self) -> Result<()> {
-        self.start_with_time(0.0)
+    pub fn get_click_count(&self) -> usize {
+        self.clicks.lock().unwrap().len()
     }
 
-    pub fn start_with_time(&self, start_time: f64) -> Result<()> {
-        let mut is_detecting = self.is_detecting.lock().unwrap();
-        if *is_detecting {
-            return Err(anyhow::anyhow!("Already detecting"));
+    /// Start global mouse hook (called once at app startup)
+    pub fn start_global_hook(&self) -> Result<()> {
+        let mut hook_started = self.hook_started.lock().unwrap();
+        if *hook_started {
+            return Ok(()); // Already started
         }
-        *is_detecting = true;
-
-        *self.recording_start_time.lock().unwrap() = Some(start_time);
-        self.clicks.lock().unwrap().clear();
+        *hook_started = true;
+        drop(hook_started);
 
         let clicks = Arc::clone(&self.clicks);
-        let is_detecting_clone = Arc::clone(&self.is_detecting);
+        let is_recording = Arc::clone(&self.is_recording);
         let recording_start_time = Arc::clone(&self.recording_start_time);
         let app_handle = self.app_handle.clone();
 
         std::thread::spawn(move || {
-            let mouse = Mouse::new();
+            let manager = Mouse::new();
             
             let clicks_inner = Arc::clone(&clicks);
-            let is_detecting_inner = Arc::clone(&is_detecting_clone);
+            let is_recording_inner = Arc::clone(&is_recording);
             let recording_start_time_inner = Arc::clone(&recording_start_time);
             let app_handle_inner = app_handle.clone();
             
-            let callback = Box::new(move |event: &MouseEvent| {
-                if !*is_detecting_inner.lock().unwrap() {
+            let handler = move |event: MouseEvent| {
+                // Only process if recording
+                if !*is_recording_inner.lock().unwrap() {
                     return;
                 }
 
-                if let MouseEvent::Press(_button) = event {
-                    // Get current mouse position
+                if let MouseEvent::Press(MouseButton::Left) = event {
                     let mouse_temp = Mouse::new();
                     let position = match mouse_temp.get_position() {
                         Ok(pos) => pos,
@@ -92,37 +93,25 @@ impl ClickDetector {
                         }));
                     }
                 }
-            });
+            };
 
-            let mut mouse_mut = mouse;
-            if let Err(e) = mouse_mut.hook(callback) {
-                eprintln!("Error hooking mouse events: {:?}", e);
-                return;
-            }
-
-            // Keep thread alive while detecting
-            while *is_detecting_clone.lock().unwrap() {
-                std::thread::sleep(std::time::Duration::from_millis(100));
-            }
-
-            let _ = mouse_mut.unhook_all();
+            let _ = manager.hook(Box::new(handler));
         });
 
         Ok(())
     }
 
-    pub fn stop(&self) -> Result<Vec<ClickEvent>> {
-        let mut is_detecting = self.is_detecting.lock().unwrap();
-        if !*is_detecting {
-            return Err(anyhow::anyhow!("Not detecting"));
-        }
-        *is_detecting = false;
-
-        let clicks = self.clicks.lock().unwrap().clone();
-        Ok(clicks)
+    /// Start recording (called when recording starts)
+    pub fn start_recording(&self, start_time: f64) {
+        *self.is_recording.lock().unwrap() = true;
+        *self.recording_start_time.lock().unwrap() = Some(start_time);
+        self.clicks.lock().unwrap().clear();
     }
 
-    pub fn get_click_count(&self) -> usize {
-        self.clicks.lock().unwrap().len()
+    /// Stop recording and return clicks (called when recording stops)
+    pub fn stop_recording(&self) -> Result<Vec<ClickEvent>> {
+        *self.is_recording.lock().unwrap() = false;
+        let clicks = self.clicks.lock().unwrap().clone();
+        Ok(clicks)
     }
 }

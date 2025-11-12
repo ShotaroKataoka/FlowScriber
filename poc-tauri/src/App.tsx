@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
+import { listen } from '@tauri-apps/api/event';
 import Background from './components/common/Background';
 import EmptyState from './components/pages/EmptyState';
 import RecordingScreen from './components/pages/RecordingScreen';
@@ -21,6 +22,22 @@ function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showSearchProjects, setShowSearchProjects] = useState(false);
   const [onSettingsSaved, setOnSettingsSaved] = useState<(() => void) | null>(null);
+  const [clickCount, setClickCount] = useState(0);
+  
+  // Global click event listener (registered once)
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+
+    listen<{ click_count: number }>('click-detected', (event) => {
+      setClickCount(event.payload.click_count);
+    }).then((fn) => {
+      unlisten = fn;
+    });
+
+    return () => {
+      unlisten?.();
+    };
+  }, []);
   
   // Stable callback to prevent infinite loop
   const handleRefreshProjects = useCallback((refresh: () => Promise<void>) => {
@@ -140,7 +157,7 @@ function App() {
           />
         );
       case 'recording':
-        return <RecordingScreen onStop={handleRecordingStop} />;
+        return <RecordingScreen onStop={handleRecordingStop} clickCount={clickCount} />;
       case 'timeline':
         return <TimelineCanvas 
           sessionId={sessionId} 
