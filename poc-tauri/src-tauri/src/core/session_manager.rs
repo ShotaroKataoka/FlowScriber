@@ -3,25 +3,20 @@ use crate::models::session::{SessionId, SessionResult};
 use crate::models::edit::SessionEdits;
 use anyhow::Result;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::AppHandle;
 
 pub struct SessionManager {
     recorder: ScreenRecorder,
-    click_detector: ClickDetector,
+    click_detector: Arc<ClickDetector>,
     current_session: Option<SessionId>,
     base_dir: PathBuf,
     recording_start_time: Option<f64>,
 }
 
 impl SessionManager {
-    pub fn new(base_dir: PathBuf, app_handle: AppHandle) -> Self {
-        let mut click_detector = ClickDetector::new();
-        click_detector.set_app_handle(app_handle);
-        
-        // Start global mouse hook once
-        let _ = click_detector.start_global_hook();
-        
+    pub fn new(base_dir: PathBuf, _app_handle: AppHandle, click_detector: Arc<ClickDetector>) -> Self {
         Self {
             recorder: ScreenRecorder::new(base_dir.clone()),
             click_detector,

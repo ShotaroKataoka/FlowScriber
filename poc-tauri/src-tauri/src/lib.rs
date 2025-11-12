@@ -1,5 +1,5 @@
 use std::path::PathBuf;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use tauri::Manager;
 use std::io::{Read, Seek, SeekFrom};
 
@@ -12,6 +12,7 @@ use core::session_manager::SessionManager;
 pub struct AppState {
     pub session_manager: Mutex<SessionManager>,
     pub base_dir: Mutex<PathBuf>,
+    pub click_detector: Arc<core::click_detector::ClickDetector>,
 }
 
 fn handle_media_protocol(
@@ -187,9 +188,21 @@ pub fn run() {
             
             let app_handle = app.handle().clone();
             
+            // Initialize ClickDetector once
+            let mut click_detector = core::click_detector::ClickDetector::new();
+            click_detector.set_app_handle(app_handle.clone());
+            click_detector.start_global_hook()
+                .map_err(|e| format!("Failed to start click detector: {}", e))?;
+            let click_detector = Arc::new(click_detector);
+            
             app.manage(AppState {
-                session_manager: Mutex::new(SessionManager::new(output_dir.clone(), app_handle)),
+                session_manager: Mutex::new(SessionManager::new(
+                    output_dir.clone(),
+                    app_handle,
+                    Arc::clone(&click_detector),
+                )),
                 base_dir: Mutex::new(output_dir),
+                click_detector,
             });
             
             Ok(())

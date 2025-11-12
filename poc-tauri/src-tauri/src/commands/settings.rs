@@ -22,9 +22,13 @@ pub async fn update_base_dir(
     // Update base_dir
     *state.base_dir.lock().unwrap() = path.clone();
     
-    // Update SessionManager
+    // Update SessionManager (reuse existing ClickDetector)
     *state.session_manager.lock().unwrap() = 
-        crate::core::session_manager::SessionManager::new(path, app_handle);
+        crate::core::session_manager::SessionManager::new(
+            path,
+            app_handle,
+            state.click_detector.clone(),
+        );
     
     Ok(())
 }
