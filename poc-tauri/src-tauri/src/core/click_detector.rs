@@ -106,9 +106,15 @@ impl ClickDetector {
                 return;
             }
             println!("[ClickDetector] Mouse hook registered");
+            println!("[ClickDetector] After hook() call - checking if this prints");
 
             // Keep thread alive while detecting
-            while *is_detecting_clone.lock().unwrap() {
+            loop {
+                let detecting = *is_detecting_clone.lock().unwrap();
+                if !detecting {
+                    println!("[ClickDetector] is_detecting=false, breaking loop");
+                    break;
+                }
                 std::thread::sleep(std::time::Duration::from_millis(100));
             }
 
