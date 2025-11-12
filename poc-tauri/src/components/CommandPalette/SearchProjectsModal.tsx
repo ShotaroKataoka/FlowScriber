@@ -394,7 +394,9 @@ export function SearchProjectsModal({
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              handleDeletePermanently(project.sessionId);
+                              if (window.confirm('Delete permanently? This cannot be undone.')) {
+                                handleDeletePermanently(project.sessionId);
+                              }
                             }}
                             className="flex-1 px-4 py-2 bg-status-error/10 hover:bg-status-error/20 text-status-error rounded-lg transition-colors"
                           >
