@@ -254,3 +254,32 @@ Trashタブでサムネイルが?（表示されない）問題を調査中。
 **次のステップ**:
 - アプリを再起動して動作確認
 - サムネイルが正しく表示されることを確認
+
+### [2025-11-12 14:52] Restore機能の修正
+
+Restoreボタンが正しく動作していなかった問題を修正した。
+
+**問題**:
+- Restoreボタンをクリックしても、All Projectsタブに復元されたプロジェクトが表示されない
+
+**原因**:
+- `handleRestore`が`loadTrash()`のみを呼んでいた
+- All Projectsタブの更新（`refresh()`）が呼ばれていなかった
+
+**解決策**:
+- `useProjects`から`refresh`を取得
+- `handleRestore`で`refresh()`を呼ぶ
+- `handleDeletePermanently`と`handleEmptyTrash`でも`refresh()`を呼ぶ
+
+**変更内容**:
+```typescript
+const handleRestore = async (sessionId: string) => {
+  await invoke('restore_from_trash', { sessionId });
+  await loadTrash();      // Trashタブを更新
+  await refresh();        // All Projectsタブを更新
+};
+```
+
+**次のステップ**:
+- 動作確認
+- 復元後、All Projectsタブに表示されることを確認

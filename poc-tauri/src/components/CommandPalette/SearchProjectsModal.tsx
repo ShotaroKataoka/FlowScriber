@@ -37,6 +37,7 @@ export function SearchProjectsModal({
     totalProjects,
     isLoading,
     renameProject,
+    refresh,
   } = useProjects(debouncedSearchQuery);
 
   const { selectedIndex } = useKeyboardNavigation({
@@ -144,6 +145,7 @@ export function SearchProjectsModal({
     try {
       await invoke('restore_from_trash', { sessionId });
       await loadTrash();
+      await refresh(); // Refresh All Projects tab
     } catch (err) {
       console.error('Failed to restore:', err);
     }
@@ -155,6 +157,7 @@ export function SearchProjectsModal({
     try {
       await invoke('delete_permanently', { sessionId });
       await loadTrash();
+      await refresh();
     } catch (err) {
       console.error('Failed to delete permanently:', err);
     }
@@ -166,6 +169,7 @@ export function SearchProjectsModal({
     try {
       await invoke('empty_trash');
       await loadTrash();
+      await refresh();
     } catch (err) {
       console.error('Failed to empty trash:', err);
     }
