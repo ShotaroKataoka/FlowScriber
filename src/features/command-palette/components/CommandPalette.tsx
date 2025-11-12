@@ -3,7 +3,7 @@ import { Command } from 'cmdk';
 import { Loader2 } from 'lucide-react';
 import type { CommandItem, Screen } from '@/features/command-palette/commands';
 import { useCommandPalette } from '@/features/command-palette/hooks/useCommandPalette';
-import './styles.css';
+import '../styles.css';
 
 interface CommandPaletteProps {
   commands: CommandItem[];
