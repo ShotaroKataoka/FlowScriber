@@ -9,6 +9,9 @@ import { useEdits, type SessionEdits } from '@/features/timeline/hooks/useEdits'
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { getMediaUrl } from '@/shared/utils/media';
 
+// @ts-ignore
+const { invoke } = window.__TAURI__.core;
+
 type ExportState = 'idle' | 'exporting' | 'success' | 'error';
 
 interface TimelineCanvasProps {
@@ -38,7 +41,11 @@ export default function TimelineCanvas({
   const [currentTime, setCurrentTime] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedFrames, setSelectedFrames] = useState<Frame[]>([]);
-  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const [toast, setToast] = useState<{ 
+    message: string; 
+    type: 'success' | 'error' | 'info';
+    action?: { label: string; onClick: () => void };
+  } | null>(null);
   const [lastCapturedId, setLastCapturedId] = useState<string | null>(null);
   const [videoDuration, setVideoDuration] = useState(frames.length > 0 ? frames[frames.length - 1].timestamp : 120);
   const [hoveredFrameId, setHoveredFrameId] = useState<string | null>(null);
@@ -322,7 +329,17 @@ export default function TimelineCanvas({
       setExportState('success');
       setToast({ 
         message: 'PowerPoint exported successfully!', 
-        type: 'success' 
+        type: 'success',
+        action: {
+          label: 'Open PowerPoint',
+          onClick: async () => {
+            try {
+              await invoke('open_file', { path: result });
+            } catch (err) {
+              console.error('Failed to open file:', err);
+            }
+          }
+        }
       });
 
       // Reset after 3 seconds
@@ -1222,7 +1239,9 @@ export default function TimelineCanvas({
         <Toast 
           message={toast.message} 
           type={toast.type} 
-          onClose={() => setToast(null)} 
+          onClose={() => setToast(null)}
+          action={toast.action}
+          duration={toast.action ? 5000 : 2000}
         />
       )}
     </div>

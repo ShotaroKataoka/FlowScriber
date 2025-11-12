@@ -77,3 +77,8 @@ pub async fn export_to_powerpoint(
         thumbnails.len()
     ))
 }
+
+#[tauri::command]
+pub fn open_file(path: String) -> Result<(), String> {
+    open::that(path).map_err(|e| e.to_string())
+}

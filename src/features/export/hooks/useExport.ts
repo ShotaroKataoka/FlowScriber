@@ -31,12 +31,13 @@ export function useExport() {
       }
 
       // Export to PowerPoint
-      const result = await invoke<string>('export_to_powerpoint', {
+      await invoke<string>('export_to_powerpoint', {
         sessionId,
         outputPath: path,
       });
 
-      return result;
+      // Return the file path for opening
+      return path;
     } catch (err) {
       setError(err as string);
       throw err;
