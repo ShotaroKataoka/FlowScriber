@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Square } from 'lucide-react';
-import { listen } from '@tauri-apps/api/event';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import { useSession } from '../../hooks/useSession';
+import { useClickCount } from '../../hooks/useClickCount';
 
 interface RecordingScreenProps {
   onStop: (sessionId: string) => void;
@@ -12,7 +12,7 @@ interface RecordingScreenProps {
 export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const { stopSession } = useSession();
-  const [clickCount, setClickCount] = useState(0);
+  const clickCount = useClickCount();
   const [isStopping, setIsStopping] = useState(false);
 
   useEffect(() => {
@@ -23,32 +23,6 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
 
     return () => {
       clearInterval(timer);
-    };
-  }, []);
-
-  useEffect(() => {
-    // Event listener for click count
-    console.log('[RecordingScreen] Setting up click event listener');
-    let unlistenPromise: Promise<() => void>;
-
-    unlistenPromise = listen<{ click_count: number }>(
-      'click-detected',
-      (event) => {
-        console.log('[RecordingScreen] Received click event:', event.payload.click_count);
-        setClickCount(event.payload.click_count);
-      }
-    );
-
-    unlistenPromise.then(() => {
-      console.log('[RecordingScreen] Listener registered');
-    });
-
-    return () => {
-      console.log('[RecordingScreen] Cleaning up listener');
-      unlistenPromise.then((unlisten) => {
-        unlisten();
-        console.log('[RecordingScreen] Listener cleaned up');
-      });
     };
   }, []);
 
