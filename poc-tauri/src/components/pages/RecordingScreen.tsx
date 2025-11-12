@@ -29,36 +29,26 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   useEffect(() => {
     // Event listener for click count
     console.log('[RecordingScreen] Setting up click event listener');
-    let unlisten: (() => void) | undefined;
-    let mounted = true;
+    let unlistenPromise: Promise<() => void>;
 
-    const setupListener = async () => {
-      const unlistenFn = await listen<{ click_count: number }>(
-        'click-detected',
-        (event) => {
-          console.log('[RecordingScreen] Received click event:', event.payload.click_count);
-          setClickCount(event.payload.click_count);
-        }
-      );
-      
-      if (mounted) {
-        unlisten = unlistenFn;
-        console.log('[RecordingScreen] Listener registered');
-      } else {
-        // Component unmounted before listener was set up
-        console.log('[RecordingScreen] Component unmounted, cleaning up immediately');
-        unlistenFn();
+    unlistenPromise = listen<{ click_count: number }>(
+      'click-detected',
+      (event) => {
+        console.log('[RecordingScreen] Received click event:', event.payload.click_count);
+        setClickCount(event.payload.click_count);
       }
-    };
+    );
 
-    setupListener();
+    unlistenPromise.then(() => {
+      console.log('[RecordingScreen] Listener registered');
+    });
 
     return () => {
       console.log('[RecordingScreen] Cleaning up listener');
-      mounted = false;
-      if (unlisten) {
+      unlistenPromise.then((unlisten) => {
         unlisten();
-      }
+        console.log('[RecordingScreen] Listener cleaned up');
+      });
     };
   }, []);
 
