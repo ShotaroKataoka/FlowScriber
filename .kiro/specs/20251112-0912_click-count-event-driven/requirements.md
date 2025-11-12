@@ -1,4 +1,4 @@
-# Requirements: クリックカウントのEvent-driven実装
+# Requirements: クリックカウントのEvent-driven実装（グローバルフック方式）
 
 ## Background & Context
 
@@ -9,133 +9,142 @@
 - 2回目撮影: クリックが2倍増える（1クリックで2増える）
 - 3回目撮影: 3倍増える
 
-**原因**:
-- pollingのクリーンアップが不完全
-- 複数のpollingが同時に動作している可能性
-- `useEffect`の依存配列の問題
+**試行錯誤の経緯**:
+1. 最初の実装: 録画ごとにマウスフック登録/解除
+2. 問題発生: Tauriイベントリスナーの累積
+3. 様々な修正を試みるも解決せず:
+   - React Strict Mode無効化
+   - シングルトンパターン
+   - クリーンアップ待機
+   - Promise処理の改善
 
-### Current Implementation
+**根本原因**:
+- Tauriイベントリスナーが完全にクリーンアップされない
+- マウスフックの登録/解除タイミングの問題
+- React Strict Modeとの相性問題
 
-**RecordingScreen.tsx**:
-```tsx
-useEffect(() => {
-  // Poll session status for click count every 500ms
-  const statusPoller = setInterval(async () => {
-    const status = await getStatus();
-    if (status) {
-      setClickCount(status.click_count);
-    }
-  }, 500);
+### 最終的な解決策
 
-  return () => {
-    clearInterval(statusPoller);
-  };
-}, [getStatus]);
-```
+**グローバルマウスフックを1つだけ保持し、録画状態で制御する**
 
-**問題点**:
-- 500msごとにpolling → 非効率
-- 遅延がある（最大500ms）
-- クリーンアップが不完全
-- バグの原因
+**設計思想**:
+- アプリ起動時に1つだけマウスフックを登録
+- 録画中かどうかで保存/処理を制御
+- アプリ終了時にクリーンアップ
+- イベントリスナーの累積問題が完全に解消
 
-### Related Issues
-
-**前回のSPEC**: 20251112-0834_recording-screen-redesign
-- Ambient UI実装は成功（及第点）
-- クリックカウントのバグは未解決
+**世界を獲るアプリのクオリティライン**:
+- ✅ 確実性: バグがない方が重要
+- ✅ シンプル: 保守しやすい
+- ✅ パフォーマンス: クリック検知は軽量、問題なし
+- ✅ ユーザー体験: 録画中のクリックカウントが正確に動作
 
 ## Objectives
 
 クリックカウントを**Event-driven**で実装し、リアルタイム・効率的・バグのない仕組みにする。
 
 **具体的な目標**:
-1. pollingを廃止
-2. Tauriイベントリスナーを使用
-3. Rustバックエンドからクリックイベントを発火
-4. フロントエンドでリアルタイムに受信
-5. バグの根本解決
+1. グローバルマウスフックの実装
+2. 録画状態による制御
+3. イベントリスナー累積問題の完全解消
+4. シンプルで確実な実装
 
 ## Scope
 
 ### In Scope
 
-**調査**:
-- Rustバックエンドのクリック検知実装の確認
-- Tauriイベントシステムの調査
-- 既存のイベント発火の有無
-
 **実装**:
-- Rustバックエンドでクリックイベント発火
-- フロントエンドでイベントリスナー実装
-- pollingの削除
+- アプリ起動時にグローバルマウスフック登録
+- 録画状態による保存制御
+- Rust側でクリック検知時にTauriイベントをemit
+- フロントエンド側でイベントをlisten（1回だけ）
+- ポーリングの削除
 
 ### Out of Scope
 
-- 録画機能の変更
-- UI/UXの変更
-- 他の画面への影響
+- クリック検知ロジックの変更
+- UI表示の変更
+
+## Design Decisions
+
+### グローバルフック方式を選択した理由
+
+1. **確実性**: イベントリスナー累積問題が完全に解消
+2. **シンプル**: フックの登録/解除が1回だけ
+3. **パフォーマンス**: クリック検知は軽量、常時動作でも問題なし
+4. **保守性**: 理解しやすく、バグが入りにくい
+
+### トレードオフ
+
+**デメリット**:
+- 常時マウスフックが動作（軽微なオーバーヘッド）
+
+**メリット**:
+- 確実な動作
+- シンプルな実装
+- バグのない体験
+
+**結論**: メリットがデメリットを大きく上回る
 
 ## Detailed Requirements
 
-### R1: Rustバックエンドの調査
-
-**背景**: 現在のクリック検知実装を理解する必要がある。
+### R1: グローバルClickDetectorの実装
 
 **要件**:
-- クリック検知のコードを確認
-- イベント発火の有無を確認
-- Tauriイベントシステムの使用状況を確認
+- `AppState`にグローバルな`ClickDetector`を保持
+- アプリ起動時に1回だけマウスフックを登録
+- 録画状態を受け取り、録画中のみクリックを保存
 
-**成果物**:
-- 現在の実装の理解
-- 必要な変更の特定
+**実装**:
+```rust
+pub struct ClickDetector {
+    clicks: Arc<Mutex<Vec<ClickEvent>>>,
+    is_recording: Arc<Mutex<bool>>,
+    recording_start_time: Arc<Mutex<Option<f64>>>,
+    app_handle: Option<AppHandle>,
+}
 
-### R2: Tauriイベント発火の実装
+impl ClickDetector {
+    pub fn start_global_hook(&self) -> Result<()> {
+        // 1回だけ呼ばれる
+        // マウスフックを登録
+        // is_recordingがtrueの時だけクリックを保存
+    }
+    
+    pub fn start_recording(&self, start_time: f64) {
+        *self.is_recording.lock().unwrap() = true;
+        *self.recording_start_time.lock().unwrap() = Some(start_time);
+        self.clicks.lock().unwrap().clear();
+    }
+    
+    pub fn stop_recording(&self) -> Vec<ClickEvent> {
+        *self.is_recording.lock().unwrap() = false;
+        self.clicks.lock().unwrap().clone()
+    }
+}
+```
 
-**背景**: Rustバックエンドからフロントエンドにクリックイベントを通知する。
-
-**要件**:
-- クリック検知時にTauriイベントを発火
-- イベント名: `click-detected`
-- ペイロード: `{ click_count: number }`
-
-**理由**:
-- リアルタイム通知
-- pollingの廃止
-
-### R3: フロントエンドのイベントリスナー実装
-
-**背景**: Tauriイベントを受信してクリックカウントを更新する。
-
-**要件**:
-- `useEffect`でTauriイベントリスナーを登録
-- `click-detected`イベントを受信
-- クリックカウントを更新
-- クリーンアップでリスナーを解除
-
-**理由**:
-- リアルタイム更新
-- クリーンアップが確実
-
-### R4: pollingの削除
-
-**背景**: Event-drivenに移行したため、pollingは不要。
+### R2: SessionManagerの変更
 
 **要件**:
-- `getStatus()`のpollingを削除
-- 関連するコードをクリーンアップ
+- `start()`で`click_detector.start_recording()`を呼ぶ
+- `stop()`で`click_detector.stop_recording()`を呼ぶ
+- マウスフックの登録/解除は行わない
 
-**理由**:
-- 効率化
-- バグの根本解決
+### R3: フロントエンドのイベントリスナー
+
+**要件**:
+- `App.tsx`でグローバルにイベントリスナーを1回だけ登録
+- `RecordingScreen`では状態を受け取るだけ
 
 ## Success Criteria
 
-- [ ] クリックカウントがリアルタイムに更新される
-- [ ] 2回目以降の撮影でもクリックカウントが正常
-- [ ] pollingが完全に削除されている
+- [ ] 1回目の録画: クリックカウントが正常
+- [ ] 2回目の録画: クリックカウントが正常（2倍にならない）
+- [ ] 3回目の録画: クリックカウントが正常
 - [ ] パフォーマンスが向上している（polling廃止）
+- [ ] コードがシンプルで理解しやすい
 
 ---
 **Created**: 2025-11-12
+**Updated**: 2025-11-12 (グローバルフック方式に変更)
