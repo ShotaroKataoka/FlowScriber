@@ -30,17 +30,21 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
     // Event listener for click count
     let unlisten: (() => void) | undefined;
 
-    listen<{ click_count: number }>(
-      'click-detected',
-      (event) => {
-        setClickCount(event.payload.click_count);
-      }
-    ).then((fn) => {
-      unlisten = fn;
-    });
+    const setupListener = async () => {
+      unlisten = await listen<{ click_count: number }>(
+        'click-detected',
+        (event) => {
+          setClickCount(event.payload.click_count);
+        }
+      );
+    };
+
+    setupListener();
 
     return () => {
-      unlisten?.();
+      if (unlisten) {
+        unlisten();
+      }
     };
   }, []);
 
