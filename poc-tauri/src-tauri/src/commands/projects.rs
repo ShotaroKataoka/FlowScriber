@@ -47,8 +47,8 @@ pub async fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
 
         if path.is_dir() {
             if let Some(dir_name) = path.file_name().and_then(|n| n.to_str()) {
-                // Exclude .trash directory
-                if dir_name.starts_with("session_") && dir_name != ".trash" {
+                // Exclude trash directory
+                if dir_name.starts_with("session_") && dir_name != "trash" {
                     match extract_project_info(&path) {
                         Ok(project) => projects.push(project),
                         Err(e) => eprintln!("Failed to extract project info for {}: {}", dir_name, e),
@@ -74,10 +74,10 @@ pub async fn delete_project(session_id: String, app: AppHandle) -> Result<(), St
 pub async fn move_to_trash(session_id: String, app: AppHandle) -> Result<(), String> {
     let base_path = get_base_path_from_store(&app);
     let source_path = base_path.join(&session_id);
-    let trash_path = base_path.join(".trash");
+    let trash_path = base_path.join("trash");
     let dest_path = trash_path.join(&session_id);
 
-    // Create .trash directory if it doesn't exist
+    // Create trash directory if it doesn't exist
     if !trash_path.exists() {
         fs::create_dir(&trash_path)
             .map_err(|e| format!("Failed to create trash directory: {}", e))?;
@@ -121,7 +121,7 @@ pub async fn move_to_trash(session_id: String, app: AppHandle) -> Result<(), Str
 #[command(rename_all = "camelCase")]
 pub async fn restore_from_trash(session_id: String, app: AppHandle) -> Result<(), String> {
     let base_path = get_base_path_from_store(&app);
-    let trash_path = base_path.join(".trash");
+    let trash_path = base_path.join("trash");
     let source_path = trash_path.join(&session_id);
     let dest_path = base_path.join(&session_id);
 
@@ -151,7 +151,7 @@ pub async fn restore_from_trash(session_id: String, app: AppHandle) -> Result<()
 #[command(rename_all = "camelCase")]
 pub async fn delete_permanently(session_id: String, app: AppHandle) -> Result<(), String> {
     let base_path = get_base_path_from_store(&app);
-    let trash_path = base_path.join(".trash");
+    let trash_path = base_path.join("trash");
     let project_path = trash_path.join(&session_id);
 
     // Check if project exists in trash
@@ -169,7 +169,7 @@ pub async fn delete_permanently(session_id: String, app: AppHandle) -> Result<()
 #[command]
 pub async fn list_trash(app: AppHandle) -> Result<Vec<TrashedProject>, String> {
     let base_path = get_base_path_from_store(&app);
-    let trash_path = base_path.join(".trash");
+    let trash_path = base_path.join("trash");
 
     if !trash_path.exists() {
         return Ok(Vec::new());
@@ -204,7 +204,7 @@ pub async fn list_trash(app: AppHandle) -> Result<Vec<TrashedProject>, String> {
 #[command]
 pub async fn empty_trash(app: AppHandle) -> Result<(), String> {
     let base_path = get_base_path_from_store(&app);
-    let trash_path = base_path.join(".trash");
+    let trash_path = base_path.join("trash");
 
     if !trash_path.exists() {
         return Ok(());

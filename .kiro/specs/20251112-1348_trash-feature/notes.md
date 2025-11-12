@@ -226,3 +226,31 @@ Trashタブでサムネイルが?（表示されない）問題を調査中。
 - コンソールログを確認
 - `thumbnailPath`の値を確認
 - 必要に応じて`find_first_thumbnail`を修正
+
+### [2025-11-12 14:47] サムネイル403エラーの修正
+
+サムネイルが表示されない問題の原因を特定し、修正した。
+
+**問題**:
+- Trashタブでサムネイルが403 Forbiddenエラー
+- パス: `/Users/sktok/Movies/FlowScriber/.trash/session_xxx/...`
+
+**原因**:
+- Tauriは隠しディレクトリ（`.`で始まる）へのアクセスをデフォルトで制限
+- `.trash`ディレクトリがセキュリティ制限に引っかかっていた
+
+**解決策**:
+- `.trash` → `trash`に変更（ドットを削除）
+- すべてのゴミ箱関連コマンドで変更
+
+**変更箇所**:
+- `list_projects`: `trash`を除外
+- `move_to_trash`: `trash`ディレクトリを作成・使用
+- `restore_from_trash`: `trash`から復元
+- `delete_permanently`: `trash`から削除
+- `list_trash`: `trash`を読み込み
+- `empty_trash`: `trash`を空にする
+
+**次のステップ**:
+- アプリを再起動して動作確認
+- サムネイルが正しく表示されることを確認
