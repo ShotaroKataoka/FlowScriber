@@ -79,7 +79,7 @@ impl SessionManager {
             .ok_or_else(|| anyhow::anyhow!("No active session"))?;
 
         // Stop recording
-        let recording_result = self.recorder.stop()?;
+        let _recording_result = self.recorder.stop()?;
 
         // Stop click recording
         let clicks = self.click_detector.stop_recording()?;

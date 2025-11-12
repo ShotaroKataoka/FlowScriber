@@ -55,7 +55,7 @@ impl ClickDetector {
             let recording_start_time_inner = Arc::clone(&recording_start_time);
             let app_handle_inner = app_handle.clone();
             
-            let handler = move |event: MouseEvent| {
+            let handler = move |event: &MouseEvent| {
                 // Only process if recording
                 if !*is_recording_inner.lock().unwrap() {
                     return;
