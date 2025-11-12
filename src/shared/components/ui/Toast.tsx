@@ -31,21 +31,23 @@ export default function Toast({ message, type = 'success', onClose, duration = 2
   };
 
   return (
-    <div className={`
-      fixed top-6 right-6
-      ${colors[type]}
-      border
-      px-6 py-4
-      rounded-xl
-      shadow-[0_8px_32px_rgba(0,0,0,0.4)]
-      backdrop-blur-xl
-      flex items-center gap-4
-      z-[9999]
-      animate-in slide-in-from-right-5 fade-in
-      duration-300
-      pointer-events-auto
-      min-w-[320px]
-    `}>
+    <div 
+      data-toast
+      className={`
+        fixed top-6 right-6
+        ${colors[type]}
+        border
+        px-6 py-4
+        rounded-xl
+        shadow-[0_8px_32px_rgba(0,0,0,0.4)]
+        backdrop-blur-xl
+        flex items-center gap-4
+        z-[9999]
+        animate-in slide-in-from-right-5 fade-in
+        duration-300
+        pointer-events-auto
+        min-w-[320px]
+      `}>
       {icons[type]}
       <div className="flex-1 flex flex-col gap-3">
         <span className="text-text-primary font-medium text-sm">{message}</span>

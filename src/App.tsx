@@ -5,6 +5,7 @@ import EmptyState from '@/features/recording/components/EmptyState';
 import RecordingScreen from '@/features/recording/components/RecordingScreen';
 import TimelineCanvas from '@/features/timeline/components/TimelineCanvas';
 import { CommandPalette } from '@/features/command-palette/components/CommandPalette';
+import CommandPaletteHint from '@/shared/components/ui/CommandPaletteHint';
 import { SearchProjectsModal } from '@/features/projects/components/SearchProjectsModal';
 import { createCommands } from '@/features/command-palette/commands';
 import Onboarding from '@/features/onboarding/components/Onboarding';
@@ -192,6 +193,7 @@ function App() {
     <>
       <Background />
       <CommandPalette commands={commands} screen={currentView} />
+      <CommandPaletteHint />
       
       {/* Settings Modal */}
       <SettingsModal 
