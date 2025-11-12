@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Plus, FolderOpen, MoreHorizontal } from 'lucide-react';
-import type { Project } from '../../hooks/useProject';
+import type { Project } from '@/features/projects/hooks/useProject';
 
 interface ProjectSwitcherProps {
   currentProject: Project | null;

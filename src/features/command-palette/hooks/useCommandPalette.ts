@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback } from 'react';
-import type { CommandItem, Screen } from './commands';
+import type { CommandItem, Screen } from '@/features/command-palette/commands';
 
 const RECENT_COMMANDS_KEY = 'flowscriber_recent_commands';
 const MAX_RECENT = 5;

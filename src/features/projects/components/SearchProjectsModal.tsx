@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, ChevronLeft, X } from 'lucide-react';
-import { useProjects } from '../../hooks/useProjects';
-import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
-import { useDebounce } from '../../hooks/useDebounce';
+import { useProjects } from '@/features/projects/hooks/useProjects';
+import { useKeyboardNavigation } from '@/features/timeline/hooks/useKeyboardNavigation';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 import { invoke } from '@tauri-apps/api/core';
-import ProjectCard from '../common/ProjectCard';
-import ConfirmDialog from '../common/ConfirmDialog';
+import ProjectCard from '@/features/projects/components/ProjectCard';
+import ConfirmDialog from '@/shared/components/ui/ConfirmDialog';
 
 interface SearchProjectsModalProps {
   isOpen: boolean;

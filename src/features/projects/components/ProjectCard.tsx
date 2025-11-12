@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Play, Trash2, Edit2, Check, X } from 'lucide-react';
-import Card from './Card';
-import type { Project } from '../../types/project';
-import { formatRelativeTime, formatDuration } from '../../utils/format';
-import { HighlightedText } from './HighlightedText';
-import { getMediaUrl } from '../../utils/media';
+import Card from '@/shared/components/ui/Card';
+import type { Project } from '@/features/projects/types/project';
+import { formatRelativeTime, formatDuration } from '@/shared/utils/format';
+import { HighlightedText } from '@/shared/components/ui/HighlightedText';
+import { getMediaUrl } from '@/shared/utils/media';
 
 interface ProjectCardProps {
   project: Project;

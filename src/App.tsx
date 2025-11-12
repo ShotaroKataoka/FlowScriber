@@ -1,15 +1,15 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { listen } from '@tauri-apps/api/event';
-import Background from './components/common/Background';
-import EmptyState from './components/pages/EmptyState';
-import RecordingScreen from './components/pages/RecordingScreen';
-import TimelineCanvas from './components/pages/TimelineCanvas';
-import { CommandPalette } from './components/CommandPalette/CommandPalette';
-import { SearchProjectsModal } from './components/CommandPalette/SearchProjectsModal';
-import { createCommands } from './components/CommandPalette/commands';
-import Onboarding from './components/onboarding/Onboarding';
-import SettingsModal from './components/SettingsModal';
-import { getSetting, setSetting } from './utils/store';
+import Background from '@/shared/components/layout/Background';
+import EmptyState from '@/features/recording/components/EmptyState';
+import RecordingScreen from '@/features/recording/components/RecordingScreen';
+import TimelineCanvas from '@/features/timeline/components/TimelineCanvas';
+import { CommandPalette } from '@/features/command-palette/components/CommandPalette';
+import { SearchProjectsModal } from '@/features/projects/components/SearchProjectsModal';
+import { createCommands } from '@/features/command-palette/commands';
+import Onboarding from '@/features/onboarding/components/Onboarding';
+import SettingsModal from '@/features/settings/components/SettingsModal';
+import { getSetting, setSetting } from '@/shared/utils/store';
 
 type View = 'empty' | 'recording' | 'timeline';
 

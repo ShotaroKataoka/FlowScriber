@@ -1,6 +1,6 @@
 import { Monitor, MousePointer, Keyboard, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import Button from '../common/Button';
+import Button from '@/shared/components/ui/Button';
 
 interface PermissionsStatus {
   screen_recording: boolean;

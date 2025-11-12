@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Check, ExternalLink, Monitor, MousePointer, Keyboard, Circle } from 'lucide-react';
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
-import { loadSettings, saveSettings as saveSettingsToStore } from '../utils/store';
+import { loadSettings, saveSettings as saveSettingsToStore } from '@/shared/utils/store';
 
 interface Settings {
   saveLocation: string;

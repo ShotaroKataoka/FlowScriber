@@ -1,10 +1,10 @@
 import { Circle, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import Toast from '../common/Toast';
-import { useSession } from '../../hooks/useSession';
-import { useProjects } from '../../hooks/useProjects';
-import ProjectCard from '../common/ProjectCard';
+import Toast from '@/shared/components/ui/Toast';
+import { useSession } from '@/features/recording/hooks/useSession';
+import { useProjects } from '@/features/projects/hooks/useProjects';
+import ProjectCard from '@/features/projects/components/ProjectCard';
 
 interface EmptyStateProps {
   onRecordingStarted: () => void;

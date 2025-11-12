@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Square } from 'lucide-react';
-import Button from '../common/Button';
-import Card from '../common/Card';
-import { useSession } from '../../hooks/useSession';
+import Button from '@/shared/components/ui/Button';
+import Card from '@/shared/components/ui/Card';
+import { useSession } from '@/features/recording/hooks/useSession';
 
 interface RecordingScreenProps {
   onStop: (sessionId: string) => void;

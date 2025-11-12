@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getMediaUrl } from '../utils/media';
+import { getMediaUrl } from '@/shared/utils/media';
 
 // @ts-ignore
 const { invoke } = window.__TAURI__.core;

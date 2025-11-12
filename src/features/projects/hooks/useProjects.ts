@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import Fuse from 'fuse.js';
 import type { Project } from '../types/project';
-import { formatDate, formatDateTime } from '../utils/format';
+import { formatDate, formatDateTime } from '@/shared/utils/format';
 
 interface ProjectWithFormattedDate extends Project {
   formattedDate: string;

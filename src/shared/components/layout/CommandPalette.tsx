@@ -2,7 +2,7 @@ import { KBarProvider, KBarPortal, KBarPositioner, KBarAnimator, KBarSearch, KBa
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import { Plus, Play, Download, Settings, Folder } from 'lucide-react';
-import type { Project } from '../../hooks/useProject';
+import type { Project } from '@/features/projects/hooks/useProject';
 
 interface CommandPaletteProps {
   children: ReactNode;

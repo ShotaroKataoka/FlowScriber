@@ -3,7 +3,7 @@ import WelcomeStep from './WelcomeStep';
 import PermissionStep from './PermissionStep';
 import CompletionStep from './CompletionStep';
 import ProgressDots from './ProgressDots';
-import { setSetting } from '../../utils/store';
+import { setSetting } from '@/shared/utils/store';
 import './Onboarding.css';
 
 interface OnboardingProps {

@@ -1,14 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Plus, X, Download, ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
-import Button from '../common/Button';
-import Card from '../common/Card';
-import Toast from '../common/Toast';
+import Button from '@/shared/components/ui/Button';
+import Card from '@/shared/components/ui/Card';
+import Toast from '@/shared/components/ui/Toast';
 import TimelineHeader from './TimelineHeader';
-import { useFrames, type Frame } from '../../hooks/useFrames';
-import { useExport } from '../../hooks/useExport';
-import { useEdits, type SessionEdits } from '../../hooks/useEdits';
-import { useProjects } from '../../hooks/useProjects';
-import { getMediaUrl } from '../../utils/media';
+import { useFrames, type Frame } from '@/features/timeline/hooks/useFrames';
+import { useExport } from '@/features/export/hooks/useExport';
+import { useEdits, type SessionEdits } from '@/features/timeline/hooks/useEdits';
+import { useProjects } from '@/features/projects/hooks/useProjects';
+import { getMediaUrl } from '@/shared/utils/media';
 
 type ExportState = 'idle' | 'exporting' | 'success' | 'error';
 
