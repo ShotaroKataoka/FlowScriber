@@ -20,6 +20,12 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
       setElapsedTime((prev) => prev + 1);
     }, 1000);
 
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
+
+  useEffect(() => {
     // Poll session status for click count every 500ms
     const statusPoller = setInterval(async () => {
       const status = await getStatus();
@@ -29,10 +35,9 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
     }, 500);
 
     return () => {
-      clearInterval(timer);
       clearInterval(statusPoller);
     };
-  }, []);
+  }, [getStatus]);
 
   const handleStop = async () => {
     try {
@@ -72,7 +77,7 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
         </div>
 
         {/* Click count */}
-        <div className="mb-8 py-4 px-6 bg-white/5 rounded-lg">
+        <div className="mb-8 py-4 px-6 bg-white/5 rounded-2xl shadow-[inset_0_0_20px_rgba(255,153,0,0.1)]">
           <div className="text-text-tertiary text-sm mb-1">Click count</div>
           <div className="text-3xl font-semibold text-text-primary">{clickCount}</div>
         </div>
@@ -104,14 +109,9 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
       </Card>
 
       {/* Corner status indicator */}
-      <div className="fixed top-4 right-4 flex items-center gap-2 bg-white/5 backdrop-blur-xl border border-white/10 rounded-lg px-4 py-2">
-        <div className="w-2 h-2 bg-status-recording rounded-full animate-pulse" />
-        <span className="text-text-secondary text-sm font-medium">REC</span>
-        {sessionId && (
-          <span className="text-text-tertiary text-xs ml-2">
-            {sessionId.slice(0, 8)}
-          </span>
-        )}
+      <div className="fixed top-8 right-8 flex items-center gap-2.5">
+        <div className="w-2.5 h-2.5 bg-status-recording rounded-full animate-pulse" />
+        <span className="text-text-secondary text-base font-medium">REC</span>
       </div>
     </div>
   );

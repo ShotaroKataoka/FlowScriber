@@ -6,9 +6,15 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 export default function Card({ children, hover = false, className = '', ...props }: CardProps) {
+  const baseStyles = 'bg-white/3 backdrop-blur-[32px] border border-white/8 rounded-3xl shadow-[0_0_40px_rgba(255,255,255,0.05)] transition-all duration-300';
+  
+  const hoverStyles = hover 
+    ? 'cursor-pointer hover:-translate-y-1 hover:bg-white/5 hover:border-white/12 hover:shadow-[0_0_60px_rgba(255,255,255,0.08)]' 
+    : '';
+
   return (
     <div 
-      className={`glass-card transition-all duration-300 ${hover ? 'glass-hover cursor-pointer hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(0,0,0,0.3),0_0_30px_rgba(255,255,255,0.05)]' : ''} ${className}`}
+      className={`${baseStyles} ${hoverStyles} ${className}`}
       {...props}
     >
       {children}
