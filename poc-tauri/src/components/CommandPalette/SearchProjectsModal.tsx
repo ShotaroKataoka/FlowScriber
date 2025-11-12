@@ -156,7 +156,7 @@ export function SearchProjectsModal({
   };
 
   const handleDeletePermanently = async (sessionId: string) => {
-    if (!confirm('Delete permanently? This cannot be undone.')) return;
+    if (!window.confirm('Delete permanently? This cannot be undone.')) return;
     
     try {
       await invoke('delete_permanently', { sessionId });
@@ -168,7 +168,7 @@ export function SearchProjectsModal({
   };
 
   const handleEmptyTrash = async () => {
-    if (!confirm(`Empty trash? All ${trashCount} items will be permanently deleted.`)) return;
+    if (!window.confirm(`Empty trash? All ${trashCount} items will be permanently deleted.`)) return;
     
     try {
       await invoke('empty_trash');
