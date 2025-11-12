@@ -8,6 +8,10 @@ use zip::read::ZipArchive;
 use zip::write::{FileOptions, ZipWriter};
 use zip::CompressionMethod;
 
+// Template size (1280x720 at 96 DPI)
+const TEMPLATE_WIDTH_EMU: i64 = 12192000;   // 1280 * 9525
+const TEMPLATE_HEIGHT_EMU: i64 = 6858000;   // 720 * 9525
+
 pub struct PowerPointGenerator {
     template_path: PathBuf,
     metadata: PlatformImageMetadata,
@@ -19,6 +23,25 @@ impl PowerPointGenerator {
             template_path,
             metadata: PlatformImageMetadata::new(),
         }
+    }
+
+    /// Calculate image display size to fit in template while preserving aspect ratio
+    fn calculate_image_size(image_width_emu: i64, image_height_emu: i64) -> (i64, i64, i64, i64) {
+        // Calculate scale to fit in template
+        let scale = f64::min(
+            TEMPLATE_WIDTH_EMU as f64 / image_width_emu as f64,
+            TEMPLATE_HEIGHT_EMU as f64 / image_height_emu as f64
+        );
+        
+        // Calculate scaled dimensions
+        let scaled_width = (image_width_emu as f64 * scale) as i64;
+        let scaled_height = (image_height_emu as f64 * scale) as i64;
+        
+        // Calculate center offset
+        let offset_x = (TEMPLATE_WIDTH_EMU - scaled_width) / 2;
+        let offset_y = (TEMPLATE_HEIGHT_EMU - scaled_height) / 2;
+        
+        (scaled_width, scaled_height, offset_x, offset_y)
     }
 
     /// 画像の解像度を取得（EMU単位で返す）
@@ -45,29 +68,37 @@ impl PowerPointGenerator {
         self.extract_template(&temp_dir)?;
 
         // 2. Get image dimensions from first image
-        let (width_emu, height_emu) = if !image_paths.is_empty() {
+        let (image_width_emu, image_height_emu) = if !image_paths.is_empty() {
             self.get_image_dimensions_emu(&image_paths[0])?
         } else {
-            // Default to 16:9 (1920x1080)
-            (1920 * 9525, 1080 * 9525)
+            (TEMPLATE_WIDTH_EMU, TEMPLATE_HEIGHT_EMU)
         };
 
-        // 3. Generate slides
-        self.generate_slides(image_paths, &temp_dir, width_emu, height_emu)?;
+        // 3. Calculate display size to fit in template
+        let (scaled_width, scaled_height, offset_x, offset_y) = 
+            Self::calculate_image_size(image_width_emu, image_height_emu);
 
-        // 4. Update presentation.xml
-        self.update_presentation(image_paths.len(), &temp_dir, width_emu, height_emu)?;
+        println!("Template size: {}x{} EMU", TEMPLATE_WIDTH_EMU, TEMPLATE_HEIGHT_EMU);
+        println!("Image size: {}x{} EMU", image_width_emu, image_height_emu);
+        println!("Scaled size: {}x{} EMU", scaled_width, scaled_height);
+        println!("Offset: ({}, {})", offset_x, offset_y);
 
-        // 5. Update presentation.xml.rels
+        // 4. Generate slides
+        self.generate_slides(image_paths, &temp_dir, scaled_width, scaled_height, offset_x, offset_y)?;
+
+        // 5. Update presentation.xml
+        self.update_presentation(image_paths.len(), &temp_dir)?;
+
+        // 6. Update presentation.xml.rels
         self.update_presentation_rels(image_paths.len(), &temp_dir)?;
 
-        // 6. Update Content_Types.xml
+        // 7. Update Content_Types.xml
         self.update_content_types(image_paths.len(), &temp_dir)?;
 
-        // 7. Create PPTX
+        // 8. Create PPTX
         self.create_pptx(&temp_dir, output_path)?;
 
-        // 7. Cleanup
+        // 9. Cleanup
         fs::remove_dir_all(&temp_dir)?;
 
         Ok(())
@@ -96,7 +127,7 @@ impl PowerPointGenerator {
         Ok(())
     }
 
-    fn generate_slides(&self, image_paths: &[PathBuf], temp_dir: &Path, width_emu: i64, height_emu: i64) -> Result<()> {
+    fn generate_slides(&self, image_paths: &[PathBuf], temp_dir: &Path, width_emu: i64, height_emu: i64, offset_x: i64, offset_y: i64) -> Result<()> {
         // Create directories
         fs::create_dir_all(temp_dir.join("ppt/media"))?;
         fs::create_dir_all(temp_dir.join("ppt/slides"))?;
@@ -130,7 +161,7 @@ impl PowerPointGenerator {
 <a:stretch><a:fillRect/></a:stretch>
 </p:blipFill>
 <p:spPr>
-<a:xfrm><a:off x="0" y="0"/><a:ext cx="{}" cy="{}"/></a:xfrm>
+<a:xfrm><a:off x="{}" y="{}"/><a:ext cx="{}" cy="{}"/></a:xfrm>
 <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
 </p:spPr>
 </p:pic>
@@ -138,7 +169,7 @@ impl PowerPointGenerator {
 </p:cSld>
 <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sld>"#,
-                slide_num, width_emu, height_emu
+                slide_num, offset_x, offset_y, width_emu, height_emu
             );
 
             fs::write(
@@ -165,7 +196,7 @@ impl PowerPointGenerator {
         Ok(())
     }
 
-    fn update_presentation(&self, slide_count: usize, temp_dir: &Path, width_emu: i64, height_emu: i64) -> Result<()> {
+    fn update_presentation(&self, slide_count: usize, temp_dir: &Path) -> Result<()> {
         let slide_ids: Vec<String> = (0..slide_count)
             .map(|i| format!(r#"<p:sldId id="{}" r:id="rId{}"/>"#, 256 + i, i + 2))
             .collect();
@@ -181,10 +212,10 @@ impl PowerPointGenerator {
 <p:notesSz cx="{}" cy="{}"/>
 </p:presentation>"#,
             slide_ids.join("\n"),
-            width_emu,
-            height_emu,
-            height_emu,
-            width_emu
+            TEMPLATE_WIDTH_EMU,
+            TEMPLATE_HEIGHT_EMU,
+            TEMPLATE_HEIGHT_EMU,
+            TEMPLATE_WIDTH_EMU
         );
 
         fs::write(temp_dir.join("ppt/presentation.xml"), xml)?;
