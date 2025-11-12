@@ -50,6 +50,7 @@ export default function TimelineCanvas({
   const [lastCapturedId, setLastCapturedId] = useState<string | null>(null);
   const [videoDuration, setVideoDuration] = useState(frames.length > 0 ? frames[frames.length - 1].timestamp : 120);
   const [hoveredFrameId, setHoveredFrameId] = useState<string | null>(null);
+  const [currentFrameId, setCurrentFrameId] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
   const [isDragging, setIsDragging] = useState(false);
@@ -280,23 +281,16 @@ export default function TimelineCanvas({
         case 'ArrowUp': // ↑: Previous frame
           e.preventDefault();
           if (selectedFrames.length > 0) {
-            // Sort by timestamp
             const sortedFrames = [...selectedFrames].sort((a, b) => a.timestamp - b.timestamp);
             
-            // Find closest frame
-            let currentIndex = 0;
-            let minDiff = Math.abs(sortedFrames[0].timestamp - currentTime);
-            for (let i = 1; i < sortedFrames.length; i++) {
-              const diff = Math.abs(sortedFrames[i].timestamp - currentTime);
-              if (diff < minDiff) {
-                minDiff = diff;
-                currentIndex = i;
-              }
-            }
+            // Find current frame index
+            const currentIndex = currentFrameId 
+              ? sortedFrames.findIndex(f => f.id === currentFrameId)
+              : sortedFrames.findIndex(f => Math.abs(f.timestamp - currentTime) < 0.01);
             
-            const targetIndex = currentIndex - 1;
-            if (targetIndex >= 0) {
-              const prevFrame = sortedFrames[targetIndex];
+            if (currentIndex > 0) {
+              const prevFrame = sortedFrames[currentIndex - 1];
+              setCurrentFrameId(prevFrame.id);
               setCurrentTime(prevFrame.timestamp);
               if (videoRef.current) {
                 videoRef.current.currentTime = prevFrame.timestamp;
@@ -308,23 +302,16 @@ export default function TimelineCanvas({
         case 'ArrowDown': // ↓: Next frame
           e.preventDefault();
           if (selectedFrames.length > 0) {
-            // Sort by timestamp
             const sortedFrames = [...selectedFrames].sort((a, b) => a.timestamp - b.timestamp);
             
-            // Find closest frame
-            let currentIndex = 0;
-            let minDiff = Math.abs(sortedFrames[0].timestamp - currentTime);
-            for (let i = 1; i < sortedFrames.length; i++) {
-              const diff = Math.abs(sortedFrames[i].timestamp - currentTime);
-              if (diff < minDiff) {
-                minDiff = diff;
-                currentIndex = i;
-              }
-            }
+            // Find current frame index
+            const currentIndex = currentFrameId 
+              ? sortedFrames.findIndex(f => f.id === currentFrameId)
+              : sortedFrames.findIndex(f => Math.abs(f.timestamp - currentTime) < 0.01);
             
-            const targetIndex = currentIndex + 1;
-            if (targetIndex < sortedFrames.length) {
-              const nextFrame = sortedFrames[targetIndex];
+            if (currentIndex < sortedFrames.length - 1) {
+              const nextFrame = sortedFrames[currentIndex + 1];
+              setCurrentFrameId(nextFrame.id);
               setCurrentTime(nextFrame.timestamp);
               if (videoRef.current) {
                 videoRef.current.currentTime = nextFrame.timestamp;
@@ -371,6 +358,11 @@ export default function TimelineCanvas({
     const closestFrame = selectedFrames.reduce((prev, curr) => {
       return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;
     });
+
+    // Only update currentFrameId if not set (initial state)
+    if (!currentFrameId) {
+      setCurrentFrameId(closestFrame.id);
+    }
 
     const frameElement = frameRefs.current[closestFrame.id];
     if (frameElement) {
@@ -464,6 +456,7 @@ export default function TimelineCanvas({
   };
 
   const handleFrameClick = (frame: Frame) => {
+    setCurrentFrameId(frame.id);
     setCurrentTime(frame.timestamp);
     if (videoRef.current) {
       videoRef.current.currentTime = frame.timestamp;
@@ -534,15 +527,18 @@ export default function TimelineCanvas({
   };
 
   const adjustTimestamp = async (frameId: string, delta: number) => {
+    const frame = selectedFrames.find(f => f.id === frameId);
+    if (!frame) return;
+    
+    const newTimestamp = frame.timestamp + delta;
+    
+    // Boundary checks
+    if (newTimestamp < 0 || newTimestamp > videoDuration) {
+      return;
+    }
+    
     const updatedFrames = selectedFrames.map(f => {
       if (f.id === frameId) {
-        const newTimestamp = f.timestamp + delta;
-        
-        // Boundary checks
-        if (newTimestamp < 0 || newTimestamp > videoDuration) {
-          return f;
-        }
-        
         // Save original timestamp on first adjustment
         const originalTimestamp = f.originalTimestamp !== undefined ? f.originalTimestamp : f.timestamp;
         
@@ -588,6 +584,21 @@ export default function TimelineCanvas({
     
     const frame = selectedFrames.find(f => f.id === frameId);
     if (!frame) return;
+    
+    // Check for duplicate timestamp before applying
+    const isDuplicate = selectedFrames.some(f => 
+      f.id !== frameId && 
+      f.originalTimestamp === undefined && // Only check confirmed frames
+      Math.abs(f.timestamp - frame.timestamp) < 0.01
+    );
+    
+    if (isDuplicate) {
+      setToast({ 
+        message: 'Cannot confirm: Another frame exists at this timestamp', 
+        type: 'error' 
+      });
+      return;
+    }
     
     // Preserve original timestamp before clearing
     const originalTimestamp = frame.originalTimestamp;
@@ -1081,10 +1092,8 @@ export default function TimelineCanvas({
                 const bTime = b.originalTimestamp !== undefined ? b.originalTimestamp : b.timestamp;
                 return aTime - bTime;
               }).map((frame, index) => {
-              // Check if this is the closest frame to current time
-              const isClosest = selectedFrames.reduce((prev, curr) => {
-                return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;
-              }).id === frame.id;
+              // Check if this is the current frame
+              const isClosest = frame.id === currentFrameId;
 
               return (
                 <div
