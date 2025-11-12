@@ -1,5 +1,6 @@
 import { Circle, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import Toast from '../common/Toast';
 import { useSession } from '../../hooks/useSession';
 import { useProjects } from '../../hooks/useProjects';
@@ -21,13 +22,14 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
     isLoading,
     error: projectsError,
     refresh,
-    deleteProject,
     renameProject,
   } = useProjects(searchQuery, 20); // Limit to 20 projects for Recent Projects
 
   const [isStarting, setIsStarting] = useState(false);
   const [showError, setShowError] = useState(false);
-  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [undoSessionId, setUndoSessionId] = useState<string | null>(null);
+  const [showUndo, setShowUndo] = useState(false);
+  const [deletedProjects, setDeletedProjects] = useState<Set<string>>(new Set());
   const [isHoveringCarousel, setIsHoveringCarousel] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
 
@@ -53,16 +55,36 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
   };
 
   const handleDelete = async (sessionId: string) => {
-    if (deleteConfirm === sessionId) {
-      try {
-        await deleteProject(sessionId);
-        setDeleteConfirm(null);
-      } catch (err) {
-        console.error('Failed to delete project:', err);
-      }
-    } else {
-      setDeleteConfirm(sessionId);
-      setTimeout(() => setDeleteConfirm(null), 3000);
+    // Optimistic update: remove from UI immediately
+    setDeletedProjects(prev => new Set(prev).add(sessionId));
+    setUndoSessionId(sessionId);
+    setShowUndo(true);
+
+    // Auto-hide undo after 5 seconds and execute move_to_trash
+    setTimeout(async () => {
+      setUndoSessionId(current => {
+        if (current === sessionId) {
+          // Execute move_to_trash
+          invoke('move_to_trash', { sessionId }).catch(err => {
+            console.error('Failed to move to trash:', err);
+          });
+          setShowUndo(false);
+          return null;
+        }
+        return current;
+      });
+    }, 5000);
+  };
+
+  const handleUndo = () => {
+    if (undoSessionId) {
+      setDeletedProjects(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(undoSessionId);
+        return newSet;
+      });
+      setUndoSessionId(null);
+      setShowUndo(false);
     }
   };
 
@@ -298,7 +320,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
               </div>
             ) : (
               <div className="flex gap-4 pb-2">
-                {projects.map((project, index) => (
+                {projects.filter(p => !deletedProjects.has(p.sessionId)).map((project, index) => (
                   <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
                     <ProjectCard
                       project={project}
@@ -327,12 +349,18 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
         />
       )}
 
-      {deleteConfirm && (
-        <Toast
-          message="Click delete again to confirm"
-          type="info"
-          onClose={() => setDeleteConfirm(null)}
-        />
+      {showUndo && undoSessionId && (
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60]">
+          <div className="bg-background border border-white/10 rounded-lg shadow-xl px-6 py-4 flex items-center gap-4">
+            <p className="text-text-primary">Moved to trash</p>
+            <button
+              onClick={handleUndo}
+              className="text-accent hover:text-accent/80 font-medium transition-colors"
+            >
+              Undo
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

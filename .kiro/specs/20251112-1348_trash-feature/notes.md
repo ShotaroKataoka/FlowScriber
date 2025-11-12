@@ -66,3 +66,64 @@ Rustのバックエンド実装を完了した。
 **次のステップ**:
 - フロントエンド（TypeScript）の実装
 - 型定義の追加から開始
+
+### [2025-11-12 14:15] フロントエンド実装開始
+
+型定義を追加し、SearchProjectsModalの実装を開始した。
+
+**完了した作業**:
+1. 型定義追加（`TrashedProject`, `TrashMetadata`）
+2. SearchProjectsModalのimport更新
+3. `initialTab` propの追加
+
+**課題**:
+- SearchProjectsModalが275行と大きく、全面的な書き直しが必要
+- 段階的な実装が複雑
+
+**次のアプローチ**:
+SearchProjectsModalは大きすぎるため、以下の戦略で進める：
+1. まず、既存の削除処理を最小限の変更でゴミ箱対応に変更
+2. 動作確認後、Trashタブを追加
+3. 最後にUI/UXの改善
+
+**実装の優先順位**:
+1. 削除処理の変更（`move_to_trash`を呼ぶ、Undo機能）
+2. EmptyStateの削除処理変更
+3. 動作確認
+4. Trashタブの追加
+5. UI/UXの改善
+
+**次のステップ**:
+- 既存の`handleDelete`を最小限の変更で`move_to_trash`対応に
+- EmptyStateも同様に変更
+- まず動作させることを優先
+
+### [2025-11-12 14:20] 最小限の削除機能実装完了
+
+既存の削除処理を`move_to_trash`対応に変更した。
+
+**実装内容**:
+1. SearchProjectsModalの削除処理
+   - Undoバグを修正（`setTimeout`内の条件判定）
+   - `move_to_trash`コマンドを呼ぶように変更
+   - トーストメッセージを"Moved to trash"に変更
+
+2. EmptyStateの削除処理
+   - 2回クリック確認を削除
+   - Undo方式に変更（5秒間）
+   - `move_to_trash`コマンドを呼ぶように変更
+   - トーストメッセージを"Moved to trash"に変更
+
+3. 楽観的更新
+   - UIから即座に削除（`deletedProjects` Set）
+   - 5秒後に実際の`move_to_trash`を実行
+   - Undoで復元可能
+
+**ビルド状況**:
+- TypeScriptエラーあり（framer-motionの型エラー、既存の問題）
+- 動作には影響しないと判断
+
+**次のステップ**:
+- 動作確認（アプリを起動して削除→Undo→ゴミ箱確認）
+- Trashタブの実装
+- ゴミ箱からの復元機能

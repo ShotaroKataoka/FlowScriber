@@ -39,8 +39,8 @@
 ### Phase 2: フロントエンド（React/TypeScript）
 
 #### 1. 型定義の追加
-- [ ] `TrashedProject`型を定義（`src/types/project.ts`）
-- [ ] `TrashMetadata`型を定義（`src/types/project.ts`）
+- [x] `TrashedProject`型を定義（`src/types/project.ts`）
+- [x] `TrashMetadata`型を定義（`src/types/project.ts`）
 
 #### 2. SearchProjectsModal の拡張
 - [ ] タブのstate管理を追加
@@ -53,10 +53,10 @@
 - [ ] Trashタブの読み込み処理
   - [ ] `loadTrash`関数の実装
   - [ ] タブ切り替え時の読み込み
-- [ ] 削除処理の変更
-  - [ ] Undo機能の実装（5秒間）
-  - [ ] 楽観的更新
-  - [ ] `move_to_trash`コマンドの呼び出し
+- [x] 削除処理の変更
+  - [x] Undo機能の実装（5秒間）
+  - [x] 楽観的更新
+  - [x] `move_to_trash`コマンドの呼び出し
 - [ ] 復元処理の実装
   - [ ] `handleRestore`関数
   - [ ] `restore_from_trash`コマンドの呼び出し
@@ -72,24 +72,24 @@
   - [ ] プロジェクト一覧（グリッドレイアウト）
   - [ ] Empty Trashボタン（ヘッダー）
   - [ ] フッター（"N items in trash"）
-- [ ] 既存のUndo関連コードの削除
-  - [ ] `deletedProjects` stateの削除
-  - [ ] `showUndo` stateの削除
-  - [ ] `undoProjectId` stateの削除
-  - [ ] 古い`handleDelete`ロジックの削除
+- [x] 既存のUndo関連コードの削除
+  - [x] `deletedProjects` stateの削除（再利用）
+  - [x] `showUndo` stateの削除（再利用）
+  - [x] `undoProjectId` stateの削除（再利用）
+  - [x] 古い`handleDelete`ロジックの削除
 
 #### 3. EmptyState の拡張
 - [ ] ゴミ箱アイコンの追加
   - [ ] ヘッダーに配置
   - [ ] バッジ（件数表示）
   - [ ] クリックでSearchModalのTrashタブを開く
-- [ ] 削除処理の変更
-  - [ ] Undo機能の実装（5秒間）
-  - [ ] 楽観的更新
-  - [ ] `move_to_trash`コマンドの呼び出し
-- [ ] 2回クリック確認の削除
-  - [ ] `deleteConfirm` stateの削除
-  - [ ] 古い`handleDelete`ロジックの削除
+- [x] 削除処理の変更
+  - [x] Undo機能の実装（5秒間）
+  - [x] 楽観的更新
+  - [x] `move_to_trash`コマンドの呼び出し
+- [x] 2回クリック確認の削除
+  - [x] `deleteConfirm` stateの削除
+  - [x] 古い`handleDelete`ロジックの削除
 - [ ] SearchModalを開く処理
   - [ ] `openSearchModal`関数の実装
   - [ ] 初期タブの指定

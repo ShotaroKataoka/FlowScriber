@@ -1,11 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, ChevronLeft, X, Trash2 } from 'lucide-react';
+import { Search, ChevronLeft, X } from 'lucide-react';
 import { useProjects } from '../../hooks/useProjects';
 import { useKeyboardNavigation } from '../../hooks/useKeyboardNavigation';
 import { useDebounce } from '../../hooks/useDebounce';
 import { invoke } from '@tauri-apps/api/core';
-import type { TrashedProject } from '../../types/project';
 import ProjectCard from '../common/ProjectCard';
 
 interface SearchProjectsModalProps {
@@ -13,7 +12,6 @@ interface SearchProjectsModalProps {
   onClose: () => void;
   onProjectSelect: (sessionId: string) => void;
   onBack?: () => void;
-  initialTab?: 'all' | 'trash';
 }
 
 export function SearchProjectsModal({
@@ -21,7 +19,6 @@ export function SearchProjectsModal({
   onClose,
   onProjectSelect,
   onBack,
-  initialTab = 'all',
 }: SearchProjectsModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 150);
@@ -36,7 +33,6 @@ export function SearchProjectsModal({
     projects,
     totalProjects,
     isLoading,
-    deleteProject,
     renameProject,
   } = useProjects(debouncedSearchQuery);
 
@@ -74,16 +70,25 @@ export function SearchProjectsModal({
   }, [selectedIndex]);
 
   const handleDelete = async (sessionId: string) => {
+    // Optimistic update: remove from UI immediately
     setDeletedProjects(prev => new Set(prev).add(sessionId));
     setUndoProjectId(sessionId);
     setShowUndo(true);
 
-    // Auto-hide undo after 5 seconds
-    setTimeout(() => {
-      if (undoProjectId === sessionId) {
-        setShowUndo(false);
-        deleteProject(sessionId);
-      }
+    // Auto-hide undo after 5 seconds and execute move_to_trash
+    setTimeout(async () => {
+      // Check if this is still the current undo session
+      setUndoProjectId(current => {
+        if (current === sessionId) {
+          // Execute move_to_trash
+          invoke('move_to_trash', { sessionId }).catch(err => {
+            console.error('Failed to move to trash:', err);
+          });
+          setShowUndo(false);
+          return null;
+        }
+        return current;
+      });
     }, 5000);
   };
 
@@ -229,7 +234,7 @@ export function SearchProjectsModal({
               className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60]"
             >
               <div className="bg-background border border-white/10 rounded-lg shadow-xl px-6 py-4 flex items-center gap-4">
-                <p className="text-text-primary">Project deleted</p>
+                <p className="text-text-primary">Moved to trash</p>
                 <button
                   onClick={handleUndo}
                   className="text-accent hover:text-accent/80 font-medium transition-colors"
