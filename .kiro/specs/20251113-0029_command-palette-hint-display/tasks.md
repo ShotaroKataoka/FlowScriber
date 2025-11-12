@@ -3,26 +3,26 @@
 ## Implementation Checklist
 
 ### Phase 1: Core Component
-- [ ] CommandPaletteHint.tsxを作成
-  - [ ] 基本レイアウト（⌘K Commands）
-  - [ ] スタイリング（半透明、控えめ）
-  - [ ] Hoverアニメーション
-  - [ ] クリックハンドラー（グローバルイベント発火）
-  - [ ] アクセシビリティ（role, aria-label, tabIndex）
-  - [ ] キーボードフォーカス対応（Enter/Space）
+- [x] CommandPaletteHint.tsxを作成
+  - [x] 基本レイアウト（⌘K Commands）
+  - [x] スタイリング（半透明、控えめ）
+  - [x] Hoverアニメーション
+  - [x] クリックハンドラー（グローバルイベント発火）
+  - [x] アクセシビリティ（role, aria-label, tabIndex）
+  - [x] キーボードフォーカス対応（Enter/Space）
 
 ### Phase 2: Toast Integration
-- [ ] Toast.tsxに `data-toast` 属性を追加
-- [ ] CommandPaletteHintにMutationObserver実装
-  - [ ] Toast表示検知
-  - [ ] isToastVisible state管理
-  - [ ] 位置調整（top-4 ↔ top-[88px]）
-  - [ ] Transitionアニメーション（300ms ease-out）
+- [x] Toast.tsxに `data-toast` 属性を追加
+- [x] CommandPaletteHintにMutationObserver実装
+  - [x] Toast表示検知
+  - [x] isToastVisible state管理
+  - [x] 位置調整（top-4 ↔ top-[88px]）
+  - [x] Transitionアニメーション（300ms ease-out）
 
 ### Phase 3: Global Integration
-- [ ] App.tsxにCommandPaletteHintを追加
-  - [ ] CommandPaletteと同じレベルに配置
-  - [ ] 全画面で表示されることを確認
+- [x] App.tsxにCommandPaletteHintを追加
+  - [x] CommandPaletteと同じレベルに配置
+  - [x] 全画面で表示されることを確認
 
 ### Phase 4: Testing & Refinement
 - [ ] 全画面でHint表示を確認
