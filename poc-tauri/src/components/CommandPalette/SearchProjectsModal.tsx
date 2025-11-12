@@ -512,6 +512,5 @@ function EmptyState({ searchQuery }: { searchQuery: string }) {
         </ul>
       </div>
     </div>
-    </>
   );
 }
