@@ -54,13 +54,13 @@ export default function ProjectCard({
     <Card
       className={`
         group relative overflow-hidden cursor-pointer
-        transition-all duration-200 ease-out
-        hover:-translate-y-2
-        hover:shadow-xl hover:shadow-accent/30
-        hover:scale-[1.02]
+        transition-all duration-[250ms] ease-out
+        hover:-translate-y-1
+        hover:shadow-lg
         hover:border-accent/50
         active:scale-98
         animate-fade-in
+        rounded-2xl
         ${isSelected ? 'ring-4 ring-accent -translate-y-3 shadow-2xl shadow-accent/60 scale-105 !border-accent bg-accent/10' : ''}
       `}
       style={{ animationDelay: `${index * 50}ms` }}
@@ -70,12 +70,13 @@ export default function ProjectCard({
       {onDelete && (
         <button
           className="
-            absolute top-2 right-2 z-20
+            absolute top-3 right-3 z-20
             opacity-0 group-hover:opacity-100
-            transition-opacity duration-200
-            bg-status-error/90 hover:bg-status-error
-            text-white rounded-lg p-2
-            backdrop-blur-sm
+            transition-all duration-[250ms]
+            text-white/60 hover:text-status-error
+            hover:bg-status-error/10
+            rounded-md p-1.5
+            hover:scale-110
           "
           onClick={(e) => {
             e.stopPropagation();
@@ -87,7 +88,7 @@ export default function ProjectCard({
       )}
 
       {/* Thumbnail */}
-      <div className="relative aspect-video overflow-hidden rounded-t-lg bg-white/5">
+      <div className="relative aspect-video overflow-hidden rounded-t-2xl bg-white/5">
         {project.thumbnailPath && project.thumbnailPath.length > 0 ? (
           <>
             <img
