@@ -1,15 +1,24 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 
 // Global listener state
 let globalUnlisten: UnlistenFn | null = null;
 let setupPromise: Promise<void> | null = null;
+let cleanupPromise: Promise<void> | null = null;
 let listenerCount = 0;
 let currentClickCount = 0;
 const subscribers = new Map<number, (count: number) => void>();
 let subscriberId = 0;
 
 async function ensureListener() {
+  // Wait for any pending cleanup
+  if (cleanupPromise) {
+    console.log('[useClickCount] Waiting for cleanup to complete');
+    await cleanupPromise;
+  }
+  
+  console.log('[useClickCount] ensureListener called, globalUnlisten:', !!globalUnlisten, 'setupPromise:', !!setupPromise);
+  
   // If already set up or setting up, return
   if (globalUnlisten || setupPromise) {
     console.log('[useClickCount] Listener already exists or being set up');
@@ -21,11 +30,12 @@ async function ensureListener() {
     globalUnlisten = await listen<{ click_count: number }>(
       'click-detected',
       (event) => {
-        console.log('[useClickCount] Received event:', event.payload.click_count);
+        console.log('[useClickCount] Received event:', event.payload.click_count, 'subscribers:', subscribers.size);
         currentClickCount = event.payload.click_count;
         subscribers.forEach(callback => callback(currentClickCount));
       }
     );
+    console.log('[useClickCount] Listener setup complete');
     setupPromise = null;
   })();
   
@@ -35,9 +45,19 @@ async function ensureListener() {
 function cleanupListener() {
   if (globalUnlisten && listenerCount === 0) {
     console.log('[useClickCount] Cleaning up global listener');
-    globalUnlisten();
+    const unlisten = globalUnlisten;
     globalUnlisten = null;
     currentClickCount = 0;
+    
+    // Wait a bit to ensure Tauri fully removes the listener
+    cleanupPromise = new Promise<void>(resolve => {
+      unlisten();
+      setTimeout(() => {
+        console.log('[useClickCount] Cleanup complete');
+        cleanupPromise = null;
+        resolve();
+      }, 150);
+    });
   }
 }
 
