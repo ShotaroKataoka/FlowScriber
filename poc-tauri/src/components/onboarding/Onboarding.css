@@ -589,15 +589,14 @@
   font-weight: 600;
   letter-spacing: -0.01em;
   color: #0a0e14;
-  background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+  background: #ffffff;
   border: none;
   border-radius: 12px;
   cursor: pointer;
-  transition: all 0.3s var(--ease-smooth);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 
     0 4px 16px rgba(0, 0, 0, 0.15),
-    0 2px 4px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 2px 4px rgba(0, 0, 0, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -633,15 +632,7 @@
   }
 }
 
-/* Gradient overlay on hover */
-.cta-button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, rgba(255, 153, 0, 0.1) 0%, rgba(255, 172, 49, 0.1) 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
+/* Removed gradient overlay */
 
 @keyframes buttonReveal {
   0% {
@@ -655,26 +646,19 @@
 }
 
 .cta-button:hover:not(:disabled) {
-  transform: translateY(-4px) scale(1.02);
+  transform: translateY(-2px);
   box-shadow: 
-    0 12px 32px rgba(0, 0, 0, 0.2),
-    0 4px 8px rgba(0, 0, 0, 0.15),
-    0 0 0 1px rgba(255, 153, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
-  background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
-}
-
-.cta-button:hover:not(:disabled)::after {
-  opacity: 1;
+    0 10px 20px rgba(0, 0, 0, 0.15),
+    0 4px 8px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
 }
 
 .cta-button:active:not(:disabled) {
-  transform: translateY(-2px) scale(1);
+  transform: translateY(0);
   transition: all 0.1s ease;
   box-shadow: 
-    0 6px 16px rgba(0, 0, 0, 0.15),
-    0 2px 4px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    0 5px 10px rgba(0, 0, 0, 0.15),
+    0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .cta-button:disabled {
@@ -706,11 +690,11 @@
 
 .cta-button.secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 153, 0, 0.3);
+  transform: translateY(-2px);
   box-shadow: 
     0 8px 24px rgba(0, 0, 0, 0.25),
-    0 0 0 1px rgba(255, 153, 0, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Skip Link with subtle interaction */
