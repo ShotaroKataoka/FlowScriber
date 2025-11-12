@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use crate::models::marker::MarkerSettings;
 
 /// フレーム編集情報
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -13,10 +14,15 @@ pub struct FrameEdit {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SessionEdits {
     pub frames: Vec<FrameEdit>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub marker_settings: Option<MarkerSettings>,
 }
 
 impl SessionEdits {
     pub fn new() -> Self {
-        Self { frames: Vec::new() }
+        Self { 
+            frames: Vec::new(),
+            marker_settings: None,
+        }
     }
 }

@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import type { MarkerSettings } from '../types/marker';
 
 export interface FrameEdit {
   frame_id: string;
@@ -9,6 +10,7 @@ export interface FrameEdit {
 
 export interface SessionEdits {
   frames: FrameEdit[];
+  marker_settings?: MarkerSettings;
 }
 
 export function useEdits() {

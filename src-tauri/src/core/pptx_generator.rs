@@ -1,5 +1,8 @@
 use anyhow::{Context, Result};
 use crate::core::{PlatformImageMetadata, ImageMetadataTrait};
+use crate::models::edit::SessionEdits;
+use crate::models::click::ClickEvent;
+use crate::models::marker::MarkerSettings;
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -61,20 +64,136 @@ impl PowerPointGenerator {
         Ok((width_emu, height_emu))
     }
 
-    pub fn generate(&self, image_paths: &[PathBuf], output_path: &Path) -> Result<()> {
+    fn load_clicks(&self, session_id: &str) -> Result<Vec<ClickEvent>> {
+        // Get base directory from environment or default
+        let base_dir = std::env::var("FLOWSCRIBER_BASE_DIR")
+            .unwrap_or_else(|_| {
+                dirs::video_dir()
+                    .unwrap_or_else(|| PathBuf::from("."))
+                    .join("FlowScriber")
+                    .to_string_lossy()
+                    .to_string()
+            });
+        
+        let clicks_path = PathBuf::from(base_dir)
+            .join(session_id)
+            .join("flowscriber/clicks.json");
+        
+        if !clicks_path.exists() {
+            println!("Warning: clicks.json not found, markers will be skipped");
+            return Ok(Vec::new());
+        }
+        
+        let content = fs::read_to_string(&clicks_path)
+            .context("Failed to read clicks.json")?;
+        let clicks: Vec<ClickEvent> = serde_json::from_str(&content)
+            .context("Failed to parse clicks.json")?;
+        
+        Ok(clicks)
+    }
+
+    fn find_closest_click(clicks: &[ClickEvent], timestamp: f64) -> Option<&ClickEvent> {
+        clicks.iter()
+            .min_by(|a, b| {
+                let diff_a = (a.relative_time - timestamp).abs();
+                let diff_b = (b.relative_time - timestamp).abs();
+                diff_a.partial_cmp(&diff_b).unwrap()
+            })
+            .filter(|click| (click.relative_time - timestamp).abs() < 0.1) // 100ms tolerance
+    }
+
+    fn generate_marker_xml(&self, click: &ClickEvent, settings: &MarkerSettings, id: u32, slide_offset_x: i64, slide_offset_y: i64, image_width_emu: i64, image_height_emu: i64, scaled_width: i64, scaled_height: i64) -> String {
+        // Convert pixel to EMU (1 pixel = 9525 EMU at 96 DPI)
+        // Size is height, width = height * 1.5 (horizontal aspect ratio)
+        let marker_height_emu = (settings.size as i64) * 9525;
+        let marker_width_emu = (marker_height_emu as f64 * 1.5) as i64;
+        
+        // Convert click coordinates from original image pixels to scaled EMU
+        // click.x/y are in pixels of the original image
+        let click_x_pixels = click.x;
+        let click_y_pixels = click.y;
+        
+        // Convert to EMU in original image space
+        let click_x_emu_original = (click_x_pixels * 9525.0) as i64;
+        let click_y_emu_original = (click_y_pixels * 9525.0) as i64;
+        
+        // Scale to fit the displayed image size
+        let scale_x = scaled_width as f64 / image_width_emu as f64;
+        let scale_y = scaled_height as f64 / image_height_emu as f64;
+        
+        let click_x_emu_scaled = (click_x_emu_original as f64 * scale_x) as i64;
+        let click_y_emu_scaled = (click_y_emu_original as f64 * scale_y) as i64;
+        
+        // Calculate marker position (centered on click, with slide offset)
+        let marker_x_emu = slide_offset_x + click_x_emu_scaled - (marker_width_emu / 2);
+        let marker_y_emu = slide_offset_y + click_y_emu_scaled - (marker_height_emu / 2);
+        
+        // Convert pt to EMU (1 pt = 12700 EMU)
+        let line_width_emu = (settings.line_width as i64) * 12700;
+        
+        // Remove # from hex color
+        let color_hex = settings.color.trim_start_matches('#');
+        
+        // Get shape name
+        let shape_name = settings.shape.to_pptx_shape();
+        
+        format!(
+            r#"<p:sp>
+  <p:nvSpPr>
+    <p:cNvPr id="{}" name="Click Marker"/>
+    <p:cNvSpPr/>
+    <p:nvPr/>
+  </p:nvSpPr>
+  <p:spPr>
+    <a:xfrm>
+      <a:off x="{}" y="{}"/>
+      <a:ext cx="{}" cy="{}"/>
+    </a:xfrm>
+    <a:prstGeom prst="{}">
+      <a:avLst/>
+    </a:prstGeom>
+    <a:noFill/>
+    <a:ln w="{}">
+      <a:solidFill>
+        <a:srgbClr val="{}"/>
+      </a:solidFill>
+    </a:ln>
+  </p:spPr>
+  <p:txBody>
+    <a:bodyPr/>
+    <a:lstStyle/>
+    <a:p/>
+  </p:txBody>
+</p:sp>"#,
+            id, marker_x_emu, marker_y_emu, marker_width_emu, marker_height_emu,
+            shape_name, line_width_emu, color_hex
+        )
+    }
+
+    pub fn generate(&self, session_id: &str, image_paths: &[PathBuf], edits: &SessionEdits, output_path: &Path) -> Result<()> {
         let temp_dir = std::env::temp_dir().join("flowscriber_pptx");
 
         // 1. Extract template
         self.extract_template(&temp_dir)?;
 
-        // 2. Get image dimensions from first image
+        // 2. Load marker settings
+        let marker_settings = edits.marker_settings.clone().unwrap_or_default();
+        
+        // 3. Load clicks.json if markers are enabled
+        let clicks = if marker_settings.enabled {
+            self.load_clicks(session_id)?
+        } else {
+            Vec::new()
+        };
+
+        // 4. Get image dimensions from first image
         let (image_width_emu, image_height_emu) = if !image_paths.is_empty() {
             self.get_image_dimensions_emu(&image_paths[0])?
         } else {
             (TEMPLATE_WIDTH_EMU, TEMPLATE_HEIGHT_EMU)
         };
 
-        // 3. Calculate display size to fit in template
+        // 5. Calculate display size to fit in template
         let (scaled_width, scaled_height, offset_x, offset_y) = 
             Self::calculate_image_size(image_width_emu, image_height_emu);
 
@@ -83,16 +202,16 @@ impl PowerPointGenerator {
         println!("Scaled size: {}x{} EMU", scaled_width, scaled_height);
         println!("Offset: ({}, {})", offset_x, offset_y);
 
-        // 4. Generate slides
-        self.generate_slides(image_paths, &temp_dir, scaled_width, scaled_height, offset_x, offset_y)?;
+        // 6. Generate slides with markers
+        self.generate_slides(image_paths, edits, &clicks, &marker_settings, &temp_dir, image_width_emu, image_height_emu, scaled_width, scaled_height, offset_x, offset_y)?;
 
-        // 5. Update presentation.xml
+        // 7. Update presentation.xml
         self.update_presentation(image_paths.len(), &temp_dir)?;
 
-        // 6. Update presentation.xml.rels
+        // 8. Update presentation.xml.rels
         self.update_presentation_rels(image_paths.len(), &temp_dir)?;
 
-        // 7. Update Content_Types.xml
+        // 9. Update Content_Types.xml
         self.update_content_types(image_paths.len(), &temp_dir)?;
 
         // 8. Create PPTX
@@ -127,7 +246,7 @@ impl PowerPointGenerator {
         Ok(())
     }
 
-    fn generate_slides(&self, image_paths: &[PathBuf], temp_dir: &Path, width_emu: i64, height_emu: i64, offset_x: i64, offset_y: i64) -> Result<()> {
+    fn generate_slides(&self, image_paths: &[PathBuf], edits: &SessionEdits, clicks: &[ClickEvent], marker_settings: &MarkerSettings, temp_dir: &Path, image_width_emu: i64, image_height_emu: i64, scaled_width: i64, scaled_height: i64, offset_x: i64, offset_y: i64) -> Result<()> {
         // Create directories
         fs::create_dir_all(temp_dir.join("ppt/media"))?;
         fs::create_dir_all(temp_dir.join("ppt/slides"))?;
@@ -141,6 +260,26 @@ impl PowerPointGenerator {
             let dest = temp_dir.join(format!("ppt/media/image{}.png", slide_num));
             fs::copy(image_path, dest)
                 .context(format!("Failed to copy image: {:?}", image_path))?;
+
+            // Get frame timestamp
+            let frame = edits.frames.iter()
+                .filter(|f| !f.deleted)
+                .nth(i);
+            
+            // Find closest click for this frame
+            let marker_xml = if marker_settings.enabled {
+                if let Some(frame) = frame {
+                    if let Some(click) = Self::find_closest_click(clicks, frame.adjusted_timestamp) {
+                        self.generate_marker_xml(click, marker_settings, 3, offset_x, offset_y, image_width_emu, image_height_emu, scaled_width, scaled_height)
+                    } else {
+                        String::new()
+                    }
+                } else {
+                    String::new()
+                }
+            } else {
+                String::new()
+            };
 
             // Generate slide XML
             let slide_xml = format!(
@@ -165,11 +304,12 @@ impl PowerPointGenerator {
 <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
 </p:spPr>
 </p:pic>
+{}
 </p:spTree>
 </p:cSld>
 <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sld>"#,
-                slide_num, offset_x, offset_y, width_emu, height_emu
+                slide_num, offset_x, offset_y, scaled_width, scaled_height, marker_xml
             );
 
             fs::write(

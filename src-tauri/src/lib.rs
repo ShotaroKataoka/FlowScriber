@@ -148,6 +148,7 @@ pub fn run() {
         .plugin(tauri_plugin_log::Builder::new().build())
         .plugin(tauri_plugin_mic_recorder::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .register_uri_scheme_protocol("flowscriber", |app_handle, request| {
             match handle_media_protocol(&app_handle.app_handle(), request) {
@@ -229,6 +230,7 @@ pub fn run() {
             commands::permissions::open_input_monitoring_settings,
             commands::permissions::open_screen_recording_settings,
             commands::settings::update_base_dir,
+            commands::clipboard::copy_frame_to_clipboard,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

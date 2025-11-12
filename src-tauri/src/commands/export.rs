@@ -68,7 +68,7 @@ pub async fn export_to_powerpoint(
     // 5. Generate PowerPoint
     let generator = PowerPointGenerator::new(template_path);
     generator
-        .generate(&thumbnails, &PathBuf::from(&output_path))
+        .generate(&session_id, &thumbnails, &edits, &PathBuf::from(&output_path))
         .map_err(|e| format!("Failed to generate PowerPoint: {}", e))?;
 
     Ok(format!(

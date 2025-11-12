@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Play, Pause, Plus, X, Download, ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
+import { Play, Pause, Plus, X, Download, ChevronLeft, ChevronRight, Check, Loader2, ChevronRight as ChevronRightIcon, Clipboard } from 'lucide-react';
 import Card from '@/shared/components/ui/Card';
 import Toast from '@/shared/components/ui/Toast';
 import TimelineHeader from './TimelineHeader';
@@ -8,6 +8,7 @@ import { useExport } from '@/features/export/hooks/useExport';
 import { useEdits, type SessionEdits } from '@/features/timeline/hooks/useEdits';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import { getMediaUrl } from '@/shared/utils/media';
+import { DEFAULT_MARKER_SETTINGS, MARKER_COLORS, type MarkerSettings, type MarkerShape } from '../types/marker';
 
 // @ts-ignore
 const { invoke } = window.__TAURI__.core;
@@ -35,7 +36,7 @@ export default function TimelineCanvas({
 }: TimelineCanvasProps) {
   const { frames, videoPath, isLoading } = useFrames(sessionId);
   const { exportToPowerPoint } = useExport();
-  const { saveEdits } = useEdits();
+  const { saveEdits, loadEdits } = useEdits();
   const { projects, renameProject } = useProjects();
   
   const [currentTime, setCurrentTime] = useState(0);
@@ -57,6 +58,16 @@ export default function TimelineCanvas({
   // Export state
   const [exportState, setExportState] = useState<ExportState>('idle');
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Click Marker settings
+  const [showMarkerSettings, setShowMarkerSettings] = useState(false);
+  const [markersEnabled, setMarkersEnabled] = useState(DEFAULT_MARKER_SETTINGS.enabled);
+  const [markerShape, setMarkerShape] = useState<MarkerShape>(DEFAULT_MARKER_SETTINGS.shape);
+  const [markerColor, setMarkerColor] = useState(DEFAULT_MARKER_SETTINGS.color);
+  const [markerLineWidth, setMarkerLineWidth] = useState(DEFAULT_MARKER_SETTINGS.line_width);
+  const [markerSize, setMarkerSize] = useState(DEFAULT_MARKER_SETTINGS.size);
+  const [markerSettingsLoaded, setMarkerSettingsLoaded] = useState(false);
+  const markerPopoverRef = useRef<HTMLDivElement>(null);
 
   // Cleanup timeouts on unmount
   useEffect(() => {
@@ -84,6 +95,60 @@ export default function TimelineCanvas({
       setSelectedFrames(frames);
     }
   }, [frames]);
+
+  // Load marker settings from edits.json
+  useEffect(() => {
+    const loadMarkerSettings = async () => {
+      if (!sessionId) return;
+      
+      try {
+        const edits = await loadEdits(sessionId);
+        if (edits?.marker_settings) {
+          setMarkersEnabled(edits.marker_settings.enabled);
+          setMarkerShape(edits.marker_settings.shape);
+          setMarkerColor(edits.marker_settings.color);
+          setMarkerLineWidth(edits.marker_settings.line_width);
+          setMarkerSize(edits.marker_settings.size);
+        }
+      } catch (error) {
+        console.error('Failed to load marker settings:', error);
+      } finally {
+        setMarkerSettingsLoaded(true);
+      }
+    };
+    
+    loadMarkerSettings();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId]); // loadEditsを依存配列から削除（初回のみ実行）
+
+  // Save marker settings when changed (debounced)
+  useEffect(() => {
+    // Skip if not loaded yet or selectedFrames is empty
+    if (!markerSettingsLoaded || selectedFrames.length === 0) return;
+    
+    const timer = setTimeout(() => {
+      saveMarkerSettings();
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, [markersEnabled, markerShape, markerColor, markerLineWidth, markerSize, selectedFrames, markerSettingsLoaded]);
+
+  // Close marker settings popover when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (markerPopoverRef.current && !markerPopoverRef.current.contains(event.target as Node)) {
+        setShowMarkerSettings(false);
+      }
+    };
+
+    if (showMarkerSettings) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showMarkerSettings]);
 
   // Register command callbacks
   useEffect(() => {
@@ -161,6 +226,13 @@ export default function TimelineCanvas({
   // Keyboard controls
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Close marker settings popover on Escape
+      if (e.key === 'Escape' && showMarkerSettings) {
+        e.preventDefault();
+        setShowMarkerSettings(false);
+        return;
+      }
+
       // Ignore if typing in input field
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
         return;
@@ -283,7 +355,7 @@ export default function TimelineCanvas({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [frames, isPlaying, currentTime, videoDuration, selectedFrames]);
+  }, [frames, isPlaying, currentTime, videoDuration, selectedFrames, showMarkerSettings]);
 
   // Update selected frames when frames load
   useEffect(() => {
@@ -347,17 +419,40 @@ export default function TimelineCanvas({
         setExportState('idle');
       }, 3000);
 
-    } catch (err) {
-      // Set error state
-      setExportState('error');
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      setToast({ 
-        message: `Failed to export: ${errorMessage}`, 
-        type: 'error' 
-      });
-      
-      // Reset after toast
-      setTimeout(() => setExportState('idle'), 500);
+    } catch (error) {
+      console.error('Export failed:', error);
+      setExportState('idle');
+      setToast({ message: 'Failed to export PowerPoint', type: 'error' });
+    }
+  };
+
+  // Capture current video frame
+  const captureCurrentFrame = async (): Promise<string> => {
+    if (!videoRef.current) throw new Error('Video not loaded');
+    
+    const video = videoRef.current;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas context not available');
+    
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    
+    // Convert to base64 PNG (remove data:image/png;base64, prefix)
+    return canvas.toDataURL('image/png').split(',')[1];
+  };
+
+  // Copy frame to clipboard
+  const handleCopyFrame = async () => {
+    try {
+      const base64Image = await captureCurrentFrame();
+      await invoke('copy_frame_to_clipboard', { imageData: base64Image });
+      setToast({ message: 'Frame copied to clipboard', type: 'success' });
+    } catch (error) {
+      console.error('Failed to copy frame:', error);
+      setToast({ message: 'Failed to copy frame', type: 'error' });
     }
   };
 
@@ -407,6 +502,34 @@ export default function TimelineCanvas({
         console.error('Failed to save edits:', error);
         setToast({ message: 'Failed to delete frame', type: 'error' });
       }
+    }
+  };
+
+  const saveMarkerSettings = async () => {
+    if (!sessionId || selectedFrames.length === 0) return;
+    
+    const markerSettings: MarkerSettings = {
+      enabled: markersEnabled,
+      shape: markerShape,
+      color: markerColor,
+      line_width: markerLineWidth,
+      size: markerSize,
+    };
+    
+    const edits: SessionEdits = {
+      frames: selectedFrames.map(f => ({
+        frame_id: f.id,
+        original_timestamp: f.originalTimestamp !== undefined ? f.originalTimestamp : null,
+        adjusted_timestamp: f.timestamp,
+        deleted: false,
+      })),
+      marker_settings: markerSettings,
+    };
+    
+    try {
+      await saveEdits(sessionId, edits);
+    } catch (error) {
+      console.error('Failed to save marker settings:', error);
     }
   };
 
@@ -818,37 +941,65 @@ export default function TimelineCanvas({
               </div>
             </div>
             
-            {/* Add Frame Button - Refined */}
-            <button
-              onClick={handleAddFrame}
-              className="
-                group
-                relative
-                flex items-center gap-2.5
-                px-5 py-2.5
-                bg-white/10 hover:bg-white/15
-                border border-white/20 hover:border-white/30
-                text-white font-semibold
-                rounded-xl
-                shadow-sm hover:shadow-md
-                transition-all duration-150
-                hover:scale-105
-                active:scale-95
-                will-change-transform
-              "
-            >
-              <Plus className="
-                w-4 h-4
-                transition-transform duration-150
-                group-hover:rotate-90
+            {/* Right side buttons */}
+            <div className="flex items-center gap-3">
+              {/* Copy Frame Button */}
+              <button
+                onClick={handleCopyFrame}
+                disabled={!videoPath}
+                className="
+                  group
+                  relative
+                  flex items-center gap-2.5
+                  px-5 py-2.5
+                  bg-white/10 hover:bg-white/15
+                  border border-white/20 hover:border-white/30
+                  text-white font-semibold
+                  rounded-xl
+                  shadow-sm hover:shadow-md
+                  transition-all duration-150
+                  hover:scale-105
+                  active:scale-95
+                  will-change-transform
+                  disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100
+                "
+              >
+                <Clipboard className="w-4 h-4" />
+                <span className="text-sm">Copy Frame</span>
+              </button>
+
+              {/* Add Frame Button - Refined */}
+              <button
+                onClick={handleAddFrame}
+                className="
+                  group
+                  relative
+                  flex items-center gap-2.5
+                  px-5 py-2.5
+                  bg-white/10 hover:bg-white/15
+                  border border-white/20 hover:border-white/30
+                  text-white font-semibold
+                  rounded-xl
+                  shadow-sm hover:shadow-md
+                  transition-all duration-150
+                  hover:scale-105
+                  active:scale-95
+                  will-change-transform
+                "
+              >
+                <Plus className="
+                  w-4 h-4
+                  transition-transform duration-150
+                  group-hover:rotate-90
               " />
-              <span className="text-sm">Add Frame</span>
-            </button>
+                <span className="text-sm">Add Frame</span>
+              </button>
+            </div>
           </div>
         </Card>
 
         {/* Selected Frames */}
-        <Card className="w-80 p-6">
+        <Card className="w-80 p-6 relative">
           {/* Frame List Header - Refined */}
           <div className="
             flex items-center justify-between
@@ -1118,6 +1269,269 @@ export default function TimelineCanvas({
               </div>
               );
             })
+            )}
+          </div>
+          
+          {/* Click Markers Settings */}
+          <div className="mb-3 px-1 relative">
+            <button
+              onClick={() => setShowMarkerSettings(!showMarkerSettings)}
+              className="
+                group relative w-full
+                flex items-center justify-between
+                px-3 py-2 rounded-lg
+                bg-white/5 hover:bg-white/10
+                border border-white/20 hover:border-white/30
+                transition-all duration-150
+                hover:scale-[1.02]
+              "
+            >
+              {/* Left: Label */}
+              <span className="text-xs text-text-tertiary">
+                Click Markers
+              </span>
+              
+              {/* Right: Current Settings Preview */}
+              <div className="flex items-center gap-2">
+                {markersEnabled ? (
+                  <>
+                    {/* Visual Preview */}
+                    <div 
+                      className="w-4 h-4 border-2 transition-all duration-150"
+                      style={{ 
+                        borderColor: markerColor,
+                        borderRadius: markerShape === 'circle' ? '50%' : '20%',
+                      }}
+                    />
+                    {/* Shape Name */}
+                    <span className="text-xs text-text-secondary font-medium">
+                      {markerShape === 'circle' ? 'Circle' : 'Rectangle'}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-xs text-text-tertiary">OFF</span>
+                )}
+                
+                {/* Chevron Icon */}
+                <ChevronRightIcon 
+                  className={`
+                    w-3.5 h-3.5 text-text-tertiary
+                    transition-transform duration-150
+                    ${showMarkerSettings ? 'rotate-90' : ''}
+                  `}
+                />
+              </div>
+            </button>
+
+            {/* Settings Popover */}
+            {showMarkerSettings && (
+              <div 
+                ref={markerPopoverRef}
+                onClick={(e) => e.stopPropagation()}
+                className="
+                  absolute right-0 bottom-full mb-2 z-50
+                  w-72 p-5 rounded-xl
+                  bg-[#1a1a1a] backdrop-blur-xl
+                  border border-white/20
+                  shadow-[0_8px_32px_rgba(0,0,0,0.4)]
+                  animate-fade-in
+                  origin-bottom-right
+                "
+              >
+                  {/* Header */}
+                  <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                    <h3 className="text-sm font-semibold text-text-primary">
+                      Click Markers
+                    </h3>
+                    <button
+                      onClick={() => setShowMarkerSettings(false)}
+                      className="
+                        w-6 h-6 rounded-md
+                        flex items-center justify-center
+                        hover:bg-white/10
+                        transition-all duration-150
+                      "
+                    >
+                      <X className="w-4 h-4 text-text-tertiary" />
+                    </button>
+                  </div>
+                  
+                  {/* ON/OFF Toggle */}
+                  <div className="mb-4">
+                    <label className="text-xs text-text-tertiary mb-2 block">
+                      Enable
+                    </label>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMarkersEnabled(true);
+                        }}
+                        className={`
+                          flex-1 py-2 rounded-lg text-xs font-medium
+                          transition-all duration-150
+                          ${markersEnabled 
+                            ? 'bg-accent text-gray-900 shadow-[0_0_12px_rgba(255,153,0,0.3)]' 
+                            : 'bg-white/5 text-text-tertiary hover:bg-white/10'
+                          }
+                        `}
+                      >
+                        ON
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMarkersEnabled(false);
+                        }}
+                        className={`
+                          flex-1 py-2 rounded-lg text-xs font-medium
+                          transition-all duration-150
+                          ${!markersEnabled 
+                            ? 'bg-white/20 text-white border border-white/30' 
+                            : 'bg-white/5 text-text-tertiary hover:bg-white/10'
+                          }
+                        `}
+                      >
+                        OFF
+                      </button>
+                    </div>
+                  </div>
+                  
+                  {/* Settings (markersEnabled時のみ) */}
+                  {markersEnabled && (
+                    <div className="space-y-4 animate-fade-in">
+                      {/* Shape */}
+                      <div>
+                        <label className="text-xs text-text-tertiary mb-2 block">
+                          Shape
+                        </label>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMarkerShape('circle');
+                            }}
+                            className={`
+                              group/shape
+                              flex-1 py-3 rounded-lg
+                              transition-all duration-150
+                              hover:scale-105
+                              ${markerShape === 'circle'
+                                ? 'bg-white/20 border-2 border-white/40'
+                                : 'bg-white/5 border border-white/20 hover:bg-white/10'
+                              }
+                            `}
+                          >
+                            <div className="
+                              w-8 h-8 mx-auto rounded-full border-2 border-white
+                              transition-transform duration-150
+                              group-hover/shape:scale-110
+                            " />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMarkerShape('rectangle');
+                            }}
+                            className={`
+                              group/shape
+                              flex-1 py-3 rounded-lg
+                              transition-all duration-150
+                              hover:scale-105
+                              ${markerShape === 'rectangle'
+                                ? 'bg-white/20 border-2 border-white/40'
+                                : 'bg-white/5 border border-white/20 hover:bg-white/10'
+                              }
+                            `}
+                          >
+                            <div className="
+                              w-8 h-8 mx-auto rounded border-2 border-white
+                              transition-transform duration-150
+                              group-hover/shape:scale-110
+                            " />
+                          </button>
+                        </div>
+                      </div>
+                      
+                      {/* Color */}
+                      <div>
+                        <label className="text-xs text-text-tertiary mb-2 block">
+                          Color
+                        </label>
+                        <div className="flex gap-2">
+                          {MARKER_COLORS.map(({ color, name }) => (
+                            <button
+                              key={color}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setMarkerColor(color);
+                              }}
+                              className={`
+                                group/color
+                                flex-1 h-10 rounded-lg
+                                transition-all duration-150
+                                hover:scale-110
+                                ${markerColor === color
+                                  ? 'ring-2 ring-white ring-offset-2 ring-offset-bg-secondary scale-105'
+                                  : ''
+                                }
+                              `}
+                              style={{ backgroundColor: color }}
+                              title={name}
+                            >
+                              {markerColor === color && (
+                                <Check className="w-4 h-4 mx-auto text-white" strokeWidth={3} />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      
+                      {/* Line Width */}
+                      <div>
+                        <label className="text-xs text-text-tertiary mb-2 flex justify-between">
+                          <span>Line Width</span>
+                          <span className="text-text-secondary font-medium">{markerLineWidth}pt</span>
+                        </label>
+                        <input
+                          type="range"
+                          min="1"
+                          max="5"
+                          value={markerLineWidth}
+                          onChange={(e) => setMarkerLineWidth(Number(e.target.value))}
+                          className="
+                            w-full h-2 rounded-full
+                            bg-white/10
+                            accent-accent
+                            cursor-pointer
+                          "
+                        />
+                      </div>
+                      
+                      {/* Size */}
+                      <div>
+                        <label className="text-xs text-text-tertiary mb-2 flex justify-between">
+                          <span>Size</span>
+                          <span className="text-text-secondary font-medium">{markerSize}px</span>
+                        </label>
+                        <input
+                          type="range"
+                          min="50"
+                          max="150"
+                          step="10"
+                          value={markerSize}
+                          onChange={(e) => setMarkerSize(Number(e.target.value))}
+                          className="
+                            w-full h-2 rounded-full
+                            bg-white/10
+                            accent-accent
+                            cursor-pointer
+                          "
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
             )}
           </div>
           

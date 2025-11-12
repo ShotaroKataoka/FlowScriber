@@ -65,6 +65,7 @@ pub async fn process_session_frames(
                     deleted: false,
                 }
             }).collect(),
+            marker_settings: None,
         };
         
         let edits_json = serde_json::to_string_pretty(&edits)
