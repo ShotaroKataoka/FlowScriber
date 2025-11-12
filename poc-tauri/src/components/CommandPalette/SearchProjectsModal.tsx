@@ -44,8 +44,11 @@ export function SearchProjectsModal({
 
   // Sync projects from useProjects to local state
   useEffect(() => {
-    setAllProjects(projects);
-  }, [projects]);
+    if (allProjects.length === 0 && projects.length > 0) {
+      console.log('Initializing allProjects from useProjects');
+      setAllProjects(projects);
+    }
+  }, [projects, allProjects.length]);
 
   const { selectedIndex } = useKeyboardNavigation({
     itemCount: projects.length,
@@ -185,7 +188,7 @@ export function SearchProjectsModal({
     }
   };
 
-  // Load trash when switching to trash tab, refresh projects when switching to all tab
+  // Load data when modal opens or tab switches
   useEffect(() => {
     console.log('Tab switch effect:', { activeTab, isOpen });
     if (!isOpen) return;
