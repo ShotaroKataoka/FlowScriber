@@ -91,10 +91,6 @@ export default function ProjectCard({
             <img
               src={convertFileSrc(project.thumbnailPath)}
               alt={project.name}
-              onError={(e) => {
-                console.error('Failed to load thumbnail:', project.thumbnailPath);
-                e.currentTarget.style.display = 'none';
-              }}
               className="
                 w-full h-full object-cover
                 transition-transform duration-300

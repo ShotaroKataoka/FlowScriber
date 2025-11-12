@@ -45,7 +45,6 @@ export function SearchProjectsModal({
   // Sync projects from useProjects to local state
   useEffect(() => {
     if (allProjects.length === 0 && projects.length > 0) {
-      console.log('Initializing allProjects from useProjects');
       setAllProjects(projects);
     }
   }, [projects, allProjects.length]);
@@ -143,7 +142,6 @@ export function SearchProjectsModal({
   const loadTrash = async () => {
     try {
       const result = await invoke('list_trash');
-      console.log('Trash items:', result);
       setTrashedProjects(result as any[]);
       setTrashCount((result as any[]).length);
     } catch (err) {
@@ -152,10 +150,8 @@ export function SearchProjectsModal({
   };
 
   const handleRestore = async (sessionId: string) => {
-    console.log('Restoring project:', sessionId);
     try {
       await invoke('restore_from_trash', { sessionId });
-      console.log('Restore command successful');
       
       // Remove from deletedProjects
       setDeletedProjects(prev => {
@@ -165,8 +161,6 @@ export function SearchProjectsModal({
       });
       
       await loadTrash();
-      console.log('Trash reloaded');
-      // Don't call refresh here - it will be called when user switches to All Projects tab
     } catch (err) {
       console.error('Failed to restore:', err);
     }
@@ -198,14 +192,11 @@ export function SearchProjectsModal({
 
   // Load data when modal opens or tab switches
   useEffect(() => {
-    console.log('Tab switch effect:', { activeTab, isOpen });
     if (!isOpen) return;
     
     if (activeTab === 'trash') {
-      console.log('Loading trash...');
       loadTrash();
     } else if (activeTab === 'all') {
-      console.log('Refreshing all projects...');
       loadAllProjects();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -215,7 +206,6 @@ export function SearchProjectsModal({
     try {
       setIsLoadingProjects(true);
       const result = await invoke('list_projects');
-      console.log('Projects loaded:', result);
       setAllProjects(result as any[]);
     } catch (err) {
       console.error('Failed to load projects:', err);
@@ -225,12 +215,6 @@ export function SearchProjectsModal({
   };
 
   const filteredProjects = allProjects.filter(p => !deletedProjects.has(p.sessionId));
-  
-  console.log('Render:', { 
-    allProjectsLength: allProjects.length, 
-    filteredProjectsLength: filteredProjects.length,
-    activeTab 
-  });
 
   if (!isOpen) return null;
 

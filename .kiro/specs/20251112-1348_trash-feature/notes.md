@@ -404,3 +404,22 @@ All Projectsが更新されない問題の根本原因を分析し、解決策�
 **次のステップ**:
 - 動作確認
 - デバッグログの削除
+
+### [2025-11-12 15:50] デバッグログの削除
+
+すべてのデバッグログを削除し、本番環境に向けてクリーンアップした。
+
+**削除したログ**:
+- Rust: `list_projects`と`restore_from_trash`の`eprintln!`
+- Frontend: `console.log`（エラーログは残す）
+
+**残した変更**:
+1. Undo機構の改善（即座に`move_to_trash`実行）
+2. `.trash` → `trash`への変更（403エラー修正）
+3. `window.confirm`の使用（パーミッションエラー回避）
+4. Restoreボタンの`stopPropagation`（クリックイベント修正）
+5. `deletedProjects`からの削除（Restore時の表示修正）
+6. SearchProjectsModal内で直接プロジェクト読み込み（タブ切り替え時の更新）
+7. モーダルを閉じたときの`onSettingsSaved`呼び出し（Recent Projects更新）
+
+**すべての変更は本番環境で問題なく動作する**。

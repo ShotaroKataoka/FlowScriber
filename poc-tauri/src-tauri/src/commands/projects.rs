@@ -32,7 +32,6 @@ fn get_base_path_from_store(app: &AppHandle) -> PathBuf {
 #[command]
 pub async fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
     let base_path = get_base_path_from_store(&app);
-    eprintln!("list_projects: base_path = {:?}", base_path);
 
     if !base_path.exists() {
         return Ok(Vec::new());
@@ -48,25 +47,16 @@ pub async fn list_projects(app: AppHandle) -> Result<Vec<Project>, String> {
 
         if path.is_dir() {
             if let Some(dir_name) = path.file_name().and_then(|n| n.to_str()) {
-                eprintln!("Checking directory: {}", dir_name);
                 // Exclude trash directory
                 if dir_name.starts_with("session_") && dir_name != "trash" {
-                    eprintln!("  -> Including: {}", dir_name);
                     match extract_project_info(&path) {
-                        Ok(project) => {
-                            eprintln!("  -> Successfully extracted: {}", project.session_id);
-                            projects.push(project);
-                        },
-                        Err(e) => eprintln!("  -> Failed to extract project info for {}: {}", dir_name, e),
+                        Ok(project) => projects.push(project),
+                        Err(e) => eprintln!("Failed to extract project info for {}: {}", dir_name, e),
                     }
-                } else {
-                    eprintln!("  -> Excluding: {}", dir_name);
                 }
             }
         }
     }
-
-    eprintln!("list_projects: found {} projects", projects.len());
 
     // Sort by created_at descending
     projects.sort_by(|a, b| b.created_at.cmp(&a.created_at));
@@ -135,28 +125,19 @@ pub async fn restore_from_trash(session_id: String, app: AppHandle) -> Result<()
     let source_path = trash_path.join(&session_id);
     let dest_path = base_path.join(&session_id);
 
-    eprintln!("Restoring from trash: {}", session_id);
-    eprintln!("Source: {:?}", source_path);
-    eprintln!("Dest: {:?}", dest_path);
-
     // Check if project exists in trash
     if !source_path.exists() {
-        eprintln!("Source does not exist!");
         return Err(format!("Project not found in trash: {}", session_id));
     }
 
     // Check if project already exists at destination
     if dest_path.exists() {
-        eprintln!("Destination already exists!");
         return Err(format!("Project already exists: {}", session_id));
     }
 
     // Restore project
-    eprintln!("Moving from trash to base...");
     fs::rename(&source_path, &dest_path)
         .map_err(|e| format!("Failed to restore from trash: {}", e))?;
-
-    eprintln!("Restore successful!");
 
     // Delete metadata
     let metadata_path = dest_path.join("flowscriber").join(".trash_metadata.json");
