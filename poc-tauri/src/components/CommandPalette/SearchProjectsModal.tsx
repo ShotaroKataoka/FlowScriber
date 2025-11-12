@@ -354,7 +354,10 @@ export function SearchProjectsModal({
                           onRename={() => {}}
                         />
                         <button
-                          onClick={() => handleRestore(project.sessionId)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRestore(project.sessionId);
+                          }}
                           className="w-full mt-2 px-4 py-2 bg-status-success/10 hover:bg-status-success/20 text-status-success rounded-lg transition-colors"
                         >
                           Restore
