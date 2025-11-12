@@ -177,9 +177,7 @@ export default function TimelineCanvas({
         case 'c':
         case 'C': // C: Capture frame
           e.preventDefault();
-          if (commandCallbacks.onCaptureFrame) {
-            commandCallbacks.onCaptureFrame();
-          }
+          handleAddFrame();
           break;
 
         case 'Delete':
@@ -199,9 +197,7 @@ export default function TimelineCanvas({
             }
             
             // Delete closest frame
-            if (commandCallbacks.onDeleteFrame) {
-              commandCallbacks.onDeleteFrame(closestFrame.id);
-            }
+            handleDeleteFrame(closestFrame.id);
           }
           break;
 
@@ -283,7 +279,7 @@ export default function TimelineCanvas({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [frames, isPlaying, currentTime, videoDuration]);
+  }, [frames, isPlaying, currentTime, videoDuration, selectedFrames, handleAddFrame, handleDeleteFrame]);
 
   // Update selected frames when frames load
   useEffect(() => {
