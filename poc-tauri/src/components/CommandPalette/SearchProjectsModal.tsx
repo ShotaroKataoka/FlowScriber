@@ -179,14 +179,16 @@ export function SearchProjectsModal({
     }
   };
 
-  // Load trash when switching to trash tab
+  // Load trash when switching to trash tab, refresh projects when switching to all tab
   useEffect(() => {
-    if (activeTab === 'trash' && isOpen) {
+    if (!isOpen) return;
+    
+    if (activeTab === 'trash') {
       loadTrash();
-    } else if (activeTab === 'all' && isOpen) {
+    } else if (activeTab === 'all') {
       refresh();
     }
-  }, [activeTab, isOpen]);
+  }, [activeTab, isOpen, refresh]);
 
   const filteredProjects = projects.filter(p => !deletedProjects.has(p.sessionId));
 
