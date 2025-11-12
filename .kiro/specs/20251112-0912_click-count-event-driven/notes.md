@@ -32,7 +32,52 @@
 - 既存のクリック検知実装の確認
 - Tauriイベントシステムの実装
 
-### [2025-11-12 09:30] バグ継続 - デバッグ中
+### [2025-11-12 09:35] 根本原因を発見・修正
+
+**冷静な分析**:
+- 問題：初回正常、2回目2ずつ、3回目3ずつ増える
+- これは**イベントリスナー累積**の典型的パターン
+
+**根本原因**:
+- `SessionManager`が同じ`ClickDetector`インスタンスを再利用
+- `start_with_time()`が呼ばれるたびに新しいスレッドが起動
+- 各スレッドが`mouse.hook(callback)`で新しいマウスフックを登録
+- `unhook_all()`はスレッド終了時にしか呼ばれない
+- 前のスレッドが完全に終了する前に新しいスレッドが起動
+- 結果：複数のマウスフックが同時に動作し、同じクリックに複数回反応
+
+**解決策**:
+- 毎回新しい`ClickDetector`インスタンスを作成
+- `SessionManager`に`app_handle`を保持
+- `click_detector`を`Option<ClickDetector>`に変更
+- `start_with_settings()`で新しい`ClickDetector`を作成
+- `stop()`で`take()`して古いインスタンスを破棄
+
+**実装**:
+1. `SessionManager`構造体を変更
+   - `click_detector: Option<ClickDetector>`
+   - `app_handle: AppHandle`追加
+
+2. `start_with_settings()`
+   - 新しい`ClickDetector`を作成
+   - `set_app_handle()`で設定
+   - `start_with_time()`を呼び出し
+
+3. `stop()`
+   - `take()`で`ClickDetector`を取り出し
+   - `stop()`を呼び出し
+   - インスタンスは自動的に破棄される
+
+4. 不要なコードを削除
+   - `start_with_time()`の待機ロジック
+   - `stop()`のsleep
+
+**期待される結果**:
+- 毎回新しいマウスフックが登録される
+- 古いフックは自動的にクリーンアップされる
+- 2回目以降も1クリック = 1増加
+
+
 
 **問題**:
 - 反応性は向上した（Event-drivenの効果）

@@ -8,23 +8,22 @@ use tauri::AppHandle;
 
 pub struct SessionManager {
     recorder: ScreenRecorder,
-    click_detector: ClickDetector,
+    click_detector: Option<ClickDetector>,
     current_session: Option<SessionId>,
     base_dir: PathBuf,
     recording_start_time: Option<f64>,
+    app_handle: AppHandle,
 }
 
 impl SessionManager {
     pub fn new(base_dir: PathBuf, app_handle: AppHandle) -> Self {
-        let mut click_detector = ClickDetector::new();
-        click_detector.set_app_handle(app_handle);
-        
         Self {
             recorder: ScreenRecorder::new(base_dir.clone()),
-            click_detector,
+            click_detector: None,
             current_session: None,
             base_dir,
             recording_start_time: None,
+            app_handle,
         }
     }
 
@@ -60,8 +59,11 @@ impl SessionManager {
         // Start recording with settings
         self.recorder.start_with_settings(frame_rate, quality)?;
 
-        // Start click detection with start time
-        self.click_detector.start_with_time(start_time)?;
+        // Create fresh ClickDetector for this session
+        let mut click_detector = ClickDetector::new();
+        click_detector.set_app_handle(self.app_handle.clone());
+        click_detector.start_with_time(start_time)?;
+        self.click_detector = Some(click_detector);
 
         // TODO: Start audio recording (tauri-plugin)
 
@@ -79,7 +81,10 @@ impl SessionManager {
         let recording_result = self.recorder.stop()?;
 
         // Stop click detection
-        let clicks = self.click_detector.stop()?;
+        let clicks = self.click_detector
+            .take()
+            .ok_or_else(|| anyhow::anyhow!("No click detector"))?
+            .stop()?;
 
         // TODO: Stop audio recording
 
@@ -114,7 +119,10 @@ impl SessionManager {
     }
 
     pub fn get_click_count(&self) -> usize {
-        self.click_detector.get_click_count()
+        self.click_detector
+            .as_ref()
+            .map(|d| d.get_click_count())
+            .unwrap_or(0)
     }
 
     /// セッションディレクトリを取得

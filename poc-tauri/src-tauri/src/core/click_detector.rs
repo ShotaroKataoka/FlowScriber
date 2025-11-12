@@ -32,22 +32,11 @@ impl ClickDetector {
     }
 
     pub fn start_with_time(&self, start_time: f64) -> Result<()> {
-        // Wait for previous detection to fully stop
-        for _ in 0..20 {
-            let is_detecting = self.is_detecting.lock().unwrap();
-            if !*is_detecting {
-                break;
-            }
-            drop(is_detecting);
-            std::thread::sleep(std::time::Duration::from_millis(50));
-        }
-
         let mut is_detecting = self.is_detecting.lock().unwrap();
         if *is_detecting {
             return Err(anyhow::anyhow!("Already detecting"));
         }
         *is_detecting = true;
-        drop(is_detecting);
 
         *self.recording_start_time.lock().unwrap() = Some(start_time);
         self.clicks.lock().unwrap().clear();
@@ -128,10 +117,6 @@ impl ClickDetector {
             return Err(anyhow::anyhow!("Not detecting"));
         }
         *is_detecting = false;
-        drop(is_detecting);
-
-        // Wait for thread to fully stop and unhook
-        std::thread::sleep(std::time::Duration::from_millis(150));
 
         let clicks = self.clicks.lock().unwrap().clone();
         Ok(clicks)
