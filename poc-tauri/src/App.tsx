@@ -88,6 +88,7 @@ function App() {
   };
 
   const handleRecordingStarted = () => {
+    setClickCount(0); // Reset click count for new recording
     setCurrentView('recording');
   };
 
