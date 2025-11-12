@@ -98,32 +98,33 @@ SearchProjectsModalは大きすぎるため、以下の戦略で進める：
 - EmptyStateも同様に変更
 - まず動作させることを優先
 
-### [2025-11-12 14:20] 最小限の削除機能実装完了
+### [2025-11-12 14:10] Python実装削除完了
 
-既存の削除処理を`move_to_trash`対応に変更した。
+ユーザーからの要望により、古いPython実装を削除した。
 
-**実装内容**:
-1. SearchProjectsModalの削除処理
-   - Undoバグを修正（`setTimeout`内の条件判定）
-   - `move_to_trash`コマンドを呼ぶように変更
-   - トーストメッセージを"Moved to trash"に変更
+**削除したファイル・ディレクトリ**:
+- `src/` - Python実装全体（GUI、録画、処理、モデル等）
+- `pyproject.toml`, `uv.lock` - Python依存関係
+- `.venv/` - Python仮想環境
+- `run.sh`, `install_alias.sh` - Python実行スクリプト
+- `output/`, `data/` - Python版の出力・データ（.gitignoreで除外済み）
+- ルートの`node_modules/`, `package.json`, `package-lock.json` - 不要なnode_modules
+- `.vite/`, `mise.toml` - 一時ファイル
+- `outlook_mcp.log` - ログファイル
 
-2. EmptyStateの削除処理
-   - 2回クリック確認を削除
-   - Undo方式に変更（5秒間）
-   - `move_to_trash`コマンドを呼ぶように変更
-   - トーストメッセージを"Moved to trash"に変更
+**削除結果**:
+- 258ファイル変更
+- 291,121行削除
+- 1,774行追加（SPEC関連ファイル）
 
-3. 楽観的更新
-   - UIから即座に削除（`deletedProjects` Set）
-   - 5秒後に実際の`move_to_trash`を実行
-   - Undoで復元可能
+**現在の実装**:
+- `poc-tauri/` - Rust + Tauri実装（本番）
+- `poc-pptx/` - PowerPoint生成のPoC（Rust）
 
-**ビルド状況**:
-- TypeScriptエラーあり（framer-motionの型エラー、既存の問題）
-- 動作には影響しないと判断
+**Related commit**: `3e41281` - "🧹 cleanup(trash-feature): remove legacy Python implementation"
 
 **次のステップ**:
-- 動作確認（アプリを起動して削除→Undo→ゴミ箱確認）
-- Trashタブの実装
-- ゴミ箱からの復元機能
+- ゴミ箱機能の実装に戻る
+- 動作確認とTrashタブの実装
+
+
