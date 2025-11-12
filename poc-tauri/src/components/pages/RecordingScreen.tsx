@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Square } from 'lucide-react';
+import { listen } from '@tauri-apps/api/event';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import { useSession } from '../../hooks/useSession';
-import { useClickCount } from '../../hooks/useClickCount';
 
 interface RecordingScreenProps {
   onStop: (sessionId: string) => void;
@@ -12,10 +12,8 @@ interface RecordingScreenProps {
 export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
   const { stopSession } = useSession();
-  const clickCount = useClickCount();
+  const [clickCount, setClickCount] = useState(0);
   const [isStopping, setIsStopping] = useState(false);
-
-  console.log('[RecordingScreen] Rendering with clickCount:', clickCount);
 
   useEffect(() => {
     // Timer for elapsed time
@@ -26,6 +24,18 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
     return () => {
       clearInterval(timer);
     };
+  }, []);
+
+  useEffect(() => {
+    // Event listener for click count - return Promise directly
+    const unlisten = listen<{ click_count: number }>(
+      'click-detected',
+      (event) => {
+        setClickCount(event.payload.click_count);
+      }
+    );
+
+    return unlisten;
   }, []);
 
   const handleStop = async () => {
