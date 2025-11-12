@@ -28,6 +28,8 @@ export function SearchProjectsModal({
   const [undoProjectId, setUndoProjectId] = useState<string | null>(null);
   const [trashedProjects, setTrashedProjects] = useState<any[]>([]);
   const [trashCount, setTrashCount] = useState(0);
+  const [allProjects, setAllProjects] = useState<any[]>([]);
+  const [isLoadingProjects, setIsLoadingProjects] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -39,6 +41,11 @@ export function SearchProjectsModal({
     renameProject,
     refresh,
   } = useProjects(debouncedSearchQuery);
+
+  // Sync projects from useProjects to local state
+  useEffect(() => {
+    setAllProjects(projects);
+  }, [projects]);
 
   const { selectedIndex } = useKeyboardNavigation({
     itemCount: projects.length,
@@ -180,18 +187,33 @@ export function SearchProjectsModal({
 
   // Load trash when switching to trash tab, refresh projects when switching to all tab
   useEffect(() => {
+    console.log('Tab switch effect:', { activeTab, isOpen });
     if (!isOpen) return;
     
     if (activeTab === 'trash') {
+      console.log('Loading trash...');
       loadTrash();
     } else if (activeTab === 'all') {
-      // Call refresh directly without adding to dependencies
-      refresh();
+      console.log('Refreshing all projects...');
+      loadAllProjects();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, isOpen]);
 
-  const filteredProjects = projects.filter(p => !deletedProjects.has(p.sessionId));
+  const loadAllProjects = async () => {
+    try {
+      setIsLoadingProjects(true);
+      const result = await invoke('list_projects');
+      console.log('Projects loaded:', result);
+      setAllProjects(result as any[]);
+    } catch (err) {
+      console.error('Failed to load projects:', err);
+    } finally {
+      setIsLoadingProjects(false);
+    }
+  };
+
+  const filteredProjects = allProjects.filter(p => !deletedProjects.has(p.sessionId));
 
   if (!isOpen) return null;
 
@@ -287,7 +309,7 @@ export function SearchProjectsModal({
           {/* Content */}
           <div ref={contentRef} className="flex-1 overflow-y-auto p-6">
             {activeTab === 'all' ? (
-              isLoading ? (
+              isLoadingProjects ? (
                 <LoadingState />
               ) : filteredProjects.length === 0 ? (
                 <EmptyState searchQuery={searchQuery} />
