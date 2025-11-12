@@ -3,22 +3,32 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 
 // Global listener state
 let globalUnlisten: UnlistenFn | null = null;
+let setupPromise: Promise<void> | null = null;
 let listenerCount = 0;
 let currentClickCount = 0;
 const subscribers = new Set<(count: number) => void>();
 
 async function ensureListener() {
-  if (globalUnlisten) return;
+  // If already set up or setting up, return
+  if (globalUnlisten || setupPromise) {
+    console.log('[useClickCount] Listener already exists or being set up');
+    return setupPromise || Promise.resolve();
+  }
   
   console.log('[useClickCount] Setting up global listener');
-  globalUnlisten = await listen<{ click_count: number }>(
-    'click-detected',
-    (event) => {
-      console.log('[useClickCount] Received event:', event.payload.click_count);
-      currentClickCount = event.payload.click_count;
-      subscribers.forEach(callback => callback(currentClickCount));
-    }
-  );
+  setupPromise = (async () => {
+    globalUnlisten = await listen<{ click_count: number }>(
+      'click-detected',
+      (event) => {
+        console.log('[useClickCount] Received event:', event.payload.click_count);
+        currentClickCount = event.payload.click_count;
+        subscribers.forEach(callback => callback(currentClickCount));
+      }
+    );
+    setupPromise = null;
+  })();
+  
+  return setupPromise;
 }
 
 function cleanupListener() {
