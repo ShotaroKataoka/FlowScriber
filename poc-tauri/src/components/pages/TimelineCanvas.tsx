@@ -279,7 +279,7 @@ export default function TimelineCanvas({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [frames, isPlaying, currentTime, videoDuration, selectedFrames, handleAddFrame, handleDeleteFrame]);
+  }, [frames, isPlaying, currentTime, videoDuration, selectedFrames]);
 
   // Update selected frames when frames load
   useEffect(() => {
