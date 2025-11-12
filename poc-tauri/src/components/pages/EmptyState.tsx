@@ -1,4 +1,4 @@
-import { Circle, Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Circle, Search, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import Toast from '../common/Toast';
@@ -30,8 +30,25 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
   const [undoSessionId, setUndoSessionId] = useState<string | null>(null);
   const [showUndo, setShowUndo] = useState(false);
   const [deletedProjects, setDeletedProjects] = useState<Set<string>>(new Set());
+  const [trashCount, setTrashCount] = useState(0);
   const [isHoveringCarousel, setIsHoveringCarousel] = useState(false);
   const carouselRef = useRef<HTMLDivElement>(null);
+
+  // Load trash count
+  const loadTrashCount = async () => {
+    try {
+      const result = await invoke('list_trash');
+      setTrashCount((result as any[]).length);
+    } catch (err) {
+      console.error('Failed to load trash count:', err);
+    }
+  };
+
+  useEffect(() => {
+    if (totalProjects > 0) {
+      loadTrashCount();
+    }
+  }, [totalProjects]);
 
   // Expose refresh function to parent
   useEffect(() => {
@@ -65,9 +82,11 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
       setUndoSessionId(current => {
         if (current === sessionId) {
           // Execute move_to_trash
-          invoke('move_to_trash', { sessionId }).catch(err => {
-            console.error('Failed to move to trash:', err);
-          });
+          invoke('move_to_trash', { sessionId })
+            .then(() => loadTrashCount())
+            .catch(err => {
+              console.error('Failed to move to trash:', err);
+            });
           setShowUndo(false);
           return null;
         }
@@ -195,6 +214,21 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
     <div className="h-screen flex flex-col">
       {/* Hero Section with Record Button - 60% */}
       <div className="flex-[6] px-8 flex flex-col items-center justify-center border-b border-white/5">
+        {/* Header with Trash Icon */}
+        <div className="absolute top-8 right-8">
+          <button
+            onClick={onViewAllProjects}
+            className="relative text-text-secondary hover:text-text-primary transition-colors"
+          >
+            <Trash2 className="w-5 h-5" />
+            {trashCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-status-error text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                {trashCount}
+              </span>
+            )}
+          </button>
+        </div>
+
         <h1 className="text-4xl font-bold text-text-primary mb-8">FlowScriber</h1>
         
         <button

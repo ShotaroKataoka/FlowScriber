@@ -43,35 +43,35 @@
 - [x] `TrashMetadata`型を定義（`src/types/project.ts`）
 
 #### 2. SearchProjectsModal の拡張
-- [ ] タブのstate管理を追加
-  - [ ] `activeTab: 'all' | 'trash'`
-  - [ ] `trashedProjects: TrashedProject[]`
-  - [ ] `trashCount: number`
-- [ ] タブUIの実装
-  - [ ] All Projectsタブ
-  - [ ] Trashタブ（バッジ付き）
-- [ ] Trashタブの読み込み処理
-  - [ ] `loadTrash`関数の実装
-  - [ ] タブ切り替え時の読み込み
+- [x] タブのstate管理を追加
+  - [x] `activeTab: 'all' | 'trash'`
+  - [x] `trashedProjects: TrashedProject[]`
+  - [x] `trashCount: number`
+- [x] タブUIの実装
+  - [x] All Projectsタブ
+  - [x] Trashタブ（バッジ付き）
+- [x] Trashタブの読み込み処理
+  - [x] `loadTrash`関数の実装
+  - [x] タブ切り替え時の読み込み
 - [x] 削除処理の変更
   - [x] Undo機能の実装（5秒間）
   - [x] 楽観的更新
   - [x] `move_to_trash`コマンドの呼び出し
-- [ ] 復元処理の実装
-  - [ ] `handleRestore`関数
-  - [ ] `restore_from_trash`コマンドの呼び出し
-- [ ] 完全削除処理の実装
-  - [ ] `handleDeletePermanently`関数
-  - [ ] 確認ダイアログ
-  - [ ] `delete_permanently`コマンドの呼び出し
-- [ ] Empty Trash処理の実装
-  - [ ] `handleEmptyTrash`関数
-  - [ ] 確認ダイアログ
-  - [ ] `empty_trash`コマンドの呼び出し
-- [ ] Trashタブのコンテンツ実装
-  - [ ] プロジェクト一覧（グリッドレイアウト）
-  - [ ] Empty Trashボタン（ヘッダー）
-  - [ ] フッター（"N items in trash"）
+- [x] 復元処理の実装
+  - [x] `handleRestore`関数
+  - [x] `restore_from_trash`コマンドの呼び出し
+- [x] 完全削除処理の実装
+  - [x] `handleDeletePermanently`関数
+  - [x] 確認ダイアログ
+  - [x] `delete_permanently`コマンドの呼び出し
+- [x] Empty Trash処理の実装
+  - [x] `handleEmptyTrash`関数
+  - [x] 確認ダイアログ
+  - [x] `empty_trash`コマンドの呼び出し
+- [x] Trashタブのコンテンツ実装
+  - [x] プロジェクト一覧（グリッドレイアウト）
+  - [x] Empty Trashボタン（ヘッダー）
+  - [x] フッター（"N items in trash"）
 - [x] 既存のUndo関連コードの削除
   - [x] `deletedProjects` stateの削除（再利用）
   - [x] `showUndo` stateの削除（再利用）
@@ -79,10 +79,10 @@
   - [x] 古い`handleDelete`ロジックの削除
 
 #### 3. EmptyState の拡張
-- [ ] ゴミ箱アイコンの追加
-  - [ ] ヘッダーに配置
-  - [ ] バッジ（件数表示）
-  - [ ] クリックでSearchModalのTrashタブを開く
+- [x] ゴミ箱アイコンの追加
+  - [x] ヘッダーに配置
+  - [x] バッジ（件数表示）
+  - [ ] クリックでSearchModalのTrashタブを開く（現在はプロジェクト一覧を開くのみ）
 - [x] 削除処理の変更
   - [x] Undo機能の実装（5秒間）
   - [x] 楽観的更新

@@ -20,11 +20,14 @@ export function SearchProjectsModal({
   onProjectSelect,
   onBack,
 }: SearchProjectsModalProps) {
+  const [activeTab, setActiveTab] = useState<'all' | 'trash'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const debouncedSearchQuery = useDebounce(searchQuery, 150);
   const [deletedProjects, setDeletedProjects] = useState<Set<string>>(new Set());
   const [showUndo, setShowUndo] = useState(false);
   const [undoProjectId, setUndoProjectId] = useState<string | null>(null);
+  const [trashedProjects, setTrashedProjects] = useState<any[]>([]);
+  const [trashCount, setTrashCount] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -81,9 +84,11 @@ export function SearchProjectsModal({
       setUndoProjectId(current => {
         if (current === sessionId) {
           // Execute move_to_trash
-          invoke('move_to_trash', { sessionId }).catch(err => {
-            console.error('Failed to move to trash:', err);
-          });
+          invoke('move_to_trash', { sessionId })
+            .then(() => loadTrash())
+            .catch(err => {
+              console.error('Failed to move to trash:', err);
+            });
           setShowUndo(false);
           return null;
         }
@@ -103,6 +108,54 @@ export function SearchProjectsModal({
       setShowUndo(false);
     }
   };
+
+  const loadTrash = async () => {
+    try {
+      const result = await invoke('list_trash');
+      setTrashedProjects(result as any[]);
+      setTrashCount((result as any[]).length);
+    } catch (err) {
+      console.error('Failed to load trash:', err);
+    }
+  };
+
+  const handleRestore = async (sessionId: string) => {
+    try {
+      await invoke('restore_from_trash', { sessionId });
+      await loadTrash();
+    } catch (err) {
+      console.error('Failed to restore:', err);
+    }
+  };
+
+  const handleDeletePermanently = async (sessionId: string) => {
+    if (!confirm('Delete permanently? This cannot be undone.')) return;
+    
+    try {
+      await invoke('delete_permanently', { sessionId });
+      await loadTrash();
+    } catch (err) {
+      console.error('Failed to delete permanently:', err);
+    }
+  };
+
+  const handleEmptyTrash = async () => {
+    if (!confirm(`Empty trash? All ${trashCount} items will be permanently deleted.`)) return;
+    
+    try {
+      await invoke('empty_trash');
+      await loadTrash();
+    } catch (err) {
+      console.error('Failed to empty trash:', err);
+    }
+  };
+
+  // Load trash when switching to trash tab
+  useEffect(() => {
+    if (activeTab === 'trash' && isOpen) {
+      loadTrash();
+    }
+  }, [activeTab, isOpen]);
 
   const filteredProjects = projects.filter(p => !deletedProjects.has(p.sessionId));
 
@@ -171,17 +224,44 @@ export function SearchProjectsModal({
             </button>
           </div>
 
+          {/* Tabs */}
+          <div className="flex gap-2 px-6 border-b border-white/10">
+            <button
+              onClick={() => setActiveTab('all')}
+              className={`
+                px-4 py-2 text-sm font-medium transition-colors
+                ${activeTab === 'all' 
+                  ? 'text-accent border-b-2 border-accent' 
+                  : 'text-text-secondary hover:text-text-primary'}
+              `}
+            >
+              All Projects
+            </button>
+            <button
+              onClick={() => setActiveTab('trash')}
+              className={`
+                px-4 py-2 text-sm font-medium transition-colors
+                ${activeTab === 'trash' 
+                  ? 'text-accent border-b-2 border-accent' 
+                  : 'text-text-secondary hover:text-text-primary'}
+              `}
+            >
+              Trash {trashCount > 0 && `(${trashCount})`}
+            </button>
+          </div>
+
           {/* Content */}
           <div ref={contentRef} className="flex-1 overflow-y-auto p-6">
-            {isLoading ? (
-              <LoadingState />
-            ) : filteredProjects.length === 0 ? (
-              <EmptyState searchQuery={searchQuery} />
-            ) : (
-              <div className="grid grid-cols-4 gap-4">
-                {filteredProjects.map((project, index) => (
-                  <motion.div
-                    key={project.sessionId}
+            {activeTab === 'all' ? (
+              isLoading ? (
+                <LoadingState />
+              ) : filteredProjects.length === 0 ? (
+                <EmptyState searchQuery={searchQuery} />
+              ) : (
+                <div className="grid grid-cols-4 gap-4">
+                  {filteredProjects.map((project, index) => (
+                    <motion.div
+                      key={project.sessionId}
                     ref={(el) => {
                       if (el) {
                         cardRefs.current.set(index, el);
@@ -213,13 +293,57 @@ export function SearchProjectsModal({
                   </motion.div>
                 ))}
               </div>
+            )
+            ) : (
+              /* Trash Tab */
+              <div>
+                {/* Empty Trash Button */}
+                {trashCount > 0 && (
+                  <div className="flex justify-end mb-4">
+                    <button
+                      onClick={handleEmptyTrash}
+                      className="px-4 py-2 bg-status-error/10 hover:bg-status-error/20 text-status-error rounded-lg transition-colors"
+                    >
+                      Empty Trash
+                    </button>
+                  </div>
+                )}
+
+                {trashedProjects.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-text-secondary">Trash is empty</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-4 gap-4">
+                    {trashedProjects.map((project: any, index: number) => (
+                      <div key={project.sessionId}>
+                        <ProjectCard
+                          project={project}
+                          index={index}
+                          onClick={() => {}}
+                          onDelete={() => handleDeletePermanently(project.sessionId)}
+                          onRename={() => {}}
+                        />
+                        <button
+                          onClick={() => handleRestore(project.sessionId)}
+                          className="w-full mt-2 px-4 py-2 bg-status-success/10 hover:bg-status-success/20 text-status-success rounded-lg transition-colors"
+                        >
+                          Restore
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
           </div>
 
           {/* Footer */}
           <div className="px-6 py-3 border-t border-white/10 bg-white/5">
             <p className="text-sm text-text-secondary">
-              Showing {filteredProjects.length} of {totalProjects} projects
+              {activeTab === 'all' 
+                ? `Showing ${filteredProjects.length} of ${totalProjects} projects`
+                : `${trashCount} items in trash`}
             </p>
           </div>
         </motion.div>

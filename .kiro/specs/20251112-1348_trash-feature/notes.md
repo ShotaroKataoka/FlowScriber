@@ -128,3 +128,40 @@ SearchProjectsModalは大きすぎるため、以下の戦略で進める：
 - 動作確認とTrashタブの実装
 
 
+
+### [2025-11-12 14:25] Trashタブ実装完了
+
+SearchProjectsModalにTrashタブを追加し、ゴミ箱機能の基本実装が完了した。
+
+**実装内容**:
+1. SearchProjectsModalのTrashタブ
+   - タブUI（All Projects / Trash）
+   - ゴミ箱一覧表示
+   - Empty Trashボタン
+   - 復元ボタン（各カード）
+   - 完全削除ボタン（各カードの削除アイコン）
+   - フッター（"N items in trash"）
+
+2. EmptyStateのゴミ箱アイコン
+   - ヘッダー右上に配置
+   - バッジ付き（件数表示）
+   - クリックでプロジェクト一覧を開く（Trashタブへの直接遷移は未実装）
+
+3. trashCountの自動更新
+   - 削除後にtrashCountを更新
+   - 復元・完全削除後にtrashCountを更新
+
+**実装の詳細**:
+- `loadTrash()`: ゴミ箱一覧を取得
+- `handleRestore()`: ゴミ箱から復元
+- `handleDeletePermanently()`: 完全削除（確認ダイアログ）
+- `handleEmptyTrash()`: ゴミ箱を空にする（確認ダイアログ）
+
+**残りの課題**:
+- EmptyStateのゴミ箱アイコンからTrashタブへの直接遷移（現在はプロジェクト一覧を開くのみ）
+- TypeScriptエラー（framer-motionの型エラー、既存の問題）
+
+**次のステップ**:
+- 動作確認
+- 必要に応じてUI/UXの改善
+- コミット
