@@ -45,8 +45,10 @@ pub fn run() {
             
             std::fs::create_dir_all(&output_dir)?;
             
+            let app_handle = app.handle().clone();
+            
             app.manage(AppState {
-                session_manager: Mutex::new(SessionManager::new(output_dir.clone())),
+                session_manager: Mutex::new(SessionManager::new(output_dir.clone(), app_handle)),
                 base_dir: output_dir,
             });
             

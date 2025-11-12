@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Square } from 'lucide-react';
+import { listen } from '@tauri-apps/api/event';
 import Button from '../common/Button';
 import Card from '../common/Card';
 import { useSession } from '../../hooks/useSession';
@@ -10,7 +11,7 @@ interface RecordingScreenProps {
 
 export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   const [elapsedTime, setElapsedTime] = useState(0);
-  const { sessionId, stopSession, getStatus } = useSession();
+  const { stopSession } = useSession();
   const [clickCount, setClickCount] = useState(0);
   const [isStopping, setIsStopping] = useState(false);
 
@@ -26,18 +27,26 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   }, []);
 
   useEffect(() => {
-    // Poll session status for click count every 500ms
-    const statusPoller = setInterval(async () => {
-      const status = await getStatus();
-      if (status) {
-        setClickCount(status.click_count);
-      }
-    }, 500);
+    // Event listener for click count
+    let unlisten: (() => void) | undefined;
+
+    const setupListener = async () => {
+      unlisten = await listen<{ click_count: number }>(
+        'click-detected',
+        (event) => {
+          setClickCount(event.payload.click_count);
+        }
+      );
+    };
+
+    setupListener();
 
     return () => {
-      clearInterval(statusPoller);
+      if (unlisten) {
+        unlisten();
+      }
     };
-  }, [getStatus]);
+  }, []);
 
   const handleStop = async () => {
     try {

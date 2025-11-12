@@ -4,11 +4,13 @@ use mouce::common::{MouseButton, MouseEvent};
 use mouce::{Mouse, MouseActions};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::{AppHandle, Emitter};
 
 pub struct ClickDetector {
     clicks: Arc<Mutex<Vec<ClickEvent>>>,
     is_detecting: Arc<Mutex<bool>>,
     recording_start_time: Arc<Mutex<Option<f64>>>,
+    app_handle: Option<AppHandle>,
 }
 
 impl ClickDetector {
@@ -17,7 +19,12 @@ impl ClickDetector {
             clicks: Arc::new(Mutex::new(Vec::new())),
             is_detecting: Arc::new(Mutex::new(false)),
             recording_start_time: Arc::new(Mutex::new(None)),
+            app_handle: None,
         }
+    }
+
+    pub fn set_app_handle(&mut self, handle: AppHandle) {
+        self.app_handle = Some(handle);
     }
 
     pub fn start(&self) -> Result<()> {
@@ -37,6 +44,7 @@ impl ClickDetector {
         let clicks = Arc::clone(&self.clicks);
         let is_detecting_clone = Arc::clone(&self.is_detecting);
         let recording_start_time = Arc::clone(&self.recording_start_time);
+        let app_handle = self.app_handle.clone();
 
         std::thread::spawn(move || {
             let mouse = Mouse::new();
@@ -44,6 +52,7 @@ impl ClickDetector {
             let clicks_inner = Arc::clone(&clicks);
             let is_detecting_inner = Arc::clone(&is_detecting_clone);
             let recording_start_time_inner = Arc::clone(&recording_start_time);
+            let app_handle_inner = app_handle.clone();
             
             let callback = Box::new(move |event: &MouseEvent| {
                 if !*is_detecting_inner.lock().unwrap() {
@@ -74,6 +83,14 @@ impl ClickDetector {
                         position.1 as f64,
                     );
                     clicks_inner.lock().unwrap().push(click);
+
+                    // Emit event to frontend
+                    let click_count = clicks_inner.lock().unwrap().len();
+                    if let Some(handle) = &app_handle_inner {
+                        let _ = handle.emit("click-detected", serde_json::json!({
+                            "click_count": click_count
+                        }));
+                    }
                 }
             });
 

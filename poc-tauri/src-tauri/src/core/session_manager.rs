@@ -4,6 +4,7 @@ use crate::models::edit::SessionEdits;
 use anyhow::Result;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::AppHandle;
 
 pub struct SessionManager {
     recorder: ScreenRecorder,
@@ -14,10 +15,13 @@ pub struct SessionManager {
 }
 
 impl SessionManager {
-    pub fn new(base_dir: PathBuf) -> Self {
+    pub fn new(base_dir: PathBuf, app_handle: AppHandle) -> Self {
+        let mut click_detector = ClickDetector::new();
+        click_detector.set_app_handle(app_handle);
+        
         Self {
             recorder: ScreenRecorder::new(base_dir.clone()),
-            click_detector: ClickDetector::new(),
+            click_detector,
             current_session: None,
             base_dir,
             recording_start_time: None,
