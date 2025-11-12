@@ -48,7 +48,7 @@ impl ClickDetector {
         let app_handle = self.app_handle.clone();
 
         std::thread::spawn(move || {
-            let manager = Mouse::new();
+            let mut manager = Mouse::new();
             
             let clicks_inner = Arc::clone(&clicks);
             let is_recording_inner = Arc::clone(&is_recording);
