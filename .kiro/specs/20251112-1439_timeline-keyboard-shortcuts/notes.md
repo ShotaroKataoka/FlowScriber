@@ -44,7 +44,27 @@ Phase 1とPhase 2の実装を完了した。
 - 大文字小文字両方に対応（`c`と`C`）
 - 既存のコールバック機構を活用してコードの重複を避けた
 
-次はテストフェーズ。
+### [2025-11-12 17:17] バグ修正完了
+ユーザーテストで`C`キーと`Delete`キーが動作しないことが判明。原因を調査して修正した。
 
----
-**Created**: 2025-11-12
+**問題**:
+- `commandCallbacks`という変数が存在しないのに参照していた
+- `commandCallbacks.onCaptureFrame()`や`commandCallbacks.onDeleteFrame()`を呼び出そうとしていた
+
+**原因**:
+- コールバックは`setCommandCallbacks`経由でApp.tsxに登録されるが、TimelineCanvas内部では直接関数を呼び出すべきだった
+- 既存の`handleAddFrame()`と`handleDeleteFrame()`関数が存在するのに、それを使わなかった
+
+**修正内容**:
+- `commandCallbacks.onCaptureFrame()` → `handleAddFrame()`
+- `commandCallbacks.onDeleteFrame(closestFrame.id)` → `handleDeleteFrame(closestFrame.id)`
+- useEffectの依存配列に`selectedFrames`, `handleAddFrame`, `handleDeleteFrame`を追加
+
+**学び**:
+- 実装前に既存のコードパターンを確認すべきだった
+- 他のキーハンドラ（Space, ArrowUp/Down）は直接videoRef.currentを操作していた
+- コールバック機構はコマンドパレットからの呼び出し用で、キーボードショートカットは直接関数呼び出しが正しい
+
+**Related commit**: `b454984` - "fix C and Delete key handlers"
+
+
