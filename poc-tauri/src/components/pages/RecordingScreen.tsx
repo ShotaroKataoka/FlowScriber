@@ -27,15 +27,21 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   }, []);
 
   useEffect(() => {
-    // Event listener for click count - return Promise directly
-    const unlisten = listen<{ click_count: number }>(
+    // Event listener for click count
+    let unlisten: (() => void) | undefined;
+
+    listen<{ click_count: number }>(
       'click-detected',
       (event) => {
         setClickCount(event.payload.click_count);
       }
-    );
+    ).then((fn) => {
+      unlisten = fn;
+    });
 
-    return unlisten;
+    return () => {
+      unlisten?.();
+    };
   }, []);
 
   const handleStop = async () => {
