@@ -1,0 +1,9 @@
+[package]
+name = "poc-pptx"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+zip = "0.6"
+walkdir = "2.3"
+anyhow = "1.0"

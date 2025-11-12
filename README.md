@@ -220,6 +220,21 @@ FlowScriber/
     └── specs/          # 開発SPEC
 ```
 
+## 🔒 セキュリティ
+
+FlowScriberは依存関係のセキュリティを重視しています。
+
+### 自動セキュリティスキャン
+
+- **Rust依存関係**: cargo-audit, cargo-deny による自動スキャン
+- **npm依存関係**: npm audit による自動スキャン
+- **Dependabot**: 脆弱性のある依存関係の自動更新PR作成
+- **定期スキャン**: 毎週日曜日に全依存関係をスキャン
+
+### 脆弱性の報告
+
+セキュリティ脆弱性を発見した場合は、[SECURITY.md](SECURITY.md) の手順に従って報告してください。
+
 ## 🤝 コントリビューション
 
 コントリビューションを歓迎します！詳細は [CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
