@@ -125,19 +125,28 @@ pub async fn restore_from_trash(session_id: String, app: AppHandle) -> Result<()
     let source_path = trash_path.join(&session_id);
     let dest_path = base_path.join(&session_id);
 
+    eprintln!("Restoring from trash: {}", session_id);
+    eprintln!("Source: {:?}", source_path);
+    eprintln!("Dest: {:?}", dest_path);
+
     // Check if project exists in trash
     if !source_path.exists() {
+        eprintln!("Source does not exist!");
         return Err(format!("Project not found in trash: {}", session_id));
     }
 
     // Check if project already exists at destination
     if dest_path.exists() {
+        eprintln!("Destination already exists!");
         return Err(format!("Project already exists: {}", session_id));
     }
 
     // Restore project
+    eprintln!("Moving from trash to base...");
     fs::rename(&source_path, &dest_path)
         .map_err(|e| format!("Failed to restore from trash: {}", e))?;
+
+    eprintln!("Restore successful!");
 
     // Delete metadata
     let metadata_path = dest_path.join("flowscriber").join(".trash_metadata.json");

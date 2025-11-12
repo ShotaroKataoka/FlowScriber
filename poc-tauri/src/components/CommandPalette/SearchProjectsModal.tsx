@@ -142,10 +142,14 @@ export function SearchProjectsModal({
   };
 
   const handleRestore = async (sessionId: string) => {
+    console.log('Restoring project:', sessionId);
     try {
       await invoke('restore_from_trash', { sessionId });
+      console.log('Restore command successful');
       await loadTrash();
-      await refresh(); // Refresh All Projects tab
+      console.log('Trash reloaded');
+      await refresh();
+      console.log('Projects refreshed');
     } catch (err) {
       console.error('Failed to restore:', err);
     }
