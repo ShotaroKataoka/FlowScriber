@@ -9,6 +9,7 @@
     "mic-recorder:default",
     "dialog:allow-save",
     "dialog:allow-open",
+    "dialog:allow-confirm",
     "store:default",
     "store:allow-load",
     "store:allow-get",
