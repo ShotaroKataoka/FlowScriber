@@ -332,3 +332,47 @@ rmdir ~/Movies/FlowScriber/.trash
 - アプリを再起動して動作確認
 - Restoreが正しく動作することを確認
 - タブ切り替えを削除（不要）
+
+### [2025-11-12 15:17] プロジェクト一覧の自動更新
+
+Restore後にAll ProjectsとRecent Projectsが更新されない問題を修正した。
+
+**問題**:
+- Restoreは成功しているが、UIに反映されない
+- All Projectsタブに切り替えても更新されない
+- Recent Projects（EmptyState）も更新されない
+
+**原因**:
+- タブ切り替え時にプロジェクトを再読み込みしていなかった
+- SearchProjectsModalを閉じたときにRecent Projectsを更新していなかった
+
+**解決策**:
+1. **SearchProjectsModal**: All Projectsタブに切り替えたときに`refresh()`を呼ぶ
+2. **App.tsx**: SearchProjectsModalを閉じたときに`onSettingsSaved()`を呼ぶ
+   - これによりRecent Projects（EmptyState）が更新される
+
+**実装**:
+```typescript
+// SearchProjectsModal
+useEffect(() => {
+  if (activeTab === 'trash' && isOpen) {
+    loadTrash();
+  } else if (activeTab === 'all' && isOpen) {
+    refresh(); // All Projectsタブで再読み込み
+  }
+}, [activeTab, isOpen]);
+
+// App.tsx
+onClose={() => {
+  setShowSearchProjects(false);
+  onSettingsSaved?.(); // Recent Projectsを更新
+}}
+```
+
+**結果**:
+- Restore後、All Projectsタブに切り替えると復元されたプロジェクトが表示される
+- SearchProjectsModalを閉じると、Recent Projectsが更新される
+
+**次のステップ**:
+- 動作確認
+- デバッグログの削除

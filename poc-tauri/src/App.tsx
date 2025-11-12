@@ -204,7 +204,10 @@ function App() {
       {/* Search Projects Modal */}
       <SearchProjectsModal
         isOpen={showSearchProjects}
-        onClose={() => setShowSearchProjects(false)}
+        onClose={() => {
+          setShowSearchProjects(false);
+          onSettingsSaved?.(); // Refresh projects when closing modal
+        }}
         onProjectSelect={handleProjectSelect}
       />
       

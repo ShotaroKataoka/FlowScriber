@@ -183,6 +183,8 @@ export function SearchProjectsModal({
   useEffect(() => {
     if (activeTab === 'trash' && isOpen) {
       loadTrash();
+    } else if (activeTab === 'all' && isOpen) {
+      refresh();
     }
   }, [activeTab, isOpen]);
 
