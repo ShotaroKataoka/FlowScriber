@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 
 // Global listener state
@@ -6,7 +6,8 @@ let globalUnlisten: UnlistenFn | null = null;
 let setupPromise: Promise<void> | null = null;
 let listenerCount = 0;
 let currentClickCount = 0;
-const subscribers = new Set<(count: number) => void>();
+const subscribers = new Map<number, (count: number) => void>();
+let subscriberId = 0;
 
 async function ensureListener() {
   // If already set up or setting up, return
@@ -42,28 +43,29 @@ function cleanupListener() {
 
 export function useClickCount() {
   const [clickCount, setClickCount] = useState(0);
+  const [myId] = useState(() => subscriberId++);
 
   useEffect(() => {
-    console.log('[useClickCount] Component mounted, subscribers:', listenerCount);
+    console.log('[useClickCount] Component mounted, subscribers:', listenerCount, 'id:', myId);
     listenerCount++;
     
-    // Subscribe to updates
-    subscribers.add(setClickCount);
+    // Subscribe to updates with unique ID
+    subscribers.set(myId, setClickCount);
     
     // Ensure global listener exists
     ensureListener();
 
     return () => {
-      console.log('[useClickCount] Component unmounting, subscribers:', listenerCount - 1);
+      console.log('[useClickCount] Component unmounting, subscribers:', listenerCount - 1, 'id:', myId);
       listenerCount--;
-      subscribers.delete(setClickCount);
+      subscribers.delete(myId);
       
       // Cleanup if no more subscribers
       if (listenerCount === 0) {
         cleanupListener();
       }
     };
-  }, []);
+  }, [myId]);
 
   return clickCount;
 }

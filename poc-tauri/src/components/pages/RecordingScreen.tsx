@@ -15,6 +15,8 @@ export default function RecordingScreen({ onStop }: RecordingScreenProps) {
   const clickCount = useClickCount();
   const [isStopping, setIsStopping] = useState(false);
 
+  console.log('[RecordingScreen] Rendering with clickCount:', clickCount);
+
   useEffect(() => {
     // Timer for elapsed time
     const timer = setInterval(() => {
