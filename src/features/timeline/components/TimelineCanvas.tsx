@@ -1175,11 +1175,7 @@ export default function TimelineCanvas({
                   </>
                 ) : (
                   <>
-                    <Download className="
-                      w-5 h-5
-                      transition-transform duration-150
-                      group-hover:translate-y-1
-                    " />
+                    <Download className="w-5 h-5" />
                     <span>Export to PowerPoint</span>
                   </>
                 )}
