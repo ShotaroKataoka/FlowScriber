@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Plus, X, Download, ChevronLeft, ChevronRight, Check, Loader2 } from 'lucide-react';
-import Button from '@/shared/components/ui/Button';
 import Card from '@/shared/components/ui/Card';
 import Toast from '@/shared/components/ui/Toast';
 import TimelineHeader from './TimelineHeader';

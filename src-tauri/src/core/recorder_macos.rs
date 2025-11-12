@@ -67,8 +67,8 @@ impl ScreenRecorder for MacOSRecorder {
         unsafe {
             self.swift_handle = swift_recorder_create(
                 path_cstr.as_ptr(),
-                1920,
-                1080,
+                0,  // Auto-detect display width
+                0,  // Auto-detect display height
                 frame_rate as i32,
                 bitrate
             );

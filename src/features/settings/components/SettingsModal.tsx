@@ -22,7 +22,6 @@ interface SettingsModalProps {
 export default function SettingsModal({ isOpen, onClose, onSettingsSaved, onViewTutorial }: SettingsModalProps) {
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [showSaved, setShowSaved] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
 
   // Load settings from Tauri Store
   useEffect(() => {
@@ -31,7 +30,6 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved, onView
         setSettings({
           saveLocation: stored.saveLocation,
         });
-        setIsLoading(false);
       });
     }
   }, [isOpen]);

@@ -9,7 +9,7 @@ import { SearchProjectsModal } from '@/features/projects/components/SearchProjec
 import { createCommands } from '@/features/command-palette/commands';
 import Onboarding from '@/features/onboarding/components/Onboarding';
 import SettingsModal from '@/features/settings/components/SettingsModal';
-import { getSetting, setSetting } from '@/shared/utils/store';
+import { getSetting } from '@/shared/utils/store';
 
 type View = 'empty' | 'recording' | 'timeline';
 

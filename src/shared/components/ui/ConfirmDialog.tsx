@@ -28,21 +28,23 @@ export default function ConfirmDialog({
     <AnimatePresence>
       <div className="fixed inset-0 z-[100] flex items-center justify-center">
         {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-          onClick={onCancel}
-        />
+        <div onClick={onCancel} style={{ position: 'absolute', inset: 0 }}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            style={{ width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
+          />
+        </div>
 
         {/* Dialog */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="relative bg-surface-elevated border border-white/10 rounded-xl shadow-2xl max-w-md w-full mx-4 p-6"
+          style={{ position: 'relative', maxWidth: '28rem', width: '100%', margin: '0 1rem', padding: '1.5rem' }}
         >
+          <div className="bg-surface-elevated border border-white/10 rounded-xl shadow-2xl p-6">
           {/* Icon */}
           <div className={`
             w-12 h-12 rounded-full flex items-center justify-center mb-4
@@ -84,6 +86,7 @@ export default function ConfirmDialog({
             >
               {confirmText}
             </button>
+          </div>
           </div>
         </motion.div>
       </div>

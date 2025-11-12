@@ -15,14 +15,43 @@ class ScreenRecorder {
         self.outputPath = outputPath
         let url = URL(fileURLWithPath: outputPath)
         
+        // Auto-detect display size if width/height are 0
+        var finalWidth = width
+        var finalHeight = height
+        
+        if width == 0 && height == 0 {
+            // Get display size synchronously
+            let semaphore = DispatchSemaphore(value: 0)
+            var detectedWidth = 1920
+            var detectedHeight = 1080
+            
+            Task {
+                do {
+                    let content = try await SCShareableContent.current
+                    if let display = content.displays.first {
+                        detectedWidth = display.width
+                        detectedHeight = display.height
+                    }
+                } catch {
+                    print("Failed to detect display size, using default 1920x1080")
+                }
+                semaphore.signal()
+            }
+            
+            semaphore.wait()
+            finalWidth = detectedWidth
+            finalHeight = detectedHeight
+            print("Auto-detected display size: \(finalWidth)x\(finalHeight)")
+        }
+        
         // Create AVAssetWriter
         assetWriter = try AVAssetWriter(url: url, fileType: .mp4)
         
         // Video settings
         let videoSettings: [String: Any] = [
             AVVideoCodecKey: AVVideoCodecType.h264,
-            AVVideoWidthKey: width,
-            AVVideoHeightKey: height,
+            AVVideoWidthKey: finalWidth,
+            AVVideoHeightKey: finalHeight,
             AVVideoCompressionPropertiesKey: [
                 AVVideoAverageBitRateKey: bitrate,
                 AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel

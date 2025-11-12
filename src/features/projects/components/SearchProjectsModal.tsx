@@ -49,7 +49,6 @@ export function SearchProjectsModal({
   const {
     projects,
     totalProjects,
-    isLoading,
     renameProject,
     refresh,
   } = useProjects(debouncedSearchQuery);
@@ -250,14 +249,15 @@ export function SearchProjectsModal({
       <AnimatePresence>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-8">
         {/* Overlay */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-          onClick={onClose}
-        />
+        <div onClick={onClose} style={{ position: 'absolute', inset: 0 }}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            style={{ width: '100%', height: '100%', backgroundColor: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)' }}
+          />
+        </div>
 
         {/* Modal */}
         <motion.div
@@ -265,9 +265,12 @@ export function SearchProjectsModal({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-[90%] max-w-7xl h-[85vh] bg-background border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
-          onClick={(e) => e.stopPropagation()}
+          style={{ position: 'relative', width: '90%', maxWidth: '1792px', height: '85vh' }}
         >
+          <div 
+            className="w-full h-full bg-background border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col"
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          >
           {/* Header */}
           <div className="flex items-center gap-4 px-6 py-4 border-b border-white/10 bg-white/5">
             {/* Back Button */}
@@ -349,7 +352,7 @@ export function SearchProjectsModal({
                       key={project.sessionId}
                     ref={(el) => {
                       if (el) {
-                        cardRefs.current.set(index, el);
+                        cardRefs.current.set(index, el as HTMLDivElement);
                       } else {
                         cardRefs.current.delete(index);
                       }
@@ -453,7 +456,9 @@ export function SearchProjectsModal({
                 : `${trashCount} items in trash`}
             </p>
           </div>
+          </div>
         </motion.div>
+      </div>
 
         {/* Undo Toast */}
         <AnimatePresence>
@@ -462,7 +467,7 @@ export function SearchProjectsModal({
               initial={{ opacity: 0, y: 50 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 50 }}
-              className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[60]"
+              style={{ position: 'fixed', bottom: '2rem', left: '50%', transform: 'translateX(-50%)', zIndex: 60 }}
             >
               <div className="bg-background border border-white/10 rounded-lg shadow-xl px-6 py-4 flex items-center gap-4">
                 <p className="text-text-primary">Moved to trash</p>
@@ -476,7 +481,6 @@ export function SearchProjectsModal({
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
     </AnimatePresence>
     </>
   );

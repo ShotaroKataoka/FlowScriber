@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 interface UseKeyboardNavigationProps {
   itemCount: number;
@@ -6,7 +6,7 @@ interface UseKeyboardNavigationProps {
   onClose: () => void;
   gridColumns?: number;
   isEnabled?: boolean;
-  searchInputRef?: React.RefObject<HTMLInputElement>;
+  searchInputRef?: React.RefObject<HTMLInputElement | null>;
 }
 
 export function useKeyboardNavigation({
