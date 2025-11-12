@@ -1,252 +1,73 @@
-# FlowScriber
+# React + TypeScript + Vite
 
-**操作手順書作成を劇的に効率化する、操作自動キャプチャ&PowerPoint生成ツール**
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-画面を録画しながら操作するだけで、クリックやキー入力のタイミングでスクリーンショットを自動抽出。
-後から不要な画像を削除して、PowerPointスライドを一瞬で生成できます。
+Currently, two official plugins are available:
 
-## ✨ 特徴
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-- 🎥 **自動キャプチャ**: 操作しながら自動でスクリーンショット抽出
-- ⏱️ **時間短縮**: 手動スクショ＆貼り付け作業から解放
-- ✏️ **柔軟な編集**: 録画を見ながら不要な画像を削除
-- 📊 **即座に出力**: 選択した画像から自動でPowerPoint生成
-- 🎤 **音声録音**: 説明音声も同時に録音可能（オプション）
-- 📁 **プロジェクト管理**: 後から何度でも再編集可能
+## React Compiler
 
-## 🎯 こんな人におすすめ
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-- ソフトウェアの操作手順書を作成する技術者
-- システムの使い方を説明するトレーナー
-- 製品デモ資料を作成するプレゼンター
-- チュートリアル動画の台本を作成するクリエイター
+## Expanding the ESLint configuration
 
-## 📦 インストール
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-```bash
-# 1. リポジトリをクローン
-git clone https://github.com/ShotaroKataoka/FlowScriber.git
-cd FlowScriber
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
 
-# 2. uvをインストール（未インストールの場合）
-curl -LsSf https://astral.sh/uv/install.sh | sh
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
 
-# 3. 依存関係をインストール
-uv sync
-
-# 4. アプリケーションを起動
-./run.sh
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
 
-### エイリアス登録（オプション）
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-どこからでも`flowscriber`コマンドで起動できるようにエイリアスを登録できます：
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
-```bash
-# エイリアスを登録
-./install_alias.sh
-
-# 新しいターミナルを開くか、設定を再読み込み
-source ~/.zshrc  # zshの場合
-source ~/.bashrc # bashの場合
-
-# どこからでも起動可能
-flowscriber
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
-
-### 必要要件
-
-- **macOS 10.15以降**
-- **Python 3.12** （3.13は非対応）
-
-### 権限設定
-
-初回起動時に以下の権限を許可してください：
-
-1. **画面録画権限**: システム設定 > プライバシーとセキュリティ > 画面収録
-2. **アクセシビリティ権限**: システム設定 > プライバシーとセキュリティ > アクセシビリティ
-3. **マイク権限**（音声録音を使用する場合）: システム設定 > プライバシーとセキュリティ > マイク
-
-## 🚀 使い方
-
-### 基本ワークフロー
-
-```
-1. 新規プロジェクト作成
-   ↓
-2. 録画開始 → 操作 → 録画停止
-   ↓
-3. 動画を見ながらスクリーンショットを選択
-   ↓
-4. PowerPoint生成
-```
-
-### 詳細手順
-
-#### 1️⃣ プロジェクト作成
-
-起動すると**プロジェクト一覧**が表示されます。
-
-- 「**+ New Project**」ボタンをクリック
-- プロジェクト名を入力（例: "ユーザー登録手順"）
-
-#### 2️⃣ 録画
-
-1. 大きな**赤い録画ボタン**をクリック
-2. 通常通り操作（クリック、キー入力が自動記録されます）
-3. 録画ボタンをもう一度クリックして停止
-4. 自動的にスクリーンショットが抽出されます
-
-💡 **Tips**: 
-- 音声録音をONにすると、説明音声も同時に録音できます（設定から変更）
-- クリック位置に赤い強調表示を追加できます（設定から変更）
-
-#### 3️⃣ 編集
-
-**Select**タブで録画内容を確認・編集します。
-
-- **左側**: 動画プレーヤー
-  - 再生/一時停止
-  - シークバーでドラッグ
-  - 速度調整（0.5x, 1x, 1.5x, 2x）
-  
-- **右側**: スクリーンショット一覧
-  - チェックボックスで選択/非選択
-  - サムネイルをクリックすると動画が該当時間にジャンプ
-  - 不要な画像のチェックを外す
-
-#### 4️⃣ PowerPoint生成
-
-1. **Export**タブに切り替え
-2. 選択されたスクリーンショットをプレビュー
-3. 「**Generate PowerPoint**」ボタンをクリック
-4. `output/プロジェクトID/` にPowerPointファイルが生成されます
-
-## ⚙️ 設定
-
-右上の**⚙️ Settings**ボタンから設定を変更できます。
-
-### 主な設定項目
-
-- **Click Offset**: スクリーンショットのタイミング調整（-1.0秒 〜 1.0秒）
-- **Video Quality**: 録画品質（Low / Standard / High）
-- **Record Audio**: 音声録音のON/OFF
-- **Click Highlight**: クリック位置の強調表示
-  - 色、線の太さ、サイズ、塗りつぶし
-
-## 📁 プロジェクト管理
-
-### 保存場所
-
-プロジェクトは `data/sessions/` に保存されます。
-
-```
-data/sessions/
-└── YYYYMMDD-HHMMSS/
-    ├── recording.mp4       # 録画動画
-    ├── audio.wav           # 音声（録音した場合）
-    ├── events.json         # 操作イベント
-    ├── session.json        # プロジェクトメタデータ
-    └── screenshots/        # 抽出画像
-        ├── 0001.png
-        ├── 0002.png
-        └── ...
-```
-
-### プロジェクト操作
-
-- **名前変更**: プロジェクト名の右にある✏️アイコンをクリック
-- **削除**: プロジェクトカードの🗑️アイコンをクリック
-- **再編集**: プロジェクトカードをクリックして編集画面を開く
-
-## 🛠️ トラブルシューティング
-
-### 画面録画ができない
-
-**システム設定 > プライバシーとセキュリティ > 画面収録** で、Pythonまたはターミナルに権限を付与してください。
-
-### 操作が検知されない
-
-**システム設定 > プライバシーとセキュリティ > アクセシビリティ** で、Pythonまたはターミナルに権限を付与してください。
-
-### 動画が表示されない
-
-Python 3.12を使用していることを確認してください。
-
-```bash
-python --version  # Python 3.12.x であることを確認
-```
-
-Python 3.13では互換性問題があります。
-
-### 音声が録音されない
-
-- マイク権限が許可されているか確認
-- 設定で「Record Audio」がONになっているか確認
-- macOSのサウンド設定で入力デバイスが正しく選択されているか確認
-
-## 🔧 技術スタック
-
-- **Python 3.12**
-- **CustomTkinter** - モダンなGUIフレームワーク
-- **mss** - 高速スクリーンキャプチャ
-- **opencv-python** - 動画エンコード・フレーム抽出
-- **pyaudio** - 音声録音
-- **pynput** - システムレベルの操作検知
-- **python-pptx** - PowerPoint生成
-
-## 📝 開発
-
-### SPEC駆動開発
-
-このプロジェクトは `.kiro/specs/` でSPEC管理を行っています。
-すべての機能開発の要件・設計・実装・レビューが文書化されています。
-
-### プロジェクト構造
-
-```
-FlowScriber/
-├── src/                 # ソースコード
-│   ├── gui/            # GUI層
-│   ├── recorder/       # 録画機能
-│   ├── processor/      # データ処理
-│   ├── storage/        # データ保存
-│   ├── services/       # 外部サービス
-│   └── config/         # 設定管理
-├── data/               # プロジェクトデータ（gitignore）
-├── output/             # 生成ファイル（gitignore）
-└── .kiro/              # SPEC管理
-    ├── steering/       # プロダクトステアリング
-    └── specs/          # 開発SPEC
-```
-
-## 🔒 セキュリティ
-
-FlowScriberは依存関係のセキュリティを重視しています。
-
-### 自動セキュリティスキャン
-
-- **Rust依存関係**: cargo-audit, cargo-deny による自動スキャン
-- **npm依存関係**: npm audit による自動スキャン
-- **Dependabot**: 脆弱性のある依存関係の自動更新PR作成
-- **定期スキャン**: 毎週日曜日に全依存関係をスキャン
-
-### 脆弱性の報告
-
-セキュリティ脆弱性を発見した場合は、[SECURITY.md](SECURITY.md) の手順に従って報告してください。
-
-## 🤝 コントリビューション
-
-コントリビューションを歓迎します！詳細は [CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。
-
-## 📄 ライセンス
-
-MIT License - 詳細は [LICENSE](LICENSE) をご覧ください。
-
-## 👤 作者
-
-**sktok** - [@ShotaroKataoka](https://github.com/ShotaroKataoka)
-
----
-
-**FlowScriber** - 操作の流れを記録する書記
