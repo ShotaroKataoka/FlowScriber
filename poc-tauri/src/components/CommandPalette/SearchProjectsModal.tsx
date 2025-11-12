@@ -186,9 +186,11 @@ export function SearchProjectsModal({
     if (activeTab === 'trash') {
       loadTrash();
     } else if (activeTab === 'all') {
+      // Call refresh directly without adding to dependencies
       refresh();
     }
-  }, [activeTab, isOpen, refresh]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, isOpen]);
 
   const filteredProjects = projects.filter(p => !deletedProjects.has(p.sessionId));
 
