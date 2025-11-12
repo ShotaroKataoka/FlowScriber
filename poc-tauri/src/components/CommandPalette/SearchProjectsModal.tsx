@@ -156,6 +156,14 @@ export function SearchProjectsModal({
     try {
       await invoke('restore_from_trash', { sessionId });
       console.log('Restore command successful');
+      
+      // Remove from deletedProjects
+      setDeletedProjects(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(sessionId);
+        return newSet;
+      });
+      
       await loadTrash();
       console.log('Trash reloaded');
       // Don't call refresh here - it will be called when user switches to All Projects tab
@@ -217,6 +225,12 @@ export function SearchProjectsModal({
   };
 
   const filteredProjects = allProjects.filter(p => !deletedProjects.has(p.sessionId));
+  
+  console.log('Render:', { 
+    allProjectsLength: allProjects.length, 
+    filteredProjectsLength: filteredProjects.length,
+    activeTab 
+  });
 
   if (!isOpen) return null;
 
