@@ -1,21 +1,20 @@
 use crate::core::pptx_generator::PowerPointGenerator;
 use crate::models::edit::SessionEdits;
+use crate::AppState;
 use std::fs;
 use std::path::PathBuf;
-use tauri::Manager;
+use tauri::{Manager, State};
 
 #[tauri::command]
 pub async fn export_to_powerpoint(
     app_handle: tauri::AppHandle,
     session_id: String,
     output_path: String,
+    state: State<'_, AppState>,
 ) -> Result<String, String> {
     // 1. Get session directory
-    let home_dir = dirs::home_dir().ok_or("Failed to get home directory")?;
-    let session_dir = home_dir
-        .join("Movies")
-        .join("FlowScriber")
-        .join(&session_id);
+    let base_dir = state.base_dir.lock().unwrap().clone();
+    let session_dir = base_dir.join(&session_id);
 
     if !session_dir.exists() {
         return Err(format!("Session not found: {}", session_id));

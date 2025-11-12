@@ -1,16 +1,18 @@
 use crate::core::video_processor::VideoProcessor;
 use crate::models::{click::ClickEvent, edit::{FrameEdit, SessionEdits}, frame::SessionFramesResult};
+use crate::AppState;
 use std::path::PathBuf;
+use tauri::State;
 
 #[tauri::command]
-pub async fn process_session_frames(session_id: String) -> Result<SessionFramesResult, String> {
+pub async fn process_session_frames(
+    session_id: String,
+    state: State<'_, AppState>,
+) -> Result<SessionFramesResult, String> {
     println!("=== Starting process_session_frames ===");
     println!("Session ID: {}", session_id);
     
-    let base_dir = dirs::video_dir()
-        .ok_or("Failed to get video directory")?
-        .join("FlowScriber");
-    
+    let base_dir = state.base_dir.lock().unwrap().clone();
     let session_dir = base_dir.join(&session_id);
     println!("Session dir: {:?}", session_dir);
     
@@ -91,8 +93,18 @@ pub async fn process_session_frames(session_id: String) -> Result<SessionFramesR
                         .join("thumbnails")
                         .join(format!("thumb_frame_{:.3}.png", edit.adjusted_timestamp))
                 } else {
-                    // No adjustment - use original thumbnail
-                    PathBuf::from(&click_frame.thumbnail_path)
+                    // No adjustment - try both naming conventions
+                    let new_path = session_dir
+                        .join("flowscriber")
+                        .join("thumbnails")
+                        .join(format!("thumb_frame_{:.3}.png", edit.adjusted_timestamp));
+                    
+                    if new_path.exists() {
+                        new_path
+                    } else {
+                        // Fallback to old naming convention
+                        PathBuf::from(&click_frame.thumbnail_path)
+                    }
                 };
                 
                 result_frames.push(crate::models::frame::FrameInfo {
@@ -134,27 +146,31 @@ pub async fn process_session_frames(session_id: String) -> Result<SessionFramesR
     // Debug: Print first and last frame timestamps
     if !result_frames.is_empty() {
         println!("First frame timestamp: {}", result_frames[0].timestamp);
+        println!("First frame thumbnail: {:?}", result_frames[0].thumbnail_path);
         println!("Last frame timestamp: {}", result_frames[result_frames.len() - 1].timestamp);
     }
     
-    Ok(SessionFramesResult {
+    let result = SessionFramesResult {
         video_path,
         frames: result_frames,
-    })
+    };
+    
+    println!("Video path: {:?}", result.video_path);
+    println!("Returning {} frames", result.frames.len());
+    
+    Ok(result)
 }
 
 #[tauri::command]
 pub async fn extract_single_frame(
     session_id: String,
     timestamp: f64,
+    state: State<'_, AppState>,
 ) -> Result<String, String> {
     println!("=== Extracting single frame ===");
     println!("Session ID: {}, Timestamp: {}", session_id, timestamp);
     
-    let base_dir = dirs::video_dir()
-        .ok_or("Failed to get video directory")?
-        .join("FlowScriber");
-    
+    let base_dir = state.base_dir.lock().unwrap().clone();
     let session_dir = base_dir.join(&session_id);
     let video_path = session_dir.join("recording.mp4");
     

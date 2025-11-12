@@ -8,9 +8,7 @@ import { useFrames, type Frame } from '../../hooks/useFrames';
 import { useExport } from '../../hooks/useExport';
 import { useEdits, type SessionEdits } from '../../hooks/useEdits';
 import { useProjects } from '../../hooks/useProjects';
-
-// @ts-ignore
-const { convertFileSrc } = window.__TAURI__.core;
+import { getMediaUrl } from '../../utils/media';
 
 type ExportState = 'idle' | 'exporting' | 'success' | 'error';
 
@@ -466,11 +464,11 @@ export default function TimelineCanvas({
       // 2. Update frame (clear originalTimestamp + new thumbnail)
       const updatedFrames = selectedFrames.map(f => {
         if (f.id === frameId) {
+          const filename = thumbnailPath.split('/').pop() || thumbnailPath.split('\\').pop();
           return {
             ...f,
             originalTimestamp: undefined,
-            // @ts-ignore
-            thumbnail: window.__TAURI__.core.convertFileSrc(thumbnailPath),
+            thumbnail: getMediaUrl(sessionId!, 'thumbnail', filename),
           };
         }
         return f;
@@ -558,11 +556,11 @@ export default function TimelineCanvas({
       });
       
       // Create new frame
+      const filename = thumbnailPath.split('/').pop() || thumbnailPath.split('\\').pop();
       const newFrame: Frame = {
         id: `frame-manual-${Date.now()}`,
         timestamp: currentTime,
-        // @ts-ignore
-        thumbnail: window.__TAURI__.core.convertFileSrc(thumbnailPath),
+        thumbnail: getMediaUrl(sessionId!, 'thumbnail', filename),
       };
       
       // Add to frames list (sorted by timestamp)
@@ -627,7 +625,7 @@ export default function TimelineCanvas({
             {videoPath ? (
               <video
                 ref={videoRef}
-                src={convertFileSrc(videoPath)}
+                src={videoPath}
                 className="w-full h-full object-contain cursor-pointer"
                 onClick={() => {
                   if (videoRef.current) {

@@ -21,7 +21,7 @@ impl VideoProcessor {
         let thumbnails_dir = self.session_dir.join("flowscriber").join("thumbnails");
         std::fs::create_dir_all(&thumbnails_dir)?;
 
-        let output_path = thumbnails_dir.join(format!("frame_{:.3}.png", relative_time));
+        let output_path = thumbnails_dir.join(format!("thumb_frame_{:.3}.png", relative_time));
 
         println!("Extracting frame at {} seconds from {:?}", relative_time, video_path);
         println!("Output path: {:?}", output_path);
@@ -70,11 +70,8 @@ impl VideoProcessor {
         for (idx, click) in clicks.iter().enumerate() {
             println!("Processing click {}/{}: relative_time={}", idx + 1, clicks.len(), click.relative_time);
             
-            // 相対時刻を使用してフレーム抽出
-            let frame_path = self.extract_frame(video_path, click.relative_time)?;
-
-            // サムネイル生成
-            let thumbnail_path = self.generate_thumbnail(&frame_path)?;
+            // 相対時刻を使用してフレーム抽出（サムネイルとして直接使用）
+            let thumbnail_path = self.extract_frame(video_path, click.relative_time)?;
 
             frames.push(FrameInfo {
                 frame_number: idx,
@@ -95,11 +92,8 @@ impl VideoProcessor {
     ) -> Result<PathBuf> {
         println!("Extracting frame at timestamp: {}", timestamp);
         
-        // フレーム抽出
-        let frame_path = self.extract_frame(video_path, timestamp)?;
-        
-        // サムネイル生成
-        let thumbnail_path = self.generate_thumbnail(&frame_path)?;
+        // フレーム抽出（サムネイルとして直接使用）
+        let thumbnail_path = self.extract_frame(video_path, timestamp)?;
         
         Ok(thumbnail_path)
     }

@@ -18,13 +18,7 @@
       }
     ],
     "security": {
-      "csp": null,
-      "assetProtocol": {
-        "enable": true,
-        "scope": [
-          "$VIDEO/**"
-        ]
-      }
+      "csp": null
     }
   },
   "bundle": {

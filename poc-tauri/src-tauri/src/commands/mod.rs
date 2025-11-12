@@ -4,4 +4,5 @@ pub mod video;
 pub mod export;
 pub mod edits;
 pub mod projects;
+pub mod settings;
 

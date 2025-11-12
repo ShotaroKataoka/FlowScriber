@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
+import { getMediaUrl } from '../utils/media';
 
 // @ts-ignore
-const { invoke, convertFileSrc } = window.__TAURI__.core;
+const { invoke } = window.__TAURI__.core;
 
 export interface Frame {
   id: string;
@@ -37,23 +38,28 @@ export function useFrames(sessionId: string | null) {
       setIsLoading(true);
       setError(null);
 
-      // Construct video path immediately (standard location)
-      // Format: ~/Movies/FlowScriber/{sessionId}/recording.mp4
-      // We know the path structure, so set it immediately without waiting
-      const homeDir = '/Users/sktok'; // TODO: Get dynamically if needed
-      const immediateVideoPath = `${homeDir}/Movies/FlowScriber/${sessionId}/recording.mp4`;
-      setVideoPath(immediateVideoPath);
-
-      // Now process frames (video is already loading)
+      // Process frames and get video path from backend
       const result = await invoke<SessionFramesResult>('process_session_frames', {
         sessionId: sessionId,
       });
 
-      const loadedFrames: Frame[] = result.frames.map((frame: any, index: number) => ({
-        id: `frame-${index}`,
-        timestamp: frame.timestamp,
-        thumbnail: convertFileSrc(frame.thumbnail_path),
-      }));
+      // Use video path from backend (respects user's save location setting)
+      setVideoPath(getMediaUrl(sessionId, 'video'));
+
+      const loadedFrames: Frame[] = result.frames.map((frame: any, index: number) => {
+        // Extract filename from thumbnail_path
+        const pathStr = typeof frame.thumbnail_path === 'string' 
+          ? frame.thumbnail_path 
+          : String(frame.thumbnail_path);
+        
+        const filename = pathStr.split('/').pop() || pathStr.split('\\').pop();
+        
+        return {
+          id: `frame-${index}`,
+          timestamp: frame.timestamp,
+          thumbnail: getMediaUrl(sessionId, 'thumbnail', filename),
+        };
+      });
 
       console.log('=== Loaded frames ===');
       console.log('First frame:', loadedFrames[0]);

@@ -4,9 +4,7 @@ import Card from './Card';
 import type { Project } from '../../types/project';
 import { formatRelativeTime, formatDuration } from '../../utils/format';
 import { HighlightedText } from './HighlightedText';
-
-// @ts-ignore
-const { convertFileSrc } = window.__TAURI__.core;
+import { getMediaUrl } from '../../utils/media';
 
 interface ProjectCardProps {
   project: Project;
@@ -92,7 +90,7 @@ export default function ProjectCard({
         {project.thumbnailPath && project.thumbnailPath.length > 0 ? (
           <>
             <img
-              src={convertFileSrc(project.thumbnailPath)}
+              src={getMediaUrl(project.sessionId, 'thumbnail', project.thumbnailPath.split('/').pop() || project.thumbnailPath.split('\\').pop())}
               alt={project.name}
               className="
                 w-full h-full object-cover

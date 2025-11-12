@@ -41,6 +41,13 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved, onView
     setSettings(newSettings);
     await saveSettingsToStore(newSettings);
     
+    // Update backend base_dir
+    try {
+      await invoke('update_base_dir', { newPath: newSettings.saveLocation });
+    } catch (error) {
+      console.error('Failed to update base_dir:', error);
+    }
+    
     // Notify parent that settings changed
     onSettingsSaved?.();
     

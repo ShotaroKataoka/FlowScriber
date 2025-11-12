@@ -124,18 +124,9 @@ impl SessionManager {
         self.click_detector.get_click_count()
     }
 
-    /// セッションディレクトリを取得
-    fn get_session_dir(session_id: &SessionId) -> PathBuf {
-        let home_dir = dirs::home_dir().expect("Failed to get home directory");
-        home_dir
-            .join("Movies")
-            .join("FlowScriber")
-            .join(&session_id.0)
-    }
-
     /// edits.jsonを保存
     pub fn save_edits(&self, session_id: &SessionId, edits: &SessionEdits) -> Result<()> {
-        let session_dir = Self::get_session_dir(session_id);
+        let session_dir = self.base_dir.join(&session_id.0);
         let flowscriber_dir = session_dir.join("flowscriber");
         std::fs::create_dir_all(&flowscriber_dir)?;
         
@@ -148,7 +139,7 @@ impl SessionManager {
 
     /// edits.jsonを読み込み
     pub fn load_edits(&self, session_id: &SessionId) -> Result<Option<SessionEdits>> {
-        let session_dir = Self::get_session_dir(session_id);
+        let session_dir = self.base_dir.join(&session_id.0);
         let edits_path = session_dir.join("flowscriber").join("edits.json");
         
         if !edits_path.exists() {
