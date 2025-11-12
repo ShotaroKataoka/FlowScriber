@@ -167,8 +167,6 @@ export function SearchProjectsModal({
   };
 
   const handleDeletePermanently = async (sessionId: string) => {
-    if (!window.confirm('Delete permanently? This cannot be undone.')) return;
-    
     try {
       await invoke('delete_permanently', { sessionId });
       await loadTrash();
