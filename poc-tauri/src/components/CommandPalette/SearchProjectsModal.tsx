@@ -478,6 +478,7 @@ export function SearchProjectsModal({
         </AnimatePresence>
       </div>
     </AnimatePresence>
+    </>
   );
 }
 
