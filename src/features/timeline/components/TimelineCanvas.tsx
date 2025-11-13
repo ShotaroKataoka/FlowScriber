@@ -645,6 +645,11 @@ export default function TimelineCanvas({
         })),
       };
       
+      console.log('=== Saving edits.json ===');
+      console.log('Frame ID:', frameId);
+      console.log('Preserved originalTimestamp:', originalTimestamp);
+      console.log('Edits:', JSON.stringify(edits, null, 2));
+      
       await saveEdits(sessionId, edits);
       setToast({ message: 'Adjustment applied', type: 'success' });
     } catch (error) {
