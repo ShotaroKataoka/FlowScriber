@@ -127,3 +127,36 @@ return {
 
 ---
 **Created**: 2025-11-14
+
+### [2025-11-14 07:50] UI Fix: Add isAdjusting Flag
+
+調整UIが常に表示される問題を修正。
+
+**問題**:
+全てのフレームに `originalTimestamp` を設定したため、調整UIが常に表示されるようになった
+
+**原因**:
+UI表示条件が `originalTimestamp !== undefined` だったため
+
+**解決策**:
+`isAdjusting` フラグを追加
+
+**動作**:
+- 調整開始: `isAdjusting = true`
+- 確定/キャンセル: `isAdjusting = undefined`
+- 初期ロード: `isAdjusting = undefined`（常に）
+
+**UI表示条件**:
+```typescript
+frame.isAdjusting
+  ? 'opacity-100 pointer-events-auto'
+  : 'opacity-0 group-hover:opacity-100 ...'
+```
+
+**影響範囲**:
+- `useFrames.ts`: Frame型に `isAdjusting` 追加
+- `TimelineCanvas.tsx`: 調整開始/確定/キャンセル時にフラグ設定/クリア
+- `TimelineCanvas.tsx`: UI表示条件を `isAdjusting` に変更
+
+---
+**Created**: 2025-11-14

@@ -8,6 +8,7 @@ export interface Frame {
   id: string;
   timestamp: number;
   originalTimestamp?: number;
+  isAdjusting?: boolean;
   thumbnail: string;
 }
 
