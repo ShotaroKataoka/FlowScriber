@@ -359,10 +359,7 @@ export default function TimelineCanvas({
       return Math.abs(curr.timestamp - currentTime) < Math.abs(prev.timestamp - currentTime) ? curr : prev;
     });
 
-    // Only update currentFrameId if not set (initial state)
-    if (!currentFrameId) {
-      setCurrentFrameId(closestFrame.id);
-    }
+    setCurrentFrameId(closestFrame.id);
 
     const frameElement = frameRefs.current[closestFrame.id];
     if (frameElement) {
@@ -767,11 +764,11 @@ export default function TimelineCanvas({
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex gap-6 pt-4 px-8 pb-8">
+      <div className="flex-1 flex gap-6 pt-3 px-8 pb-4">
         {/* Video Preview with Timeline */}
         <Card className="flex-1 p-6 flex flex-col">
           {/* Video Preview */}
-          <div className="flex-1 bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded-lg mb-4 flex items-center justify-center overflow-hidden">
+          <div className="flex-1 bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded-lg mb-2 flex items-center justify-center overflow-hidden">
             {videoPath ? (
               <video
                 ref={videoRef}
@@ -807,8 +804,8 @@ export default function TimelineCanvas({
           </div>
           
           {/* Timeline Seekbar */}
-          <div className="mb-3">
-            <div className="flex justify-between text-sm text-text-tertiary mb-3 font-mono">
+          <div className="mb-2">
+            <div className="flex justify-between text-sm text-text-tertiary mb-2 font-mono">
               <span className="font-semibold text-text-secondary">{formatTime(currentTime)}</span>
               <span>{formatTime(videoDuration)}</span>
             </div>
@@ -851,6 +848,7 @@ export default function TimelineCanvas({
                 className="absolute inset-0 cursor-pointer"
                 style={{ margin: '-12px 0', padding: '12px 0' }}
                 onMouseDown={(e) => {
+                  e.preventDefault(); // Prevent text selection
                   const element = e.currentTarget;
                   const rect = element.getBoundingClientRect();
                   const startX = e.clientX;
@@ -1114,7 +1112,7 @@ export default function TimelineCanvas({
                 >
                 <button
                   onClick={() => handleFrameClick(frame)}
-                  className="w-full p-2"
+                  className="w-full p-2 cursor-pointer"
                 >
                   {/* Thumbnail only - world-class simplicity */}
                   <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded overflow-hidden">
