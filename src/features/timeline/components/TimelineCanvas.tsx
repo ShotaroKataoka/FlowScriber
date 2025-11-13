@@ -132,7 +132,7 @@ export default function TimelineCanvas({
     }, 100);
     
     return () => clearTimeout(timer);
-  }, [markersEnabled, markerShape, markerColor, markerLineWidth, markerSize, selectedFrames, markerSettingsLoaded]);
+  }, [markersEnabled, markerShape, markerColor, markerLineWidth, markerSize, markerSettingsLoaded]);
 
   // Close marker settings popover when clicking outside
   useEffect(() => {

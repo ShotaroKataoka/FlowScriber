@@ -160,3 +160,39 @@ frame.isAdjusting
 
 ---
 **Created**: 2025-11-14
+
+### [2025-11-14 08:33] Root Cause Fix: Remove selectedFrames from useEffect
+
+Apply後に `original_timestamp` が `null` になる問題を修正。
+
+**問題**:
+Apply時に正しく保存されるが、100ms後に再度保存が走り `null` で上書きされる
+
+**原因**:
+```typescript
+useEffect(() => {
+  saveMarkerSettings();
+}, [markersEnabled, ..., selectedFrames]);  // ← selectedFrames が依存配列に
+```
+
+Apply時に `setSelectedFrames(updatedFrames)` を呼ぶと、`useEffect` が発火し、`saveMarkerSettings()` が実行される。
+
+`saveMarkerSettings()` は `selectedFrames` を使って保存するため、`originalTimestamp: undefined` の状態が保存される。
+
+**修正**:
+依存配列から `selectedFrames` を削除
+
+```typescript
+useEffect(() => {
+  saveMarkerSettings();
+}, [markersEnabled, ..., markerSettingsLoaded]);  // selectedFrames 削除
+```
+
+**理由**:
+マーカー設定の変更時のみ保存すれば良いので、`selectedFrames` は不要
+
+**影響範囲**:
+- `TimelineCanvas.tsx`: useEffect依存配列から `selectedFrames` 削除
+
+---
+**Created**: 2025-11-14
