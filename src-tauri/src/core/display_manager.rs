@@ -84,7 +84,7 @@ impl DisplayManager {
                 let is_main = screen == main_screen;
                 
                 displays.push(Display {
-                    id: format!("display-{}", display_id),
+                    id: display_id.to_string(),
                     name: if is_main {
                         format!("Display {} (Main)", i + 1)
                     } else {
@@ -117,11 +117,10 @@ impl DisplayManager {
     
     #[cfg(target_os = "macos")]
     fn capture_display_preview_macos(&self, display_id: &str) -> Result<Vec<u8>, DisplayError> {
-        // Extract display number from id (e.g., "display-123" -> 123)
+        // Parse display ID (now just a number string)
         let display_num = display_id
-            .strip_prefix("display-")
-            .and_then(|s| s.parse::<u32>().ok())
-            .ok_or_else(|| DisplayError::DisplayNotFound(display_id.to_string()))?;
+            .parse::<u32>()
+            .map_err(|_| DisplayError::DisplayNotFound(display_id.to_string()))?;
         
         use std::process::Command;
         
