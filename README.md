@@ -1,73 +1,94 @@
-# React + TypeScript + Vite
+# FlowScriber
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+画面録画から自動でPowerPointを生成するデスクトップアプリケーション
 
-Currently, two official plugins are available:
+## 特徴
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 🎬 **簡単な画面録画**: ワンクリックで画面録画を開始
+- 📸 **自動フレーム抽出**: クリック位置を自動検出してフレームを生成
+- ✏️ **直感的な編集**: タイムスタンプ調整、フレーム追加・削除
+- 🎨 **クリックマーカー**: クリック位置を視覚的に表示（カスタマイズ可能）
+- 📊 **PowerPoint出力**: 編集したフレームをPowerPointスライドとして出力
 
-## React Compiler
+## インストール
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### macOS
 
-## Expanding the ESLint configuration
+1. [Releases](https://github.com/sktok/flowscriber/releases)から最新の`.dmg`ファイルをダウンロード
+2. `.dmg`ファイルを開き、FlowScriberをApplicationsフォルダにドラッグ
+3. アプリケーションを起動
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 使い方
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### 1. 録画開始
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+1. アプリを起動
+2. 「Start Recording」ボタンをクリック
+3. 3秒のカウントダウン後、録画が開始されます
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 2. 録画中
+
+- 画面上でクリックした位置が自動的に記録されます
+- 録画時間とクリック数が表示されます
+- 「Stop Recording」で録画を終了
+
+### 3. 編集
+
+録画終了後、Timeline Canvasが表示されます：
+
+- **動画プレビュー**: 録画した動画を再生・確認
+- **フレームリスト**: 自動生成されたフレーム一覧
+- **タイムスタンプ調整**: ±0.1秒ボタンでフレームのタイミングを微調整
+- **フレーム追加**: 「+」ボタンで現在の時刻にフレームを追加
+- **フレーム削除**: 「×」ボタンで不要なフレームを削除
+- **クリックマーカー設定**: マーカーの形状・色・サイズをカスタマイズ
+
+### 4. エクスポート
+
+1. 「Export to PowerPoint」ボタンをクリック
+2. 保存先を選択
+3. PowerPointファイルが生成されます
+
+## キーボードショートカット
+
+- `Space`: 再生/一時停止
+- `C`: 現在の時刻にフレームを追加
+- `↑`: 前のフレームへ移動
+- `↓`: 次のフレームへ移動
+- `←`: 0.1秒戻る
+- `→`: 0.1秒進む
+- `Delete/Backspace`: 最も近いフレームを削除
+
+## 開発
+
+### 必要な環境
+
+- Node.js 20+
+- Rust
+- macOS (開発環境)
+
+### セットアップ
+
+```bash
+# 依存関係のインストール
+npm install
+
+# 開発サーバー起動
+npm run tauri dev
+
+# ビルド
+npm run tauri build
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## ライセンス
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+MIT
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## リリース
+
+タグをプッシュすると自動的にビルド・リリースされます：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
 ```
