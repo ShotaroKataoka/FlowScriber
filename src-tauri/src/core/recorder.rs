@@ -26,6 +26,10 @@ impl ScreenRecorder {
         self.inner.start_with_settings(frame_rate, quality)
     }
 
+    pub fn start_with_settings_and_display(&mut self, frame_rate: u32, quality: &str, display_id: Option<String>) -> Result<()> {
+        self.inner.start_with_settings_and_display(frame_rate, quality, display_id)
+    }
+
     pub fn stop(&mut self) -> Result<RecordingResult> {
         self.inner.stop()
     }

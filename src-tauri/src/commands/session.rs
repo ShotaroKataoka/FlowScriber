@@ -20,6 +20,18 @@ pub async fn start_session(
 }
 
 #[tauri::command]
+pub async fn start_session_with_settings(
+    state: State<'_, AppState>,
+    frame_rate: u32,
+    quality: String,
+    display_id: Option<String>
+) -> Result<SessionId, String> {
+    let mut manager = state.session_manager.lock().unwrap();
+    manager.start_with_settings(frame_rate, &quality, display_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 pub async fn stop_session(state: State<'_, AppState>) -> Result<SessionResult, String> {
     let mut manager = state.session_manager.lock().unwrap();
     manager.stop().map_err(|e| e.to_string())

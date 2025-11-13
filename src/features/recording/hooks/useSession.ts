@@ -9,15 +9,29 @@ interface SessionStatus {
   click_count: number;
 }
 
+interface StartSessionOptions {
+  frameRate?: number;
+  quality?: string;
+  displayId?: string | null;
+}
+
 export function useSession() {
   const [isRecording, setIsRecording] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const startSession = async () => {
+  const startSession = async (options?: StartSessionOptions) => {
     try {
       setError(null);
-      await invoke('start_session');
+      if (options) {
+        await invoke('start_session_with_settings', {
+          frameRate: options.frameRate || 60,
+          quality: options.quality || 'high',
+          displayId: options.displayId || null,
+        });
+      } else {
+        await invoke('start_session');
+      }
       setIsRecording(true);
     } catch (err) {
       setError(err as string);

@@ -6,6 +6,8 @@ import { useSession } from '@/features/recording/hooks/useSession';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import ProjectCard from '@/features/projects/components/ProjectCard';
 import { DisplaySelector } from '@/features/display-selection/components/DisplaySelector';
+import { useDisplays } from '@/features/display-selection/hooks/useDisplays';
+import { getSetting } from '@/shared/utils/store';
 
 interface EmptyStateProps {
   onRecordingStarted: () => void;
@@ -16,6 +18,7 @@ interface EmptyStateProps {
 
 export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefreshProjects, onViewAllProjects }: EmptyStateProps) {
   const { startSession, error } = useSession();
+  const { selectedDisplay } = useDisplays();
   const [searchQuery, setSearchQuery] = useState('');
   const {
     projects,
@@ -47,7 +50,18 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
   const handleStartRecording = async () => {
     try {
       setIsStarting(true);
-      await startSession();
+      
+      // Get settings
+      const frameRate = await getSetting('frameRate');
+      const quality = await getSetting('quality');
+      
+      // Start session with settings and selected display
+      await startSession({
+        frameRate,
+        quality,
+        displayId: selectedDisplay?.id || null,
+      });
+      
       onRecordingStarted();
     } catch (err) {
       console.error('Failed to start recording:', err);

@@ -210,6 +210,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::session::start_session,
+            commands::session::start_session_with_settings,
             commands::session::stop_session,
             commands::session::get_session_status,
             commands::video::process_session_frames,

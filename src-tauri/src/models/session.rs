@@ -28,4 +28,5 @@ pub struct SessionResult {
     pub clicks_path: PathBuf,
     pub audio_path: Option<PathBuf>,
     pub click_count: usize,
+    pub display_id: Option<String>,
 }
