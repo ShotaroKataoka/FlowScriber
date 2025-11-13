@@ -6,6 +6,7 @@ import { useSession } from '@/features/recording/hooks/useSession';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import ProjectCard from '@/features/projects/components/ProjectCard';
 import { DisplaySelector } from '@/features/display-selection/components/DisplaySelector';
+import { useDisplays } from '@/features/display-selection/hooks/useDisplays';
 import { getSetting } from '@/shared/utils/store';
 
 interface EmptyStateProps {
@@ -17,6 +18,7 @@ interface EmptyStateProps {
 
 export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefreshProjects, onViewAllProjects }: EmptyStateProps) {
   const { startSession, error } = useSession();
+  const { reload: reloadDisplays } = useDisplays();
   const [searchQuery, setSearchQuery] = useState('');
   const {
     projects,
@@ -37,6 +39,11 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
 
   useEffect(() => {
   }, [totalProjects]);
+
+  // Reload displays when EmptyState is shown
+  useEffect(() => {
+    reloadDisplays();
+  }, []);
 
   // Expose refresh function to parent
   useEffect(() => {

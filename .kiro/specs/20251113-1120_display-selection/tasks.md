@@ -122,10 +122,10 @@
 - [x] 録画開始時に selectedDisplay.id を使用
   - [x] `start_session_with_settings` 呼び出し
 
-### Task 11: EmptyState 表示時の再検出
-- [ ] EmptyState の useEffect で `reload()` 呼び出し
-- [ ] ディスプレイ一覧の再取得
-- [ ] ボタン表示/非表示の更新
+### Task 11: EmptyState 表示時の再検出 ✅
+- [x] EmptyState の useEffect で `reload()` 呼び出し
+- [x] ディスプレイ一覧の再取得
+- [x] ボタン表示/非表示の更新
 
 ## Performance Tasks
 
@@ -222,7 +222,7 @@
 - [x] プレビュー高速化（ScreenCaptureKit採用）✅
 - [x] ディスプレイID形式の修正 ✅
 - [x] 即時反映の修正 ✅
-- [ ] Task 11: EmptyState 表示時の再検出
+- [x] Task 11: EmptyState 表示時の再検出 ✅
 
 ### 優先度: 中
 - [ ] キーボードナビゲーション（Modal内）
