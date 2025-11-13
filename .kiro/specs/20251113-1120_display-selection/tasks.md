@@ -3,26 +3,26 @@
 ## Backend Tasks
 
 ### Task 1: Display Manager 実装
-- [ ] `src-tauri/src/core/display_manager.rs` 作成
-- [ ] `Display` 構造体定義
-- [ ] `DisplayManager::list_displays()` 実装
-  - [ ] macOS ScreenCaptureKit API 調査
-  - [ ] SCShareableContent.displays 取得
-  - [ ] Display 構造体に変換
-  - [ ] メインディスプレイ判定
-- [ ] `DisplayManager::capture_display_preview()` 実装
-  - [ ] SCScreenshotManager でスクリーンショット取得
-  - [ ] 160x90px にリサイズ
-  - [ ] PNG エンコード
-- [ ] エラーハンドリング（`DisplayError` 定義）
+- [x] `src-tauri/src/core/display_manager.rs` 作成
+- [x] `Display` 構造体定義
+- [x] `DisplayManager::list_displays()` 実装
+  - [x] macOS NSScreen API 使用（ScreenCaptureKit の代わり）
+  - [x] NSScreen.screens 取得
+  - [x] Display 構造体に変換
+  - [x] メインディスプレイ判定
+- [x] `DisplayManager::capture_display_preview()` 実装
+  - [x] screencapture コマンド使用（SCScreenshotManager の代わり）
+  - [x] 160x90px にリサイズ
+  - [x] PNG エンコード
+- [x] エラーハンドリング（`DisplayError` 定義）
 - [ ] ユニットテスト
 
 ### Task 2: Tauri Commands 実装
-- [ ] `src-tauri/src/commands/displays.rs` 作成
-- [ ] `get_displays()` コマンド実装
-- [ ] `get_display_preview(display_id)` コマンド実装
-- [ ] `main.rs` にコマンド登録
-- [ ] エラーハンドリング（String 変換）
+- [x] `src-tauri/src/commands/displays.rs` 作成
+- [x] `get_displays()` コマンド実装
+- [x] `get_display_preview(display_id)` コマンド実装
+- [x] `lib.rs` にコマンド登録
+- [x] エラーハンドリング（String 変換）
 
 ### Task 3: Recording Integration
 - [ ] `SessionManager::start_with_display()` 実装
@@ -38,87 +38,87 @@
   - [ ] 後方互換性の確認
 
 ### Task 4: Settings Integration
-- [ ] `src/shared/utils/store.ts` 更新
-  - [ ] `Settings` interface に `selectedDisplayId` 追加
-  - [ ] `defaultSettings` に `selectedDisplayId: null` 追加
-- [ ] 型定義の確認
+- [x] `src/shared/utils/store.ts` 更新
+  - [x] `Settings` interface に `selectedDisplayId` 追加
+  - [x] `defaultSettings` に `selectedDisplayId: null` 追加
+- [x] 型定義の確認
 
 ## Frontend Tasks
 
 ### Task 5: useDisplays Hook 実装
-- [ ] `src/features/display-selection/hooks/useDisplays.ts` 作成
-- [ ] `useDisplays()` hook 実装
-  - [ ] `loadDisplays()` 実装
-  - [ ] `selectDisplay()` 実装
-  - [ ] `validateDisplayId()` 実装
-- [ ] Tauri Store 統合
-  - [ ] `getSetting('selectedDisplayId')` 呼び出し
-  - [ ] `setSetting('selectedDisplayId', id)` 呼び出し
-- [ ] フォールバックロジック
-  - [ ] 保存ID → メインディスプレイ → 最初のディスプレイ
+- [x] `src/features/display-selection/hooks/useDisplays.ts` 作成
+- [x] `useDisplays()` hook 実装
+  - [x] `loadDisplays()` 実装
+  - [x] `selectDisplay()` 実装
+  - [x] `validateDisplayId()` 実装
+- [x] Tauri Store 統合
+  - [x] `getSetting('selectedDisplayId')` 呼び出し
+  - [x] `setSetting('selectedDisplayId', id)` 呼び出し
+- [x] フォールバックロジック
+  - [x] 保存ID → メインディスプレイ → 最初のディスプレイ
 
 ### Task 6: DisplayCard Component 実装
-- [ ] `src/features/display-selection/components/DisplayCard.tsx` 作成
-- [ ] プレビュー画像の読み込み
-  - [ ] `get_display_preview` 呼び出し
-  - [ ] Blob → URL 変換
-  - [ ] Loading state 表示
-- [ ] スタイリング
-  - [ ] 選択状態のボーダー（white vs white/20）
-  - [ ] Hover アニメーション（scale-105, shadow-xl）
-  - [ ] Stagger animation（delay prop）
-- [ ] ディスプレイ情報表示
-  - [ ] 名前、解像度、メインフラグ
-  - [ ] 選択インジケーター（●）
+- [x] `src/features/display-selection/components/DisplayCard.tsx` 作成
+- [x] プレビュー画像の読み込み
+  - [x] `get_display_preview` 呼び出し
+  - [x] Blob → URL 変換
+  - [x] Loading state 表示
+- [x] スタイリング
+  - [x] 選択状態のボーダー（white vs white/20）
+  - [x] Hover アニメーション（scale-105, shadow-xl）
+  - [x] Stagger animation（delay prop）
+- [x] ディスプレイ情報表示
+  - [x] 名前、解像度、メインフラグ
+  - [x] 選択インジケーター（●）
 
 ### Task 7: DisplayPickerModal Component 実装
-- [ ] `src/features/display-selection/components/DisplayPickerModal.tsx` 作成
-- [ ] Modal 構造
-  - [ ] Overlay（black/60, backdrop-blur-sm）
-  - [ ] Modal（center, backdrop-blur-xl）
-  - [ ] タイトル "Which display?"
-- [ ] DisplayCard のグリッド表示
-  - [ ] grid-cols-2, gap-4
-  - [ ] Stagger animation（各カード30ms遅延）
-- [ ] インタラクション
-  - [ ] カードクリック → onSelect
-  - [ ] 外側クリック → onClose
-  - [ ] Escape キー → onClose
-- [ ] アニメーション
-  - [ ] Overlay: fade-in (200ms)
-  - [ ] Modal: fade-in + scale-95→100 (300ms)
-- [ ] アクセシビリティ
-  - [ ] role="dialog"
-  - [ ] aria-label="Select display"
+- [x] `src/features/display-selection/components/DisplayPickerModal.tsx` 作成
+- [x] Modal 構造
+  - [x] Overlay（black/60, backdrop-blur-sm）
+  - [x] Modal（center, backdrop-blur-xl）
+  - [x] タイトル "Which display?"
+- [x] DisplayCard のグリッド表示
+  - [x] grid-cols-2, gap-4
+  - [x] Stagger animation（各カード30ms遅延）
+- [x] インタラクション
+  - [x] カードクリック → onSelect
+  - [x] 外側クリック → onClose
+  - [x] Escape キー → onClose
+- [x] アニメーション
+  - [x] Overlay: fade-in (200ms)
+  - [x] Modal: fade-in + scale-95→100 (300ms)
+- [x] アクセシビリティ
+  - [x] role="dialog"
+  - [x] aria-label="Select display"
   - [ ] キーボードナビゲーション（↑↓←→, Enter, Escape）
 
 ### Task 8: DisplayButton Component 実装
-- [ ] `src/features/display-selection/components/DisplayButton.tsx` 作成
-- [ ] ボタンスタイリング
-  - [ ] padding: 12px 16px
-  - [ ] background: white/5
-  - [ ] border: 1px solid white/10
-  - [ ] hover: white/10, shadow-lg
-- [ ] 表示内容
-  - [ ] アイコン（📺）
-  - [ ] ディスプレイ名
-  - [ ] ドロップダウンアイコン（▼）
-- [ ] onClick → Modal 表示
+- [x] `src/features/display-selection/components/DisplayButton.tsx` 作成
+- [x] ボタンスタイリング
+  - [x] padding: 12px 16px
+  - [x] background: white/5
+  - [x] border: 1px solid white/10
+  - [x] hover: white/10, shadow-lg
+- [x] 表示内容
+  - [x] アイコン（Monitor）
+  - [x] ディスプレイ名
+  - [x] ドロップダウンアイコン（▼）
+- [x] onClick → Modal 表示
 
 ### Task 9: DisplaySelector Component 実装
-- [ ] `src/features/display-selection/components/DisplaySelector.tsx` 作成
-- [ ] useDisplays() hook 統合
-- [ ] シングルディスプレイ時は非表示
-  - [ ] `if (displays.length <= 1) return null`
-- [ ] DisplayButton と DisplayPickerModal の統合
-- [ ] 選択時のコールバック（onDisplaySelected）
+- [x] `src/features/display-selection/components/DisplaySelector.tsx` 作成
+- [x] useDisplays() hook 統合
+- [x] シングルディスプレイ時は非表示
+  - [x] `if (displays.length <= 1) return null`
+- [x] DisplayButton と DisplayPickerModal の統合
+- [x] 選択時のコールバック（onDisplaySelected）
 
 ### Task 10: EmptyState Integration
-- [ ] `src/features/empty-state/components/EmptyState.tsx` 更新
-- [ ] DisplaySelector コンポーネント追加
-- [ ] レイアウト調整
-  - [ ] DisplaySelector を録画ボタンの上に配置
-  - [ ] 適切なスペーシング
+- [x] `src/features/recording/components/EmptyState.tsx` 更新
+- [x] DisplaySelector コンポーネント追加
+- [x] レイアウト調整
+  - [x] DisplaySelector を録画ボタンの上に配置
+  - [x] 適切なスペーシング
 - [ ] 録画開始時に selectedDisplay.id を使用
   - [ ] `start_recording_with_display` 呼び出し
 
@@ -149,21 +149,21 @@
   - [ ] キーボードナビゲーションのテスト
 
 ### Task 14: Manual Testing
-- [ ] シングルディスプレイ環境でテスト
-  - [ ] ボタンが非表示になることを確認
-- [ ] マルチディスプレイ環境でテスト
-  - [ ] ボタンが表示されることを確認
-  - [ ] Modal が正しく表示されることを確認
-  - [ ] プレビュー画像が表示されることを確認
-  - [ ] 選択が永続化されることを確認
+- [x] シングルディスプレイ環境でテスト
+  - [x] ボタンが非表示になることを確認
+- [x] マルチディスプレイ環境でテスト
+  - [x] ボタンが表示されることを確認
+  - [x] Modal が正しく表示されることを確認
+  - [x] プレビュー画像が表示されることを確認
+  - [x] 選択が永続化されることを確認
 - [ ] ディスプレイ接続/切断のテスト
   - [ ] 起動時のフォールバックを確認
   - [ ] EmptyState 表示時の再検出を確認
   - [ ] 録画中の変更が無視されることを確認
-- [ ] アニメーションのテスト
-  - [ ] Modal の開閉アニメーション
-  - [ ] Stagger animation
-  - [ ] Hover アニメーション
+- [x] アニメーションのテスト
+  - [x] Modal の開閉アニメーション
+  - [x] Stagger animation
+  - [x] Hover アニメーション
 - [ ] アクセシビリティのテスト
   - [ ] Tab 順序
   - [ ] キーボードナビゲーション
@@ -174,19 +174,34 @@
 ### Task 15: Documentation
 - [ ] README 更新（マルチディスプレイ対応を追加）
 - [ ] Glossary 更新（Display, DisplaySelector を追加）
-- [ ] notes.md に実装の気づきを記録
+- [x] notes.md に実装の気づきを記録
 
 ## Completion Checklist
 
 - [ ] 全てのタスクが完了
-- [ ] マルチディスプレイ環境で正常に動作
-- [ ] シングルディスプレイ環境で正常に動作
+- [x] マルチディスプレイ環境で正常に動作
+- [x] シングルディスプレイ環境で正常に動作
 - [ ] ディスプレイ接続/切断に対応
-- [ ] 選択が永続化される
-- [ ] アニメーションが滑らか（60fps）
+- [x] 選択が永続化される
+- [x] アニメーションが滑らか（60fps）
 - [ ] アクセシビリティ対応
 - [ ] テストが全て通過
 - [ ] ドキュメント更新完了
 
+## 残タスク
+
+### 優先度: 高
+- [ ] Task 3: Recording Integration（選択したディスプレイで録画開始）
+- [ ] Task 11: EmptyState 表示時の再検出
+
+### 優先度: 中
+- [ ] キーボードナビゲーション（Modal内）
+- [ ] ディスプレイ接続/切断のテスト
+
+### 優先度: 低
+- [ ] ユニットテスト
+- [ ] ドキュメント更新
+
 ---
 **Created**: 2025-11-13
+**Updated**: 2025-11-13
