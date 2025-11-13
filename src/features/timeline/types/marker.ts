@@ -1,4 +1,4 @@
-export type MarkerShape = 'circle' | 'rectangle';
+export type MarkerShape = 'circle' | 'rectangle' | 'roundedrectangle';
 
 export interface MarkerSettings {
   enabled: boolean;

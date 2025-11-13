@@ -1309,12 +1309,12 @@ export default function TimelineCanvas({
                       className="w-4 h-4 border-2 transition-all duration-150"
                       style={{ 
                         borderColor: markerColor,
-                        borderRadius: markerShape === 'circle' ? '50%' : '20%',
+                        borderRadius: markerShape === 'circle' ? '50%' : markerShape === 'roundedrectangle' ? '30%' : '20%',
                       }}
                     />
                     {/* Shape Name */}
                     <span className="text-xs text-text-secondary font-medium">
-                      {markerShape === 'circle' ? 'Circle' : 'Rectangle'}
+                      {markerShape === 'circle' ? 'Circle' : markerShape === 'roundedrectangle' ? 'Rounded' : 'Rectangle'}
                     </span>
                   </>
                 ) : (
@@ -1455,6 +1455,28 @@ export default function TimelineCanvas({
                           >
                             <div className="
                               w-8 h-8 mx-auto rounded border-2 border-white
+                              transition-transform duration-150
+                              group-hover/shape:scale-110
+                            " />
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setMarkerShape('roundedrectangle');
+                            }}
+                            className={`
+                              group/shape
+                              flex-1 py-3 rounded-lg
+                              transition-all duration-150
+                              hover:scale-105
+                              ${markerShape === 'roundedrectangle'
+                                ? 'bg-white/20 border-2 border-white/40'
+                                : 'bg-white/5 border border-white/20 hover:bg-white/10'
+                              }
+                            `}
+                          >
+                            <div className="
+                              w-8 h-8 mx-auto rounded-lg border-2 border-white
                               transition-transform duration-150
                               group-hover/shape:scale-110
                             " />

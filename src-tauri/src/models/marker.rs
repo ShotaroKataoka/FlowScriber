@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 pub enum MarkerShape {
     Circle,
     Rectangle,
+    RoundedRectangle,
 }
 
 impl MarkerShape {
@@ -12,6 +13,7 @@ impl MarkerShape {
         match self {
             MarkerShape::Circle => "ellipse",
             MarkerShape::Rectangle => "rect",
+            MarkerShape::RoundedRectangle => "roundRect",
         }
     }
 }
