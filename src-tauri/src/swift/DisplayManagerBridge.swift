@@ -91,12 +91,17 @@ public func swift_get_display_at_point(
     let relativeX = point.x - screen.frame.origin.x
     let relativeY = point.y - screen.frame.origin.y
     
+    // Convert to image coordinate system (top-left origin)
+    // NSScreen uses top-left origin, but relativeY is from top
+    // For image coordinates, we need to flip Y within the screen
+    let imageY = screen.frame.height - relativeY
+    
     let result: [String: Any] = [
         "id": String(screenNumber),
         "width": Int(screen.frame.width),
         "height": Int(screen.frame.height),
         "x": relativeX,
-        "y": relativeY
+        "y": imageY
     ]
     
     if let jsonData = try? JSONSerialization.data(withJSONObject: result),
