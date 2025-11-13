@@ -14,7 +14,7 @@
 
 ### macOS
 
-1. [Releases](https://github.com/sktok/flowscriber/releases)から最新の`.dmg`ファイルをダウンロード
+1. [Releases](https://github.com/ShotaroKataoka/FlowScriber/releases)から最新の`.dmg`ファイルをダウンロード
 2. `.dmg`ファイルを開き、FlowScriberをApplicationsフォルダにドラッグ
 3. アプリケーションを起動
 
