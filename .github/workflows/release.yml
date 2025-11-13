@@ -28,6 +28,13 @@ jobs:
       - name: Build Tauri app
         run: npm run tauri build
         
+      - name: List bundle files
+        run: |
+          echo "=== Bundle directory structure ==="
+          ls -la src-tauri/target/release/bundle/
+          echo "=== DMG files ==="
+          ls -la src-tauri/target/release/bundle/dmg/ || echo "DMG directory not found"
+        
       - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
