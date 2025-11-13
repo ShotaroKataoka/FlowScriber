@@ -95,6 +95,17 @@ impl SessionManager {
         let json = serde_json::to_string_pretty(&clicks)?;
         std::fs::write(&clicks_path, json)?;
 
+        // Save session info
+        let session_info = serde_json::json!({
+            "session_id": session_id.0,
+            "recording_display_id": recording_result.display_id,
+            "recording_display_width": recording_result.display_width,
+            "recording_display_height": recording_result.display_height,
+        });
+        let session_json_path = flowscriber_dir.join("session.json");
+        let session_json = serde_json::to_string_pretty(&session_info)?;
+        std::fs::write(&session_json_path, session_json)?;
+
         // Reset start time
         self.recording_start_time = None;
 

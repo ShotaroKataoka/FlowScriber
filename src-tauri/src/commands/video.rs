@@ -32,10 +32,40 @@ pub async fn process_session_frames(
     
     let clicks_json = std::fs::read_to_string(&clicks_path)
         .map_err(|e| format!("Failed to read clicks.json: {}", e))?;
-    let clicks: Vec<ClickEvent> = serde_json::from_str(&clicks_json)
+    let mut clicks: Vec<ClickEvent> = serde_json::from_str(&clicks_json)
         .map_err(|e| format!("Failed to parse clicks.json: {}", e))?;
     
     println!("Loaded {} clicks", clicks.len());
+
+    // Load session.json to get recording display info
+    let session_path = session_dir.join("flowscriber").join("session.json");
+    let recording_display_id = if session_path.exists() {
+        let session_json = std::fs::read_to_string(&session_path)
+            .map_err(|e| format!("Failed to read session.json: {}", e))?;
+        let session: serde_json::Value = serde_json::from_str(&session_json)
+            .map_err(|e| format!("Failed to parse session.json: {}", e))?;
+        session.get("recording_display_id")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string())
+    } else {
+        None
+    };
+
+    // Filter clicks based on recording display (if setting is disabled)
+    if let Some(ref rec_display_id) = recording_display_id {
+        // Check includeExternalClicks setting
+        // For now, default to false (filter out external clicks)
+        let include_external = false; // TODO: Get from settings
+        
+        if !include_external {
+            let original_count = clicks.len();
+            clicks.retain(|click| &click.display_id == rec_display_id);
+            let filtered_count = original_count - clicks.len();
+            if filtered_count > 0 {
+                println!("Filtered out {} clicks from external displays", filtered_count);
+            }
+        }
+    }
 
     // Generate frames from clicks
     let processor = VideoProcessor::new(session_dir.clone());
