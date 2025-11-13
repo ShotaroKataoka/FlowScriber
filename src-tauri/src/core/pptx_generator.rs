@@ -104,13 +104,22 @@ impl PowerPointGenerator {
     }
 
     fn find_closest_click(clicks: &[ClickEvent], timestamp: f64) -> Option<&ClickEvent> {
-        clicks.iter()
+        let result = clicks.iter()
             .min_by(|a, b| {
                 let diff_a = (a.relative_time - timestamp).abs();
                 let diff_b = (b.relative_time - timestamp).abs();
                 diff_a.partial_cmp(&diff_b).unwrap()
             })
-            .filter(|click| (click.relative_time - timestamp).abs() < 0.1) // 100ms tolerance
+            .filter(|click| (click.relative_time - timestamp).abs() < 0.1); // 100ms tolerance
+        
+        if let Some(click) = result {
+            println!("  → Found click at {:.3}s ({:.1}, {:.1}) for timestamp {:.3}s (diff: {:.3}s)", 
+                click.relative_time, click.x, click.y, timestamp, (click.relative_time - timestamp).abs());
+        } else {
+            println!("  → No click found for timestamp {:.3}s", timestamp);
+        }
+        
+        result
     }
 
     fn generate_marker_xml(&self, click: &ClickEvent, settings: &MarkerSettings, id: u32, slide_offset_x: i64, slide_offset_y: i64, image_width_emu: i64, image_height_emu: i64, scaled_width: i64, scaled_height: i64) -> String {
@@ -280,6 +289,8 @@ impl PowerPointGenerator {
                 if let Some(frame) = frame {
                     // Use original_timestamp if available, otherwise use adjusted_timestamp
                     let search_timestamp = frame.original_timestamp.unwrap_or(frame.adjusted_timestamp);
+                    println!("Frame {}: original={:?}, adjusted={:.3}, search={:.3}", 
+                        i + 1, frame.original_timestamp, frame.adjusted_timestamp, search_timestamp);
                     if let Some(click) = Self::find_closest_click(clicks, search_timestamp) {
                         self.generate_marker_xml(click, marker_settings, 3, offset_x, offset_y, image_width_emu, image_height_emu, scaled_width, scaled_height)
                     } else {
