@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Loader2 } from 'lucide-react';
-import { cn } from '@/shared/utils/cn';
 import type { Display } from '../types';
 
 interface DisplayCardProps {
@@ -43,13 +42,13 @@ export function DisplayCard({
   return (
     <button
       onClick={onClick}
-      className={cn(
-        'relative rounded-lg overflow-hidden',
-        'border-2 transition-all duration-200',
-        'hover:scale-105 hover:shadow-xl',
-        'animate-in fade-in zoom-in-95',
-        isSelected ? 'border-white' : 'border-white/20'
-      )}
+      className={`
+        relative rounded-lg overflow-hidden
+        border-2 transition-all duration-200
+        hover:scale-105 hover:shadow-xl
+        animate-in fade-in zoom-in-95
+        ${isSelected ? 'border-white' : 'border-white/20'}
+      `}
       style={{ animationDelay: `${delay}ms` }}
     >
       {/* Preview */}
