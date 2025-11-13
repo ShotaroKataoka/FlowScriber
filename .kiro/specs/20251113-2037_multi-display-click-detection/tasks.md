@@ -38,11 +38,12 @@
 
 ### Task 8: Settings 拡張 ✅
 - [x] Settings 構造体に `include_external_clicks` 追加
-- [ ] Settings UI 追加
+- [x] Settings UI 追加
 
 ### Task 9: VideoProcessor 拡張 ✅
 - [x] `src-tauri/src/commands/video.rs` 更新
 - [x] フィルタリングロジック実装
+- [x] Tauri Store から設定読み込み
 
 ### Task 10: フレーム生成のテスト
 - [ ] 録画ディスプレイ内クリックのみ

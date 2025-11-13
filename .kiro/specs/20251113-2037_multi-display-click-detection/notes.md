@@ -180,3 +180,32 @@ let marker_y_emu = slide_offset_y + click_y_emu_scaled - (marker_height_emu / 2)
 **次のステップ**: 
 - Phase 5: PowerPoint図形位置（変更不要と確認済み）
 - テスト・ドキュメント更新
+
+
+### [2025-11-13 20:53] Settings UI完了
+
+**実装内容**:
+- SettingsModal に Recording セクション追加
+- "Include External Display Clicks" トグルスイッチ
+- Tauri Store から設定読み込み
+
+**UI デザイン**:
+- グラスモーフィズムスタイル（bg-white/5, backdrop-blur）
+- アクセントカラー（オレンジ）のグロー効果
+- スムーズなトランジション（300ms）
+- トグルスイッチのアニメーション
+  - OFF: bg-white/10
+  - ON: bg-accent + shadow-[0_0_12px_rgba(255,153,0,0.4)]
+  - スイッチボール: translate-x-0 → translate-x-6
+
+**動作**:
+- トグルOFF（デフォルト）: 録画ディスプレイ外のクリックを除外
+- トグルON: 全てのクリックでフレーム生成
+- 設定は即座に保存（Tauri Store）
+- video.rs で設定値を読み込んでフィルタリング
+
+**ビルド**: ✅ 成功
+
+**Related commit**: 47f94e6
+
+**完了**: 全ての実装タスク完了！🎉
