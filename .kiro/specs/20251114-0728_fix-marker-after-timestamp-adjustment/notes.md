@@ -196,3 +196,30 @@ useEffect(() => {
 
 ---
 **Created**: 2025-11-14
+
+### [2025-11-14 08:47] Current Status: Marker Position Mismatch Investigation
+
+**完了した修正**:
+1. ✅ マーカー検索ロジック: `original_timestamp` を使用
+2. ✅ 初期ロード時に `originalTimestamp` を設定
+3. ✅ `isAdjusting` フラグで調整UI表示を制御
+4. ✅ `saveMarkerSettings` の自動保存で `original_timestamp` が上書きされる問題を修正
+
+**現在の問題**:
+- マーカー位置がクリック位置とずれている
+- ユーザーの観察: 「1つ前のクリック位置を使っているように見える」
+- 可能性: 録画のラグ？クリックタイミングとスクリーンショットのタイミングのずれ？
+
+**次のステップ**:
+1. サムネイルを目視確認（0.855秒と0.955秒を比較）
+2. クリック検出タイミングと録画タイミングの関係を調査
+3. 録画開始時刻（`recording_start_time`）の設定タイミングを確認
+
+**デバッグログ追加済み**:
+- Apply時の `originalTimestamp` 保持確認
+- edits.json保存時の値確認
+- Rustコマンドで受け取った値確認
+- クリックマッチング時の検索タイムスタンプ確認
+
+---
+**Created**: 2025-11-14

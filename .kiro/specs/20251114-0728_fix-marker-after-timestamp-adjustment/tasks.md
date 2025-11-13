@@ -2,37 +2,66 @@
 
 ## Implementation Checklist
 
-### Phase 1: Code Modification
+### Phase 1: Initial Fix - Marker Search Logic
 
 - [x] **Modify `pptx_generator.rs`**
   - [x] Locate `generate_slides` function
   - [x] Find marker search logic
   - [x] Change from `frame.adjusted_timestamp` to `frame.original_timestamp.unwrap_or(frame.adjusted_timestamp)`
 
-### Phase 2: Testing
+### Phase 2: Fix originalTimestamp Initialization
 
-- [ ] **Test normal frame without adjustment**
+- [x] **Modify `useFrames.ts`**
+  - [x] Set `originalTimestamp` on initial load from edits.json
+  - [x] Ensure all frames have `originalTimestamp` for marker search
+
+### Phase 3: Fix isAdjusting Flag
+
+- [x] **Add `isAdjusting` flag to Frame interface**
+  - [x] Modify `useFrames.ts` to add flag
+  - [x] Set flag on adjustment start
+  - [x] Clear flag on apply/cancel
+  - [x] Auto-clear when timestamp matches original
+
+- [x] **Update UI visibility logic**
+  - [x] Change from `originalTimestamp !== undefined` to `isAdjusting`
+  - [x] Fix adjustment UI always visible issue
+
+### Phase 4: Fix originalTimestamp Overwrite
+
+- [x] **Fix `saveMarkerSettings` auto-save issue**
+  - [x] Remove `selectedFrames` from useEffect dependency
+  - [x] Prevent overwriting `original_timestamp` with null after Apply
+
+### Phase 5: Investigation - Marker Position Mismatch
+
+- [x] **Add debug logs**
+  - [x] Log Apply adjustment values
+  - [x] Log edits.json save values
+  - [x] Log Rust save_session_edits received values
+  - [x] Log click matching in pptx_generator
+
+- [ ] **Root cause analysis**
+  - [ ] Investigate recording lag vs click timing
+  - [ ] Determine if issue is in recording or export
+  - [ ] Identify correct solution
+
+### Phase 6: Testing
+
+- [ ] **Test marker position accuracy**
   - [ ] Create recording with clicks
-  - [ ] Export without adjustment
-  - [ ] Verify markers displayed
+  - [ ] Verify markers match click positions
+  - [ ] Test with/without adjustments
 
-- [ ] **Test normal frame with adjustment**
-  - [ ] Create recording with clicks
-  - [ ] Adjust frame timing (±0.1s)
-  - [ ] Export
-  - [ ] Verify markers displayed
+### Phase 7: Cleanup & Commit
 
-- [ ] **Test manual frame**
-  - [ ] Create recording
-  - [ ] Add manual frame
-  - [ ] Export
-  - [ ] Verify no marker on manual frame
-
-### Phase 3: Commit
-
-- [ ] **Git commit**
-  - [ ] Stage modified file
-  - [ ] Commit with message: `🐛 fix(export): use original_timestamp for marker search after adjustment`
+- [x] **Git commits**
+  - [x] Initial marker search fix
+  - [x] originalTimestamp initialization
+  - [x] isAdjusting flag implementation
+  - [x] saveMarkerSettings fix
+  - [x] Debug logs
+  - [ ] Final fix and cleanup
 
 ---
 
