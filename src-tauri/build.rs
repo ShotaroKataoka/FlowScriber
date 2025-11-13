@@ -10,10 +10,12 @@ fn main() {
         println!("cargo:rerun-if-changed=src/swift/ScreenRecorderBridge.swift");
         println!("cargo:rerun-if-changed=src/swift/VideoProcessor.swift");
         println!("cargo:rerun-if-changed=src/swift/VideoProcessorBridge.swift");
+        println!("cargo:rerun-if-changed=src/swift/DisplayManagerBridge.swift");
 
         let out_dir = std::env::var("OUT_DIR").unwrap();
         let screenrecorder_lib = Path::new(&out_dir).join("libscreenrecorder.dylib");
         let videoprocessor_lib = Path::new(&out_dir).join("libvideoprocessor.dylib");
+        let displaymanager_lib = Path::new(&out_dir).join("libdisplaymanager.dylib");
 
         // Compile ScreenRecorder Swift code
         let status = Command::new("swiftc")
@@ -49,10 +51,27 @@ fn main() {
             panic!("VideoProcessor Swift compilation failed");
         }
 
+        // Compile DisplayManager Swift code
+        let status = Command::new("swiftc")
+            .args(&[
+                "-emit-library",
+                "-parse-as-library",
+                "-o", displaymanager_lib.to_str().unwrap(),
+                "src/swift/DisplayManagerBridge.swift",
+                "-module-name", "DisplayManager",
+            ])
+            .status()
+            .expect("Failed to compile DisplayManager Swift code");
+
+        if !status.success() {
+            panic!("DisplayManager Swift compilation failed");
+        }
+
         // Link settings
         println!("cargo:rustc-link-search=native={}", out_dir);
         println!("cargo:rustc-link-lib=dylib=screenrecorder");
         println!("cargo:rustc-link-lib=dylib=videoprocessor");
+        println!("cargo:rustc-link-lib=dylib=displaymanager");
         
         // Add rpath for runtime
         println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path");

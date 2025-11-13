@@ -14,10 +14,79 @@
 
 ### macOS
 
+#### ソースコードからビルド（推奨）
+
+macOSのセキュリティ制約により、署名されていないバイナリの実行には制限があります。
+以下の手順でローカルビルドすることで、署名問題を回避できます。
+
+**前提条件**
+
+以下のツールがインストールされている必要があります：
+
+- **Homebrew**: [https://brew.sh/](https://brew.sh/)
+- **Xcode Command Line Tools**: `xcode-select --install`
+- **Rust**: [https://rustup.rs/](https://rustup.rs/)
+- **Node.js 20+**: `brew install node`
+
+**ビルド手順**
+
+```bash
+# 1. リポジトリをクローン
+git clone https://github.com/ShotaroKataoka/FlowScriber.git
+cd FlowScriber
+
+# 2. 依存関係をインストール
+npm install
+
+# 3. ビルド（5-10分程度かかります）
+npm run tauri build
+
+# 4. アプリケーションを起動
+open src-tauri/target/release/bundle/macos/FlowScriber.app
+```
+
+**初回起動時の設定**
+
+1. アプリケーションを起動
+2. 「画面収録」権限のリクエストが表示されます
+3. 「システム設定」→「プライバシーとセキュリティ」→「画面収録」でFlowScriberを許可
+4. アプリを再起動
+
+**トラブルシューティング**
+
+- **ビルドエラーが発生する場合**:
+  ```bash
+  # Rustツールチェーンを最新化
+  rustup update
+  
+  # node_modulesをクリーンインストール
+  rm -rf node_modules package-lock.json
+  npm install
+  ```
+
+- **権限エラーが発生する場合**:
+  ```bash
+  # Xcodeライセンスに同意
+  sudo xcodebuild -license accept
+  ```
+
+- **アプリが起動しない場合**:
+  - システム設定 → プライバシーとセキュリティで「画面収録」権限を確認
+  - ターミナルから直接起動してエラーログを確認: `./src-tauri/target/release/FlowScriber`
+
+#### バイナリ配布（非推奨）
+
+署名されていないため、Gatekeeperの警告が表示されます。
+ソースコードからのビルドを推奨します。
+
 1. [Releases](https://github.com/ShotaroKataoka/FlowScriber/releases)から最新の`.dmg`ファイルをダウンロード
 2. `.dmg`ファイルを開き、FlowScriberをApplicationsフォルダにドラッグ
-3. アプリケーションを起動
-4. 初回起動時に画面収録権限を許可
+3. 以下のコマンドで検疫属性を削除:
+   ```bash
+   xattr -cr /Applications/FlowScriber.app
+   ```
+4. アプリケーションを起動
+5. 初回起動時に画面収録権限を許可
 
 ## 使い方
 
@@ -64,21 +133,80 @@
 
 ### 必要な環境
 
-- Node.js 20+
-- Rust
-- macOS (開発環境)
+- **Node.js 20+**: JavaScript/TypeScriptランタイム
+- **Rust**: Tauriバックエンド用
+- **Xcode Command Line Tools**: macOSネイティブ機能（AVFoundation等）のビルドに必要
+- **macOS 12.3+**: ScreenCaptureKit APIを使用
+
+### 技術スタック
+
+- **フロントエンド**: React + TypeScript + Vite
+- **バックエンド**: Rust + Tauri
+- **録画**: Swift + AVFoundation + ScreenCaptureKit
+- **動画処理**: ffmpeg
+- **PowerPoint生成**: PptxGenJS
 
 ### セットアップ
 
 ```bash
+# リポジトリをクローン
+git clone https://github.com/ShotaroKataoka/FlowScriber.git
+cd FlowScriber
+
 # 依存関係のインストール
 npm install
 
-# 開発サーバー起動
+# 開発サーバー起動（ホットリロード有効）
 npm run tauri dev
+```
 
-# ビルド
+### ビルド
+
+```bash
+# リリースビルド
 npm run tauri build
+
+# ビルド成果物の場所
+# - アプリケーション: src-tauri/target/release/bundle/macos/FlowScriber.app
+# - DMG: src-tauri/target/release/bundle/dmg/FlowScriber_*.dmg
+```
+
+### プロジェクト構造
+
+```
+flowscriber/
+├── src/                    # Reactフロントエンド
+│   ├── components/         # UIコンポーネント
+│   ├── hooks/              # カスタムフック
+│   └── types/              # TypeScript型定義
+├── src-tauri/              # Tauriバックエンド
+│   ├── src/                # Rustコード
+│   │   ├── core/           # ビジネスロジック
+│   │   ├── commands/       # Tauriコマンド
+│   │   └── models/         # データモデル
+│   └── swift/              # Swift録画実装
+└── .kiro/                  # SPEC管理ディレクトリ
+```
+
+### デバッグ
+
+```bash
+# Rustログを有効化
+RUST_LOG=debug npm run tauri dev
+
+# フロントエンドのDevToolsを開く
+# アプリ起動後、右クリック → "Inspect Element"
+```
+
+### テスト
+
+```bash
+# Rustユニットテスト
+cd src-tauri
+cargo test
+
+# フロントエンドテスト（未実装）
+npm test
 ```
 
 ## 免責事項
