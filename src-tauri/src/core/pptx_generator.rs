@@ -278,7 +278,9 @@ impl PowerPointGenerator {
             // Find closest click for this frame
             let marker_xml = if marker_settings.enabled {
                 if let Some(frame) = frame {
-                    if let Some(click) = Self::find_closest_click(clicks, frame.adjusted_timestamp) {
+                    // Use original_timestamp if available, otherwise use adjusted_timestamp
+                    let search_timestamp = frame.original_timestamp.unwrap_or(frame.adjusted_timestamp);
+                    if let Some(click) = Self::find_closest_click(clicks, search_timestamp) {
                         self.generate_marker_xml(click, marker_settings, 3, offset_x, offset_y, image_width_emu, image_height_emu, scaled_width, scaled_height)
                     } else {
                         String::new()
