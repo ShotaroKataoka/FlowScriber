@@ -1112,7 +1112,7 @@ export default function TimelineCanvas({
                 >
                 <button
                   onClick={() => handleFrameClick(frame)}
-                  className="w-full p-2 cursor-pointer"
+                  className="w-full p-2"
                 >
                   {/* Thumbnail only - world-class simplicity */}
                   <div className="aspect-video bg-gradient-to-br from-bg-gradient-1 to-bg-gradient-2 rounded overflow-hidden">

@@ -361,7 +361,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
           {/* Horizontal Scroll Carousel */}
           <div 
             ref={carouselRef}
-            className="overflow-x-auto scroll-smooth scrollbar-hide"
+            className="overflow-x-auto scroll-smooth scrollbar-hide pt-2"
           >
             {projects.length === 0 ? (
               /* No search results */
