@@ -604,6 +604,11 @@ export default function TimelineCanvas({
     // Preserve original timestamp before clearing
     const originalTimestamp = frame.originalTimestamp;
     
+    console.log('=== Apply Adjustment ===');
+    console.log('Frame ID:', frameId);
+    console.log('Original timestamp:', originalTimestamp);
+    console.log('Current timestamp:', frame.timestamp);
+    
     try {
       // 1. Regenerate thumbnail with new timestamp
       // @ts-ignore
