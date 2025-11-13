@@ -57,7 +57,33 @@ if let Some(click) = Self::find_closest_click(clicks, search_timestamp) {
 - データ構造変更なし
 - 後方互換性あり
 
-次: テスト実行
+### [2025-11-14 07:33] Additional Fix: Thumbnail Path
+
+テスト中に別の問題を発見。
+
+**問題**:
+タイミング調整後、サムネイルファイルが見つからない
+
+**原因**:
+- サムネイルファイル名: `thumb_frame_2.076.png` (元のタイムスタンプ)
+- エクスポート時の検索: `thumb_frame_2.176.png` (調整後のタイムスタンプ)
+
+**修正**:
+`export.rs` でもサムネイルパス生成時に `original_timestamp` を使用
+
+```rust
+// Before
+f.adjusted_timestamp
+
+// After
+f.original_timestamp.unwrap_or(f.adjusted_timestamp)
+```
+
+**影響範囲**:
+- `export.rs`: サムネイルパス生成ロジック
+- `pptx_generator.rs`: マーカー検索ロジック（既に修正済み）
+
+両方で `original_timestamp` を使用することで一貫性が保たれる。
 
 ---
 **Created**: 2025-11-14
