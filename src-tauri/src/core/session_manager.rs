@@ -56,10 +56,11 @@ impl SessionManager {
         self.recorder.set_output_path(session_path.clone());
 
         // Start recording with settings and display_id
+        let recording_display_id = display_id.clone().unwrap_or_else(|| "1".to_string());
         self.recorder.start_with_settings_and_display(frame_rate, quality, display_id)?;
 
-        // Start click recording
-        self.click_detector.start_recording(start_time);
+        // Start click recording with display_id
+        self.click_detector.start_recording(start_time, recording_display_id);
 
         // TODO: Start audio recording (tauri-plugin)
 
