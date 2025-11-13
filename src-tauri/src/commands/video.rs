@@ -2,12 +2,14 @@ use crate::core::video_processor::VideoProcessor;
 use crate::models::{click::ClickEvent, edit::{FrameEdit, SessionEdits}, frame::SessionFramesResult};
 use crate::AppState;
 use std::path::PathBuf;
-use tauri::State;
+use tauri::{State, AppHandle};
+use tauri_plugin_store::StoreExt;
 
 #[tauri::command]
 pub async fn process_session_frames(
     session_id: String,
     state: State<'_, AppState>,
+    app: AppHandle,
 ) -> Result<SessionFramesResult, String> {
     println!("=== Starting process_session_frames ===");
     println!("Session ID: {}", session_id);
@@ -53,9 +55,12 @@ pub async fn process_session_frames(
 
     // Filter clicks based on recording display (if setting is disabled)
     if let Some(ref rec_display_id) = recording_display_id {
-        // Check includeExternalClicks setting
-        // For now, default to false (filter out external clicks)
-        let include_external = false; // TODO: Get from settings
+        // Load includeExternalClicks setting from store
+        let store = app.store("settings.json")
+            .map_err(|e| format!("Failed to load store: {}", e))?;
+        let include_external = store.get("includeExternalClicks")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         
         if !include_external {
             let original_count = clicks.len();
