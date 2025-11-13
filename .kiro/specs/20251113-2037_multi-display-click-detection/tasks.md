@@ -93,11 +93,17 @@
 
 ## Phase 5: PowerPoint 図形位置の修正
 
-### Task 11: PPTXGenerator 確認
-- [ ] `src-tauri/src/core/pptx_generator.rs` 確認
-  - [ ] 現在の座標計算ロジックを確認
-  - [ ] ディスプレイ相対座標を使用しているか確認
-  - [ ] 必要に応じて修正
+### Task 11: PPTXGenerator 確認 ✅
+- [x] `src-tauri/src/core/pptx_generator.rs` 確認
+  - [x] 現在の座標計算ロジックを確認
+  - [x] ディスプレイ相対座標を使用しているか確認
+  - [x] **結論: 座標計算ロジックは変更不要**
+
+**発見**:
+- コードのコメントは正しい（"original image" = 録画ディスプレイ）
+- 現在は画面全体の絶対座標を使用（実装が間違っている）
+- ClickEvent の座標がディスプレイ相対になれば、自動的に正しく動作
+- pptx_generator.rs の変更は不要
 
 ### Task 12: PowerPoint エクスポートのテスト
 - [ ] 単一ディスプレイでのエクスポート

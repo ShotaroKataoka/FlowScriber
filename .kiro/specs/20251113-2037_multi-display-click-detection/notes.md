@@ -42,3 +42,62 @@
 
 ---
 **Created**: 2025-11-13
+
+
+### [2025-11-13 20:40] pptx_generator.rs の座標計算確認
+
+**現在の実装**:
+```rust
+// Line 113-114
+let click_x_pixels = click.x;
+let click_y_pixels = click.y;
+
+// Line 117-118: ピクセル → EMU 変換
+let click_x_emu_original = (click_x_pixels * 9525.0) as i64;
+let click_y_emu_original = (click_y_pixels * 9525.0) as i64;
+
+// Line 121-122: スケーリング
+let scale_x = scaled_width as f64 / image_width_emu as f64;
+let scale_y = scaled_height as f64 / image_height_emu as f64;
+
+// Line 124-125: スケール適用
+let click_x_emu_scaled = (click_x_emu_original as f64 * scale_x) as i64;
+let click_y_emu_scaled = (click_y_emu_original as f64 * scale_y) as i64;
+
+// Line 128-129: マーカー位置計算
+let marker_x_emu = slide_offset_x + click_x_emu_scaled - (marker_width_emu / 2);
+let marker_y_emu = slide_offset_y + click_y_emu_scaled - (marker_height_emu / 2);
+```
+
+**問題点**:
+- `click.x/y` は**画面全体の絶対座標**を想定している
+- コメントに "click.x/y are in pixels of the original image" とあるが、実際は画面座標
+- `image_width_emu` は録画した動画の幅（= 録画ディスプレイの幅）
+- マルチディスプレイ環境で `click.x` が録画ディスプレイ外の座標の場合、計算が破綻
+
+**例**:
+```
+ディスプレイ1: 1920x1080 (録画中)
+ディスプレイ2: 1920x1080 (x=1920 から開始)
+
+ディスプレイ2でクリック: click.x = 2500
+→ image_width_emu = 1920 * 9525 = 18288000
+→ click_x_emu_original = 2500 * 9525 = 23812500
+→ 録画範囲外の座標になる
+```
+
+**修正方針**:
+1. ClickEvent に `display_id` を追加
+2. クリック座標を**ディスプレイ相対座標**に変更
+3. pptx_generator では録画ディスプレイ内のクリックのみ処理
+4. 座標計算は変更不要（既にディスプレイ相対座標を想定している）
+
+**重要な発見**:
+- コードのコメントは正しい（"original image" = 録画ディスプレイ）
+- 実装が間違っている（画面全体の絶対座標を使用）
+- マルチディスプレイ対応により、コメント通りの実装になる
+
+**影響**:
+- pptx_generator.rs の座標計算ロジックは**変更不要**
+- ClickEvent の座標がディスプレイ相対になれば、自動的に正しく動作する
+- フィルタリングロジックの追加のみ必要
