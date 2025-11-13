@@ -151,3 +151,32 @@ let marker_y_emu = slide_offset_y + click_y_emu_scaled - (marker_height_emu / 2)
 **Related commit**: b42f23d
 
 **次のステップ**: Phase 3 - 録画フローの統合（既に完了している可能性）
+
+
+### [2025-11-13 20:49] Phase 4完了: フレーム生成の制御
+
+**実装内容**:
+- Settings: `includeExternalClicks` 追加（デフォルト: false）
+- session_manager: session.json 保存
+  - recording_display_id, width, height を保存
+- video command: クリックフィルタリング
+  - session.json から recording_display_id 読み込み
+  - includeExternalClicks=false の場合、外部ディスプレイのクリックを除外
+  - `clicks.retain(|click| &click.display_id == rec_display_id)`
+
+**動作**:
+- 録画ディスプレイ内のクリックのみフレーム生成
+- 録画ディスプレイ外のクリックは clicks.json に記録されるが、フレーム生成はスキップ
+- 設定で includeExternalClicks=true にすると全クリックでフレーム生成
+
+**TODO**:
+- Settings UI の追加（チェックボックス）
+- 設定値の読み込み（現在はハードコード: false）
+
+**ビルド**: ✅ 成功
+
+**Related commit**: 8fb6070
+
+**次のステップ**: 
+- Phase 5: PowerPoint図形位置（変更不要と確認済み）
+- テスト・ドキュメント更新

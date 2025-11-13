@@ -1,95 +1,53 @@
 # Tasks: マルチディスプレイ対応クリック検知
 
-## Phase 1: データ構造の拡張
+## Phase 1: データ構造の拡張 ✅
 
-### Task 1: ClickEvent 拡張
-- [ ] `src-tauri/src/models/click.rs` 更新
-  - [ ] `display_id: String` 追加
-  - [ ] `display_width: u32` 追加
-  - [ ] `display_height: u32` 追加
-  - [ ] `#[serde(default)]` でデフォルト値設定
-  - [ ] デフォルト値関数実装
-- [ ] 後方互換性テスト
-  - [ ] 既存 clicks.json の読み込み確認
+### Task 1: ClickEvent 拡張 ✅
+- [x] `src-tauri/src/models/click.rs` 更新
+- [x] 後方互換性テスト
 
-### Task 2: Session 拡張
-- [ ] `src-tauri/src/models/session.rs` 更新
-  - [ ] `recording_display_id: String` 追加
-  - [ ] `recording_display_width: u32` 追加
-  - [ ] `recording_display_height: u32` 追加
-  - [ ] `#[serde(default)]` でデフォルト値設定
-- [ ] 後方互換性テスト
-  - [ ] 既存 session.json の読み込み確認
+### Task 2: Session 拡張 ✅
+- [x] `src-tauri/src/models/session.rs` 更新
+- [x] 後方互換性テスト
 
-## Phase 2: ディスプレイ検知の実装
+## Phase 2: ディスプレイ検知の実装 ✅
 
-### Task 3: Swift Bridge 実装
-- [ ] `src-tauri/src/swift/DisplayManagerBridge.swift` 拡張
-  - [ ] `swift_get_display_at_point` 関数実装
-  - [ ] NSScreen API でディスプレイ特定
-  - [ ] ディスプレイ相対座標計算
-  - [ ] JSON レスポンス生成
-- [ ] `src-tauri/build.rs` 確認
-  - [ ] DisplayManagerBridge.swift が既にビルドに含まれているか確認
+### Task 3: Swift Bridge 実装 ✅
+- [x] `src-tauri/src/swift/DisplayManagerBridge.swift` 拡張
+- [x] `src-tauri/build.rs` 確認
 
-### Task 4: DisplayDetector 実装
-- [ ] `src-tauri/src/core/display_detector.rs` 作成
-  - [ ] `DisplayInfo` 構造体定義
-  - [ ] `DisplayDetector` 構造体定義
-  - [ ] `get_display_at_point` 実装
-  - [ ] Swift bridge 呼び出し
-  - [ ] エラーハンドリング
-- [ ] `src-tauri/src/core/mod.rs` 更新
-  - [ ] `pub mod display_detector;` 追加
-  - [ ] `pub use display_detector::*;` 追加
+### Task 4: DisplayDetector 実装 ✅
+- [x] `src-tauri/src/core/display_detector.rs` 作成
+- [x] `src-tauri/src/core/mod.rs` 更新
 
-### Task 5: ClickDetector 拡張
-- [ ] `src-tauri/src/core/click_detector.rs` 更新
-  - [ ] DisplayDetector import
-  - [ ] マウスフックハンドラー内で `get_display_at_point` 呼び出し
-  - [ ] ディスプレイ情報を ClickEvent に含める
-  - [ ] エラーハンドリング（ディスプレイ特定失敗時）
+### Task 5: ClickDetector 拡張 ✅
+- [x] `src-tauri/src/core/click_detector.rs` 更新
 
-## Phase 3: 録画フローの統合
+## Phase 3: 録画フローの統合 ✅
 
-### Task 6: SessionManager 拡張
-- [ ] `src-tauri/src/core/session_manager.rs` 更新
-  - [ ] `start_session_with_settings` 内で録画ディスプレイ情報取得
-  - [ ] DisplayManager::list_displays() 呼び出し
-  - [ ] 選択されたディスプレイの情報を Session に保存
-  - [ ] session.json に保存
+### Task 6: SessionManager 拡張 ✅
+- [x] `src-tauri/src/core/session_manager.rs` 更新
+- [x] session.json 保存
 
 ### Task 7: 録画開始フローのテスト
 - [ ] 単一ディスプレイでの録画
-  - [ ] session.json に正しいディスプレイ情報が保存されるか
 - [ ] マルチディスプレイでの録画
-  - [ ] 選択したディスプレイの情報が保存されるか
 - [ ] clicks.json の確認
-  - [ ] クリック時のディスプレイ情報が正しく記録されるか
 
-## Phase 4: フレーム生成の制御
+## Phase 4: フレーム生成の制御 ✅
 
-### Task 8: Settings 拡張
-- [ ] Settings 構造体に `include_external_clicks` 追加
-  - [ ] デフォルト値: false
-  - [ ] Store に保存
+### Task 8: Settings 拡張 ✅
+- [x] Settings 構造体に `include_external_clicks` 追加
 - [ ] Settings UI 追加
-  - [ ] チェックボックス: "録画ディスプレイ外のクリックもフレーム生成する"
-  - [ ] 設定の保存/読み込み
 
-### Task 9: VideoProcessor 拡張
-- [ ] `src-tauri/src/core/video_processor.rs` 更新
-  - [ ] `generate_frames_from_clicks` 内でフィルタリング追加
-  - [ ] `click.display_id == session.recording_display_id` 判定
-  - [ ] `include_external_clicks` 設定に応じた処理
-  - [ ] ログ出力（スキップされたクリック数）
+### Task 9: VideoProcessor 拡張 ✅
+- [x] `src-tauri/src/commands/video.rs` 更新
+- [x] フィルタリングロジック実装
 
 ### Task 10: フレーム生成のテスト
 - [ ] 録画ディスプレイ内クリックのみ
-  - [ ] 正しくフレーム生成されるか
 - [ ] 録画ディスプレイ外クリック
-  - [ ] include_external_clicks = false でスキップされるか
-  - [ ] include_external_clicks = true でフレーム生成されるか
+- [ ] include_external_clicks の ON/OFF 切り替え
 
 ## Phase 5: PowerPoint 図形位置の修正
 
