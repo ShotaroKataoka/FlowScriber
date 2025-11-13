@@ -117,3 +117,49 @@ Q-SPECフレームワークに従って、マルチディスプレイ対応のSP
 
 ---
 **Created**: 2025-11-13
+
+
+### [2025-11-13 16:47] Recording Integration 完了
+
+**実装内容**:
+
+**Backend**:
+- SessionManager: `start_with_settings` に `display_id` パラメータ追加
+- ScreenRecorder: `start_with_settings_and_display` メソッド追加
+- MacOSRecorder: 
+  - `display_id` フィールド追加
+  - `start_with_settings_and_display` 実装
+  - Swift に display_id を渡す
+- RecordingResult: `display_id` フィールド追加
+- Swift:
+  - `swift_recorder_create_with_display` 関数追加
+  - 既存の `swift_recorder_create` は新関数を呼び出すように変更
+- Tauri Command: `start_session_with_settings` 追加
+
+**Frontend**:
+- useSession: `StartSessionOptions` 型追加（frameRate, quality, displayId）
+- EmptyState:
+  - useDisplays hook 統合
+  - 選択されたディスプレイで録画開始
+  - Settings から frameRate, quality を取得
+- Settings: frameRate, quality フィールド追加
+
+**技術的な発見**:
+- Swift の Optional 型を C FFI で扱う方法: `UnsafePointer<CChar>?` を使用
+- Rust から Swift に Optional String を渡す: `display_id_ptr` が null の場合は None として扱う
+- 既存の `swift_recorder_create` を残して後方互換性を保つ
+
+**動作フロー**:
+1. ユーザーが DisplaySelector でディスプレイを選択
+2. 選択が Tauri Store に保存される
+3. 録画開始時に EmptyState が選択されたディスプレイIDを取得
+4. `start_session_with_settings` コマンドに display_id を渡す
+5. SessionManager → ScreenRecorder → MacOSRecorder → Swift と伝播
+6. Swift が指定されたディスプレイで録画開始
+
+**Related commit**: ea9e32f
+
+**次のステップ**:
+- EmptyState 表示時の再検出（ディスプレイ接続/切断への対応）
+- キーボードナビゲーション（Modal 内）
+- 実機テスト

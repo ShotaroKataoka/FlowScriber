@@ -25,17 +25,17 @@
 - [x] エラーハンドリング（String 変換）
 
 ### Task 3: Recording Integration
-- [ ] `SessionManager::start_with_display()` 実装
-  - [ ] display_id パラメータ追加
-  - [ ] ScreenRecorder に display_id を渡す
-- [ ] `ScreenRecorder::start_with_display()` 実装
-  - [ ] Swift recorder に display_id を渡す
-- [ ] Swift 側の実装
-  - [ ] display_id を受け取る
-  - [ ] 指定されたディスプレイで録画開始
-- [ ] 既存の `start_recording` コマンドを拡張
-  - [ ] `start_recording_with_display(display_id)` に変更
-  - [ ] 後方互換性の確認
+- [x] `SessionManager::start_with_display()` 実装
+  - [x] display_id パラメータ追加
+  - [x] ScreenRecorder に display_id を渡す
+- [x] `ScreenRecorder::start_with_display()` 実装
+  - [x] Swift recorder に display_id を渡す
+- [x] Swift 側の実装
+  - [x] display_id を受け取る
+  - [x] 指定されたディスプレイで録画開始
+- [x] 既存の `start_recording` コマンドを拡張
+  - [x] `start_session_with_settings(display_id)` に変更
+  - [x] 後方互換性の確認
 
 ### Task 4: Settings Integration
 - [x] `src/shared/utils/store.ts` 更新
@@ -119,8 +119,8 @@
 - [x] レイアウト調整
   - [x] DisplaySelector を録画ボタンの上に配置
   - [x] 適切なスペーシング
-- [ ] 録画開始時に selectedDisplay.id を使用
-  - [ ] `start_recording_with_display` 呼び出し
+- [x] 録画開始時に selectedDisplay.id を使用
+  - [x] `start_session_with_settings` 呼び出し
 
 ### Task 11: EmptyState 表示時の再検出
 - [ ] EmptyState の useEffect で `reload()` 呼び出し
@@ -191,7 +191,7 @@
 ## 残タスク
 
 ### 優先度: 高
-- [ ] Task 3: Recording Integration（選択したディスプレイで録画開始）
+- [x] Task 3: Recording Integration（選択したディスプレイで録画開始）✅
 - [ ] Task 11: EmptyState 表示時の再検出
 
 ### 優先度: 中
