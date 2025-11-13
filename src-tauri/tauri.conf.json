@@ -32,6 +32,10 @@
     ],
     "resources": [
       "resources/template_dark.pptx"
-    ]
+    ],
+    "macOS": {
+      "entitlements": "entitlements.plist",
+      "minimumSystemVersion": "10.15"
+    }
   }
 }

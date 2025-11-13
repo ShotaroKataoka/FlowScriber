@@ -26,6 +26,10 @@ jobs:
       - name: Build Tauri app
         run: npm run tauri build
         
+      - name: Sign app with ad-hoc signature
+        run: |
+          codesign --force --deep --sign - "src-tauri/target/release/bundle/macos/FlowScriber.app"
+        
       - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
