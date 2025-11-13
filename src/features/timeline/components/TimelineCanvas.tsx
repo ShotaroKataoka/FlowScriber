@@ -545,11 +545,14 @@ export default function TimelineCanvas({
           videoRef.current.currentTime = newTimestamp;
         }
         
+        // Check if timestamp matches original (within 0.001s tolerance)
+        const isBackToOriginal = Math.abs(newTimestamp - originalTimestamp) < 0.001;
+        
         return {
           ...f,
           timestamp: newTimestamp,
           originalTimestamp,
-          isAdjusting: true
+          isAdjusting: !isBackToOriginal
         };
       }
       return f;
