@@ -129,7 +129,6 @@ open src-tauri/target/release/bundle/macos/FlowScriber.app
 - **フロントエンド**: React + TypeScript + Vite
 - **バックエンド**: Rust + Tauri
 - **録画**: Swift + AVFoundation + ScreenCaptureKit
-- **動画処理**: ffmpeg
 - **PowerPoint生成**: PptxGenJS
 
 ### セットアップ
