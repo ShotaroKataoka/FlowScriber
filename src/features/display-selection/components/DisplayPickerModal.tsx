@@ -6,7 +6,7 @@ interface DisplayPickerModalProps {
   isOpen: boolean;
   displays: Display[];
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  onSelect: (id: string) => Promise<void>;
   onClose: () => void;
 }
 
@@ -64,8 +64,8 @@ export function DisplayPickerModal({
                 key={display.id}
                 display={display}
                 isSelected={display.id === selectedId}
-                onClick={() => {
-                  onSelect(display.id);
+                onClick={async () => {
+                  await onSelect(display.id);
                   onClose();
                 }}
                 delay={index * 30}

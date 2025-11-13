@@ -6,7 +6,6 @@ import { useSession } from '@/features/recording/hooks/useSession';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import ProjectCard from '@/features/projects/components/ProjectCard';
 import { DisplaySelector } from '@/features/display-selection/components/DisplaySelector';
-import { useDisplays } from '@/features/display-selection/hooks/useDisplays';
 import { getSetting } from '@/shared/utils/store';
 
 interface EmptyStateProps {
@@ -18,7 +17,6 @@ interface EmptyStateProps {
 
 export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefreshProjects, onViewAllProjects }: EmptyStateProps) {
   const { startSession, error } = useSession();
-  const { selectedDisplay } = useDisplays();
   const [searchQuery, setSearchQuery] = useState('');
   const {
     projects,
@@ -51,15 +49,16 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
     try {
       setIsStarting(true);
       
-      // Get settings
+      // Get settings directly from store to ensure latest values
       const frameRate = await getSetting('frameRate');
       const quality = await getSetting('quality');
+      const displayId = await getSetting('selectedDisplayId');
       
       // Start session with settings and selected display
       await startSession({
         frameRate,
         quality,
-        displayId: selectedDisplay?.id || null,
+        displayId: displayId || null,
       });
       
       onRecordingStarted();
