@@ -3,6 +3,7 @@ pub mod click_detector;
 pub mod session_manager;
 pub mod video_processor;
 pub mod pptx_generator;
+pub mod display_manager;
 
 // Platform abstraction - Recording
 mod recorder_trait;

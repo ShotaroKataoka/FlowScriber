@@ -231,6 +231,8 @@ pub fn run() {
             commands::permissions::open_screen_recording_settings,
             commands::settings::update_base_dir,
             commands::clipboard::copy_frame_to_clipboard,
+            commands::displays::get_displays,
+            commands::displays::get_display_preview,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

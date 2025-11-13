@@ -12,11 +12,13 @@ async function getStore(): Promise<Store> {
 export interface Settings {
   onboarding_completed: boolean;
   saveLocation: string;
+  selectedDisplayId: string | null;
 }
 
 export const defaultSettings: Settings = {
   onboarding_completed: false,
   saveLocation: '~/Movies/FlowScriber',
+  selectedDisplayId: null,
 };
 
 export async function loadSettings(): Promise<Settings> {

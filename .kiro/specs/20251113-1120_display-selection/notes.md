@@ -36,5 +36,56 @@ Q-SPECフレームワークに従って、マルチディスプレイ対応のSP
 3. UI Components: DisplayCard, DisplayPickerModal, DisplayButton
 4. Integration: EmptyState に統合
 
+### [2025-11-13 11:33] Backend 実装完了
+
+**DisplayManager 実装**:
+- macOS の NSScreen API を使用してディスプレイ一覧を取得
+- cocoa と objc クレートを追加（Cargo.toml）
+- `list_displays()`: NSScreen.screens から Display 構造体に変換
+- `capture_display_preview()`: screencapture コマンドで画面キャプチャ → 160x90px にリサイズ → PNG エンコード
+
+**技術的な発見**:
+- 当初 ScreenCaptureKit API を使う予定だったが、screencapture コマンドの方がシンプル
+- NSScreen API でディスプレイ番号を取得し、screencapture -D <display_num> で指定
+- image クレートで簡単にリサイズとエンコードが可能
+
+**コンパイルエラー**:
+- `class!` マクロが見つからないエラー → `use objc::class;` を追加して解決
+
+**Tauri Commands**:
+- `get_displays()`: ディスプレイ一覧を返す
+- `get_display_preview(display_id)`: プレビュー画像（PNG バイト配列）を返す
+- lib.rs の invoke_handler に登録
+
+### [2025-11-13 11:38] Frontend 実装完了
+
+**Settings 更新**:
+- `selectedDisplayId: string | null` を追加
+- defaultSettings に `selectedDisplayId: null` を追加
+
+**useDisplays Hook**:
+- ディスプレイ一覧の取得と選択状態の管理
+- validateDisplayId() でフォールバックロジック実装
+- Tauri Store との統合（getSetting, setSetting）
+
+**UI Components**:
+- DisplayCard: プレビュー画像 + ディスプレイ情報、Stagger animation
+- DisplayPickerModal: Overlay + Modal、Escape キーで閉じる
+- DisplayButton: 現在の選択を表示、クリックで Modal 表示
+- DisplaySelector: 全体を統合、シングルディスプレイ時は非表示
+
+**EmptyState Integration**:
+- 2つの画面（First Launch / Project Dashboard）に DisplaySelector を追加
+- 録画ボタンの上に配置、flex-col で縦並び
+
+**TypeScript コンパイル**: エラーなし ✅
+**Rust コンパイル**: 警告のみ、エラーなし ✅
+
+**次のステップ**:
+- 実際にアプリを起動してテスト
+- プレビュー画像の表示確認
+- 選択の永続化確認
+- アニメーションの確認
+
 ---
 **Created**: 2025-11-13
