@@ -21,6 +21,8 @@ pub struct MacOSRecorder {
     start_time: Option<u64>,
     current_file: Option<PathBuf>,
     display_id: Option<String>,
+    display_width: Option<u32>,
+    display_height: Option<u32>,
 }
 
 // ✅ Swift handle is thread-safe (managed by Swift runtime)
@@ -36,6 +38,8 @@ impl ScreenRecorder for MacOSRecorder {
             start_time: None,
             current_file: None,
             display_id: None,
+            display_width: None,
+            display_height: None,
         }
     }
 
@@ -73,6 +77,17 @@ impl ScreenRecorder for MacOSRecorder {
 
         // Store display_id for later use
         self.display_id = display_id.clone();
+        
+        // Get display dimensions
+        if let Some(ref id) = display_id {
+            use crate::core::display_manager::DisplayManager;
+            if let Ok(displays) = DisplayManager::list_displays() {
+                if let Some(display) = displays.iter().find(|d| &d.id == id) {
+                    self.display_width = Some(display.width);
+                    self.display_height = Some(display.height);
+                }
+            }
+        }
 
         // Create display_id CString if provided
         let display_id_cstr = display_id.as_ref()
@@ -159,11 +174,15 @@ impl ScreenRecorder for MacOSRecorder {
         self.state = RecordingState::Idle;
         self.start_time = None;
         let display_id = self.display_id.take();
+        let display_width = self.display_width.take();
+        let display_height = self.display_height.take();
 
         Ok(RecordingResult {
             file_path,
             duration_ms,
             display_id,
+            display_width,
+            display_height,
         })
     }
 

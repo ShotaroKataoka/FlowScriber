@@ -104,7 +104,10 @@ impl SessionManager {
             clicks_path,
             audio_path: None, // TODO
             click_count: clicks.len(),
-            display_id: recording_result.display_id,
+            display_id: recording_result.display_id.clone(),
+            recording_display_id: recording_result.display_id,
+            recording_display_width: recording_result.display_width,
+            recording_display_height: recording_result.display_height,
         })
     }
 

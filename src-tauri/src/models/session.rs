@@ -29,4 +29,14 @@ pub struct SessionResult {
     pub audio_path: Option<PathBuf>,
     pub click_count: usize,
     pub display_id: Option<String>,
+    
+    // 録画ディスプレイ情報
+    #[serde(default)]
+    pub recording_display_id: Option<String>,
+    
+    #[serde(default)]
+    pub recording_display_width: Option<u32>,
+    
+    #[serde(default)]
+    pub recording_display_height: Option<u32>,
 }

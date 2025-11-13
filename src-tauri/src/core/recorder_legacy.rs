@@ -158,6 +158,9 @@ impl ScreenRecorder {
         Ok(RecordingResult {
             file_path,
             duration_ms,
+            display_id: None,
+            display_width: None,
+            display_height: None,
         })
     }
 
