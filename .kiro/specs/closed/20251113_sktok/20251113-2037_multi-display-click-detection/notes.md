@@ -209,3 +209,53 @@ let marker_y_emu = slide_offset_y + click_y_emu_scaled - (marker_height_emu / 2)
 **Related commit**: 47f94e6
 
 **完了**: 全ての実装タスク完了！🎉
+
+
+### [2025-11-13 21:04] バグ修正: 画面外クリックが検出されない
+
+**問題報告**:
+- 設定をオンにしても画面外クリックが判定されない
+- Display 2で録画してもDisplay 1でしか反応しない
+
+**調査**:
+- clicks.jsonを確認 → 全て`display_id: "1"`で記録されている
+- ログ追加して確認 → Display 2のクリック座標が`(1942.0, -67.0)`など負の値
+
+**根本原因**:
+- `mouce`ライブラリ(CGEvent)の座標系: 左下原点
+- `NSScreen.frame`の座標系: 左上原点
+- 座標系の不一致により`NSMouseInRect`が正しく動作しない
+
+**修正**:
+- Swift側でY座標を反転: `flippedY = mainScreenHeight - y`
+- これにより`NSMouseInRect`が正しくディスプレイを判定
+
+**Related commit**: baf8155
+
+**動作確認**:
+- Display 2のクリックが`display_id: "2"`として正しく記録される
+- フィルタリングが正しく動作する
+
+
+### [2025-11-13 21:21] 改善: 録画中のクリックカウント表示にフィルタリング適用
+
+**ユーザーフィードバック**:
+- 録画中のクリックカウントが全て表示される
+- 設定が反映されていないように感じる
+
+**要件**:
+- clicks.jsonには全てのクリックを記録（変更なし）
+- UIのカウント表示のみフィルタリング
+
+**実装**:
+- ClickDetectorに`recording_display_id`を追加
+- SessionManagerから録画ディスプレイIDを渡す
+- クリック検出時に設定を読み込み、フィルタリングしたカウントを送信
+- `includeExternalClicks=false`の場合、録画ディスプレイ内のクリックのみカウント
+
+**Related commit**: 3818a2d
+
+**動作**:
+- 設定OFF: 録画ディスプレイ外のクリックはカウント表示されない
+- 設定ON: 全てのクリックがカウント表示される
+- 設定が即座に反映され、ユーザーに分かりやすい
