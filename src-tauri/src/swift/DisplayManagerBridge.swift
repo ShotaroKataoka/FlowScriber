@@ -60,3 +60,40 @@ public func swift_capture_display_thumbnail(
     semaphore.wait()
     return success
 }
+
+@_cdecl("swift_get_display_at_point")
+public func swift_get_display_at_point(
+    x: Double,
+    y: Double,
+    callback: @escaping @convention(c) (UnsafePointer<CChar>?) -> Void
+) {
+    let point = NSPoint(x: x, y: y)
+    
+    guard let screen = NSScreen.screens.first(where: { screen in
+        NSMouseInRect(point, screen.frame, false)
+    }) else {
+        "{}".withCString { ptr in callback(ptr) }
+        return
+    }
+    
+    let deviceDesc = screen.deviceDescription
+    let screenNumber = deviceDesc[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID ?? 0
+    
+    let relativeX = x - screen.frame.origin.x
+    let relativeY = y - screen.frame.origin.y
+    
+    let result: [String: Any] = [
+        "id": String(screenNumber),
+        "width": Int(screen.frame.width),
+        "height": Int(screen.frame.height),
+        "x": relativeX,
+        "y": relativeY
+    ]
+    
+    if let jsonData = try? JSONSerialization.data(withJSONObject: result),
+       let jsonString = String(data: jsonData, encoding: .utf8) {
+        jsonString.withCString { ptr in callback(ptr) }
+    } else {
+        "{}".withCString { ptr in callback(ptr) }
+    }
+}

@@ -68,6 +68,18 @@ impl ClickDetector {
                         Err(_) => return,
                     };
 
+                    // Get display info at click position
+                    let display_info = match crate::core::display_detector::DisplayDetector::get_display_at_point(
+                        position.0 as f64,
+                        position.1 as f64
+                    ) {
+                        Ok(info) => info,
+                        Err(e) => {
+                            eprintln!("Failed to detect display: {}", e);
+                            return;
+                        }
+                    };
+
                     let timestamp = SystemTime::now()
                         .duration_since(UNIX_EPOCH)
                         .unwrap()
@@ -77,11 +89,14 @@ impl ClickDetector {
                     let current_time = timestamp as f64 / 1000.0;
                     let relative_time = current_time - start_time;
 
-                    let click = ClickEvent::new(
+                    let click = ClickEvent::new_with_display(
                         timestamp,
                         relative_time,
-                        position.0 as f64,
-                        position.1 as f64,
+                        display_info.x,
+                        display_info.y,
+                        display_info.id,
+                        display_info.width,
+                        display_info.height,
                     );
                     clicks_inner.lock().unwrap().push(click);
 
