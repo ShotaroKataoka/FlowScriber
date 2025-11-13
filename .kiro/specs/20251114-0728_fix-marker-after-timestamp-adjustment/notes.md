@@ -87,3 +87,43 @@ f.original_timestamp.unwrap_or(f.adjusted_timestamp)
 
 ---
 **Created**: 2025-11-14
+
+### [2025-11-14 07:43] Root Cause Fix: Initialize originalTimestamp
+
+根本原因を発見し修正。
+
+**問題**:
+初期ロード時に `originalTimestamp` が設定されていなかった
+
+**原因**:
+`useFrames.ts` でフレームをロードする際、`originalTimestamp` を設定していなかった
+
+**結果**:
+- 調整していないフレーム: `original_timestamp: null`
+- サムネイル検索: 失敗
+- マーカー検索: 失敗
+
+**修正**:
+```typescript
+// useFrames.ts
+return {
+  id: `frame-${index}`,
+  timestamp: frame.timestamp,
+  originalTimestamp: frame.timestamp,  // ← 追加
+  thumbnail: getMediaUrl(sessionId, 'thumbnail', filename),
+};
+```
+
+**仕様**:
+- クリックから作成: `originalTimestamp = クリック時刻`
+- Add Frameで追加: `originalTimestamp = 追加時の動画時刻`
+
+どちらも `originalTimestamp` を持つが、Add Frameの場合はクリックとマッチしない（意図通り）。
+
+**影響範囲**:
+- `useFrames.ts`: 初期ロード時に `originalTimestamp` 設定
+- `export.rs`: サムネイルパスで `original_timestamp` 使用（既に修正済み）
+- `pptx_generator.rs`: マーカー検索で `original_timestamp` 使用（既に修正済み）
+
+---
+**Created**: 2025-11-14
