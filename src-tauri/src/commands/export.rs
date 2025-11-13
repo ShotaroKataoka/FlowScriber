@@ -58,7 +58,7 @@ pub async fn export_to_powerpoint(
     // 4. Resolve template path (Tauri 2.x API)
     let template_path = app_handle
         .path()
-        .resolve("resources/template_dark.pptx", tauri::path::BaseDirectory::Resource)
+        .resolve("resources/template.pptx", tauri::path::BaseDirectory::Resource)
         .map_err(|e| format!("Failed to resolve template path: {}", e))?;
 
     if !template_path.exists() {

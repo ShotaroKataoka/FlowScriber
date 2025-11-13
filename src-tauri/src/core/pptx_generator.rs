@@ -330,7 +330,7 @@ impl PowerPointGenerator {
             let slide_rels = format!(
                 r#"<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout8.xml"/>
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout7.xml"/>
 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image{}.png"/>
 </Relationships>"#,
                 slide_num
@@ -407,6 +407,16 @@ impl PowerPointGenerator {
         // Read original Content_Types.xml
         let original = fs::read_to_string(temp_dir.join("[Content_Types].xml"))?;
 
+        // Add PNG definition if not exists
+        let with_png = if !original.contains("image/png") {
+            original.replace(
+                "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">",
+                "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"png\" ContentType=\"image/png\"/>"
+            )
+        } else {
+            original
+        };
+
         // Generate slide overrides
         let slide_overrides: Vec<String> = (0..slide_count)
             .map(|i| {
@@ -418,7 +428,7 @@ impl PowerPointGenerator {
             .collect();
 
         // Insert before closing </Types>
-        let updated = original.replace("</Types>", &format!("{}</Types>", slide_overrides.join("")));
+        let updated = with_png.replace("</Types>", &format!("{}</Types>", slide_overrides.join("")));
 
         fs::write(temp_dir.join("[Content_Types].xml"), updated)?;
         Ok(())
