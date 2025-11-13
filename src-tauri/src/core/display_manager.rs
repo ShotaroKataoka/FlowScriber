@@ -49,55 +49,79 @@ impl DisplayManager {
     
     #[cfg(target_os = "macos")]
     fn list_displays_macos() -> Result<Vec<Display>, DisplayError> {
-        use cocoa::appkit::NSScreen;
-        use cocoa::base::{id, nil};
-        use cocoa::foundation::{NSArray, NSString};
-        use objc::{msg_send, sel, sel_impl};
+        // Use Swift to get displays from ScreenCaptureKit for consistency
+        use std::process::Command;
         
-        unsafe {
-            let screens: id = msg_send![class!(NSScreen), screens];
-            if screens == nil {
-                return Err(DisplayError::GetDisplaysFailed(
-                    "Failed to get NSScreen.screens".to_string()
-                ));
-            }
-            
-            let count: usize = msg_send![screens, count];
-            let mut displays = Vec::new();
-            
-            // Get main screen for comparison
-            let main_screen: id = msg_send![class!(NSScreen), mainScreen];
-            
-            for i in 0..count {
-                let screen: id = msg_send![screens, objectAtIndex: i];
-                
-                // Get frame
-                let frame: cocoa::foundation::NSRect = msg_send![screen, frame];
-                
-                // Get device description
-                let device_desc: id = msg_send![screen, deviceDescription];
-                let screen_number_key = NSString::alloc(nil).init_str("NSScreenNumber");
-                let screen_number: id = msg_send![device_desc, objectForKey: screen_number_key];
-                let display_id: u32 = msg_send![screen_number, unsignedIntValue];
-                
-                // Check if main screen
-                let is_main = screen == main_screen;
-                
-                displays.push(Display {
-                    id: display_id.to_string(),
-                    name: if is_main {
-                        format!("Display {} (Main)", i + 1)
-                    } else {
-                        format!("Display {}", i + 1)
-                    },
-                    width: frame.size.width as u32,
-                    height: frame.size.height as u32,
-                    is_main,
-                });
-            }
-            
-            Ok(displays)
+        // Create a temporary Swift script to get display info
+        let script = r#"
+import ScreenCaptureKit
+import Foundation
+
+@available(macOS 12.3, *)
+func getDisplays() async throws {
+    let content = try await SCShareableContent.current
+    let displays = content.displays.map { display in
+        [
+            "id": String(display.displayID),
+            "width": String(display.width),
+            "height": String(display.height)
+        ]
+    }
+    let jsonData = try JSONSerialization.data(withJSONObject: displays)
+    print(String(data: jsonData, encoding: .utf8)!)
+}
+
+if #available(macOS 12.3, *) {
+    Task {
+        try await getDisplays()
+        exit(0)
+    }
+    RunLoop.main.run()
+}
+"#;
+        
+        let temp_path = "/tmp/flowscriber_get_displays.swift";
+        std::fs::write(temp_path, script)
+            .map_err(|e| DisplayError::GetDisplaysFailed(e.to_string()))?;
+        
+        let output = Command::new("swift")
+            .arg(temp_path)
+            .output()
+            .map_err(|e| DisplayError::GetDisplaysFailed(e.to_string()))?;
+        
+        if !output.status.success() {
+            return Err(DisplayError::GetDisplaysFailed(
+                String::from_utf8_lossy(&output.stderr).to_string()
+            ));
         }
+        
+        let json_str = String::from_utf8_lossy(&output.stdout);
+        let displays_json: Vec<serde_json::Value> = serde_json::from_str(&json_str)
+            .map_err(|e| DisplayError::GetDisplaysFailed(e.to_string()))?;
+        
+        let mut displays = Vec::new();
+        for (i, display_json) in displays_json.iter().enumerate() {
+            let id = display_json["id"].as_str().unwrap_or("0").to_string();
+            let width = display_json["width"].as_str().unwrap_or("1920").parse().unwrap_or(1920);
+            let height = display_json["height"].as_str().unwrap_or("1080").parse().unwrap_or(1080);
+            let is_main = i == 0; // First display is typically main
+            
+            displays.push(Display {
+                id,
+                name: if is_main {
+                    format!("Display {} (Main)", i + 1)
+                } else {
+                    format!("Display {}", i + 1)
+                },
+                width,
+                height,
+                is_main,
+            });
+        }
+        
+        std::fs::remove_file(temp_path).ok();
+        
+        Ok(displays)
     }
     
     /// Capture display preview (low-res screenshot)
