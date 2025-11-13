@@ -85,20 +85,32 @@ class ScreenRecorder {
         // Get shareable content
         let content = try await SCShareableContent.current
         
+        // Debug: Print all available displays
+        print("Available displays:")
+        for d in content.displays {
+            print("  - Display ID: \(d.displayID), Size: \(d.width)x\(d.height)")
+        }
+        
         // Select display based on displayId
         let display: SCDisplay?
         if let displayId = displayId {
+            print("Looking for display with ID: \(displayId)")
             display = content.displays.first { String($0.displayID) == displayId }
-            if display == nil {
+            if let foundDisplay = display {
+                print("Found display: \(foundDisplay.displayID), Size: \(foundDisplay.width)x\(foundDisplay.height)")
+            } else {
                 print("Warning: Display \(displayId) not found, using first display")
             }
         } else {
+            print("No displayId specified, using first display")
             display = content.displays.first
         }
         
         guard let targetDisplay = display else {
             throw NSError(domain: "ScreenRecorder", code: 2, userInfo: [NSLocalizedDescriptionKey: "No display found"])
         }
+        
+        print("Recording display: \(targetDisplay.displayID), Size: \(targetDisplay.width)x\(targetDisplay.height)")
         
         // Create filter
         let filter = SCContentFilter(display: targetDisplay, excludingWindows: [])
