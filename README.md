@@ -26,7 +26,9 @@ macOSのセキュリティ制約により、署名されていないバイナリ
 - **Homebrew**: [https://brew.sh/](https://brew.sh/)
 - **Xcode Command Line Tools**: `xcode-select --install`
 - **Rust**: [https://rustup.rs/](https://rustup.rs/)
-- **Node.js 20+**: `brew install node`
+- **Node.js 24+**: `brew install node`
+
+> 📖 **初めての方へ**: 環境構築の詳細な手順は [docs/setup.md](docs/setup.md) を参照してください。
 
 **ビルド手順**
 
@@ -54,25 +56,9 @@ open src-tauri/target/release/bundle/macos/FlowScriber.app
 
 **トラブルシューティング**
 
-- **ビルドエラーが発生する場合**:
-  ```bash
-  # Rustツールチェーンを最新化
-  rustup update
-  
-  # node_modulesをクリーンインストール
-  rm -rf node_modules package-lock.json
-  npm install
-  ```
-
-- **権限エラーが発生する場合**:
-  ```bash
-  # Xcodeライセンスに同意
-  sudo xcodebuild -license accept
-  ```
-
-- **アプリが起動しない場合**:
-  - システム設定 → プライバシーとセキュリティで「画面収録」権限を確認
-  - ターミナルから直接起動してエラーログを確認: `./src-tauri/target/release/FlowScriber`
+- **ビルドエラーが発生する場合**: [docs/troubleshooting.md](docs/troubleshooting.md#ビルド時の問題)
+- **権限エラーが発生する場合**: [docs/troubleshooting.md](docs/troubleshooting.md#画面収録の権限がありませんエラー)
+- **アプリが起動しない場合**: [docs/troubleshooting.md](docs/troubleshooting.md#アプリが起動しない)
 
 #### バイナリ配布（非推奨）
 
@@ -133,7 +119,7 @@ open src-tauri/target/release/bundle/macos/FlowScriber.app
 
 ### 必要な環境
 
-- **Node.js 20+**: JavaScript/TypeScriptランタイム
+- **Node.js 24+**: JavaScript/TypeScriptランタイム
 - **Rust**: Tauriバックエンド用
 - **Xcode Command Line Tools**: macOSネイティブ機能（AVFoundation等）のビルドに必要
 - **macOS 12.3+**: ScreenCaptureKit APIを使用

@@ -101,3 +101,53 @@ let marker_y_emu = slide_offset_y + click_y_emu_scaled - (marker_height_emu / 2)
 - pptx_generator.rs の座標計算ロジックは**変更不要**
 - ClickEvent の座標がディスプレイ相対になれば、自動的に正しく動作する
 - フィルタリングロジックの追加のみ必要
+
+
+### [2025-11-13 20:42] Phase 1完了: データ構造の拡張
+
+**実装内容**:
+- ClickEvent に `display_id`, `display_width`, `display_height` 追加
+- SessionResult に `recording_display_id`, `recording_display_width`, `recording_display_height` 追加
+- RecordingResult に `display_width`, `display_height` 追加
+
+**後方互換性**:
+- `#[serde(default)]` でデフォルト値設定
+- 既存の clicks.json, session.json も読み込み可能
+
+**実装の詳細**:
+- MacOSRecorder: 録画開始時に DisplayManager から display_width/height を取得
+- recorder_legacy: display_width/height は None で初期化
+- session_manager: RecordingResult から SessionResult へディスプレイ情報を伝播
+
+**ビルド**: ✅ 成功
+
+**Related commit**: 22e507c
+
+**次のステップ**: Phase 2 - ディスプレイ検知の実装
+
+
+### [2025-11-13 20:46] Phase 2完了: ディスプレイ検知の実装
+
+**実装内容**:
+- Swift: `swift_get_display_at_point` 関数追加
+  - NSScreen API でマウス座標からディスプレイ特定
+  - ディスプレイ内相対座標を計算 (x - screen.frame.origin.x)
+  - JSON形式で返却
+- Rust: DisplayDetector 実装
+  - Swift bridge 経由でディスプレイ情報取得
+  - static mut でコールバック結果を受け取る（警告あり）
+- ClickDetector: DisplayDetector 統合
+  - クリック時に `get_display_at_point` 呼び出し
+  - `ClickEvent::new_with_display` でディスプレイ情報付きで作成
+  - ディスプレイ相対座標を記録
+
+**技術的な課題**:
+- Swift callback から Rust へのデータ受け渡し
+- `static mut` を使用（警告が出るが動作する）
+- 将来的には `std::sync::OnceLock` などで改善可能
+
+**ビルド**: ✅ 成功（警告あり）
+
+**Related commit**: b42f23d
+
+**次のステップ**: Phase 3 - 録画フローの統合（既に完了している可能性）
