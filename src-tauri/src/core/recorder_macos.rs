@@ -8,6 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 extern "C" {
     fn swift_recorder_create(output_path: *const i8, width: i32, height: i32, fps: i32, bitrate: i32) -> *mut c_void;
+    fn swift_recorder_create_with_display(output_path: *const i8, width: i32, height: i32, fps: i32, bitrate: i32, display_id: *const i8) -> *mut c_void;
     fn swift_recorder_start(handle: *mut c_void) -> bool;
     fn swift_recorder_stop(handle: *mut c_void) -> bool;
     fn swift_recorder_destroy(handle: *mut c_void);
@@ -19,6 +20,9 @@ pub struct MacOSRecorder {
     output_dir: PathBuf,
     start_time: Option<u64>,
     current_file: Option<PathBuf>,
+    display_id: Option<String>,
+    display_width: Option<u32>,
+    display_height: Option<u32>,
 }
 
 // ✅ Swift handle is thread-safe (managed by Swift runtime)
@@ -33,6 +37,9 @@ impl ScreenRecorder for MacOSRecorder {
             output_dir,
             start_time: None,
             current_file: None,
+            display_id: None,
+            display_width: None,
+            display_height: None,
         }
     }
 
@@ -45,6 +52,10 @@ impl ScreenRecorder for MacOSRecorder {
     }
 
     fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<()> {
+        self.start_with_settings_and_display(frame_rate, quality, None)
+    }
+
+    fn start_with_settings_and_display(&mut self, frame_rate: u32, quality: &str, display_id: Option<String>) -> Result<()> {
         if self.is_recording() {
             anyhow::bail!("Already recording");
         }
@@ -64,13 +75,36 @@ impl ScreenRecorder for MacOSRecorder {
             _ => 5_000_000,
         };
 
+        // Store display_id for later use
+        self.display_id = display_id.clone();
+        
+        // Get display dimensions
+        if let Some(ref id) = display_id {
+            use crate::core::display_manager::DisplayManager;
+            if let Ok(displays) = DisplayManager::list_displays() {
+                if let Some(display) = displays.iter().find(|d| &d.id == id) {
+                    self.display_width = Some(display.width);
+                    self.display_height = Some(display.height);
+                }
+            }
+        }
+
+        // Create display_id CString if provided
+        let display_id_cstr = display_id.as_ref()
+            .map(|id| CString::new(id.as_str()).ok())
+            .flatten();
+        let display_id_ptr = display_id_cstr.as_ref()
+            .map(|s| s.as_ptr())
+            .unwrap_or(std::ptr::null());
+
         unsafe {
-            self.swift_handle = swift_recorder_create(
+            self.swift_handle = swift_recorder_create_with_display(
                 path_cstr.as_ptr(),
                 0,  // Auto-detect display width
                 0,  // Auto-detect display height
                 frame_rate as i32,
-                bitrate
+                bitrate,
+                display_id_ptr
             );
             
             if self.swift_handle.is_null() {
@@ -139,10 +173,16 @@ impl ScreenRecorder for MacOSRecorder {
 
         self.state = RecordingState::Idle;
         self.start_time = None;
+        let display_id = self.display_id.take();
+        let display_width = self.display_width.take();
+        let display_height = self.display_height.take();
 
         Ok(RecordingResult {
             file_path,
             duration_ms,
+            display_id,
+            display_width,
+            display_height,
         })
     }
 

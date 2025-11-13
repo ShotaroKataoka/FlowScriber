@@ -6,4 +6,5 @@ pub mod edits;
 pub mod projects;
 pub mod settings;
 pub mod clipboard;
+pub mod displays;
 

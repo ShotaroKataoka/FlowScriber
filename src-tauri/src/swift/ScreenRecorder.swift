@@ -10,9 +10,11 @@ class ScreenRecorder {
     private let streamOutput: StreamOutput
     private var isRecording = false
     private let outputPath: String
+    private let displayId: String?
     
-    init(outputPath: String, width: Int, height: Int, fps: Int, bitrate: Int) throws {
+    init(outputPath: String, width: Int, height: Int, fps: Int, bitrate: Int, displayId: String?) throws {
         self.outputPath = outputPath
+        self.displayId = displayId
         let url = URL(fileURLWithPath: outputPath)
         
         // Auto-detect display size if width/height are 0
@@ -28,7 +30,15 @@ class ScreenRecorder {
             Task {
                 do {
                     let content = try await SCShareableContent.current
-                    if let display = content.displays.first {
+                    let targetDisplay: SCDisplay?
+                    
+                    if let displayId = displayId {
+                        targetDisplay = content.displays.first { String($0.displayID) == displayId }
+                    } else {
+                        targetDisplay = content.displays.first
+                    }
+                    
+                    if let display = targetDisplay {
                         detectedWidth = display.width
                         detectedHeight = display.height
                     }
@@ -74,12 +84,36 @@ class ScreenRecorder {
         
         // Get shareable content
         let content = try await SCShareableContent.current
-        guard let display = content.displays.first else {
+        
+        // Debug: Print all available displays
+        print("Available displays:")
+        for d in content.displays {
+            print("  - Display ID: \(d.displayID), Size: \(d.width)x\(d.height)")
+        }
+        
+        // Select display based on displayId
+        let display: SCDisplay?
+        if let displayId = displayId {
+            print("Looking for display with ID: \(displayId)")
+            display = content.displays.first { String($0.displayID) == displayId }
+            if let foundDisplay = display {
+                print("Found display: \(foundDisplay.displayID), Size: \(foundDisplay.width)x\(foundDisplay.height)")
+            } else {
+                print("Warning: Display \(displayId) not found, using first display")
+            }
+        } else {
+            print("No displayId specified, using first display")
+            display = content.displays.first
+        }
+        
+        guard let targetDisplay = display else {
             throw NSError(domain: "ScreenRecorder", code: 2, userInfo: [NSLocalizedDescriptionKey: "No display found"])
         }
         
+        print("Recording display: \(targetDisplay.displayID), Size: \(targetDisplay.width)x\(targetDisplay.height)")
+        
         // Create filter
-        let filter = SCContentFilter(display: display, excludingWindows: [])
+        let filter = SCContentFilter(display: targetDisplay, excludingWindows: [])
         
         // Create configuration
         let config = SCStreamConfiguration()

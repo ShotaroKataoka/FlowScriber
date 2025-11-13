@@ -2,9 +2,15 @@ import Foundation
 
 @_cdecl("swift_recorder_create")
 public func swift_recorder_create(outputPath: UnsafePointer<CChar>, width: Int32, height: Int32, fps: Int32, bitrate: Int32) -> UnsafeMutableRawPointer? {
+    return swift_recorder_create_with_display(outputPath: outputPath, width: width, height: height, fps: fps, bitrate: bitrate, displayId: nil)
+}
+
+@_cdecl("swift_recorder_create_with_display")
+public func swift_recorder_create_with_display(outputPath: UnsafePointer<CChar>, width: Int32, height: Int32, fps: Int32, bitrate: Int32, displayId: UnsafePointer<CChar>?) -> UnsafeMutableRawPointer? {
     if #available(macOS 12.3, *) {
         let path = String(cString: outputPath)
-        guard let recorder = try? ScreenRecorder(outputPath: path, width: Int(width), height: Int(height), fps: Int(fps), bitrate: Int(bitrate)) else {
+        let displayIdStr = displayId.map { String(cString: $0) }
+        guard let recorder = try? ScreenRecorder(outputPath: path, width: Int(width), height: Int(height), fps: Int(fps), bitrate: Int(bitrate), displayId: displayIdStr) else {
             return nil
         }
         return Unmanaged.passRetained(recorder as AnyObject).toOpaque()

@@ -75,9 +75,8 @@ impl PowerPointGenerator {
                     .to_string()
             });
         
-        let clicks_path = PathBuf::from(base_dir)
-            .join(session_id)
-            .join("flowscriber/clicks.json");
+        let session_dir = PathBuf::from(&base_dir).join(session_id);
+        let clicks_path = session_dir.join("flowscriber/clicks.json");
         
         if !clicks_path.exists() {
             println!("Warning: clicks.json not found, markers will be skipped");
@@ -86,8 +85,20 @@ impl PowerPointGenerator {
         
         let content = fs::read_to_string(&clicks_path)
             .context("Failed to read clicks.json")?;
-        let clicks: Vec<ClickEvent> = serde_json::from_str(&content)
+        let mut clicks: Vec<ClickEvent> = serde_json::from_str(&content)
             .context("Failed to parse clicks.json")?;
+        
+        // Load recording display ID from session.json
+        let session_json_path = session_dir.join("flowscriber/session.json");
+        if let Ok(session_content) = fs::read_to_string(&session_json_path) {
+            if let Ok(session_info) = serde_json::from_str::<serde_json::Value>(&session_content) {
+                if let Some(recording_display_id) = session_info.get("recording_display_id").and_then(|v| v.as_str()) {
+                    // Filter clicks to only include those from the recording display
+                    clicks.retain(|click| click.display_id == recording_display_id);
+                    println!("Filtered clicks to recording display: {} ({} clicks)", recording_display_id, clicks.len());
+                }
+            }
+        }
         
         Ok(clicks)
     }
@@ -108,21 +119,19 @@ impl PowerPointGenerator {
         let marker_height_emu = (settings.size as i64) * 9525;
         let marker_width_emu = (marker_height_emu as f64 * 1.5) as i64;
         
-        // Convert click coordinates from original image pixels to scaled EMU
-        // click.x/y are in pixels of the original image
-        let click_x_pixels = click.x;
-        let click_y_pixels = click.y;
+        // click.x/y are already in the recorded video's coordinate system
+        // Convert directly to EMU
+        let click_x_emu = (click.x * 9525.0) as i64;
+        let click_y_emu = (click.y * 9525.0) as i64;
         
-        // Convert to EMU in original image space
-        let click_x_emu_original = (click_x_pixels * 9525.0) as i64;
-        let click_y_emu_original = (click_y_pixels * 9525.0) as i64;
-        
-        // Scale to fit the displayed image size
+        // Scale to fit the displayed (scaled) image size
         let scale_x = scaled_width as f64 / image_width_emu as f64;
         let scale_y = scaled_height as f64 / image_height_emu as f64;
         
-        let click_x_emu_scaled = (click_x_emu_original as f64 * scale_x) as i64;
-        let click_y_emu_scaled = (click_y_emu_original as f64 * scale_y) as i64;
+        let click_x_emu_scaled = (click_x_emu as f64 * scale_x) as i64;
+        let click_y_emu_scaled = (click_y_emu as f64 * scale_y) as i64;
+        
+        println!("Click: ({:.1}, {:.1}) -> {} EMU -> {} EMU (scaled)", click.x, click.y, click_x_emu, click_x_emu_scaled);
         
         // Calculate marker position (centered on click, with slide offset)
         let marker_x_emu = slide_offset_x + click_x_emu_scaled - (marker_width_emu / 2);

@@ -27,10 +27,10 @@ impl SessionManager {
     }
 
     pub fn start(&mut self) -> Result<SessionId> {
-        self.start_with_settings(60, "high")
+        self.start_with_settings(60, "high", None)
     }
 
-    pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str) -> Result<SessionId> {
+    pub fn start_with_settings(&mut self, frame_rate: u32, quality: &str, display_id: Option<String>) -> Result<SessionId> {
         if self.current_session.is_some() {
             return Err(anyhow::anyhow!("Session already started"));
         }
@@ -55,11 +55,12 @@ impl SessionManager {
         // Set recorder output path to session directory
         self.recorder.set_output_path(session_path.clone());
 
-        // Start recording with settings
-        self.recorder.start_with_settings(frame_rate, quality)?;
+        // Start recording with settings and display_id
+        let recording_display_id = display_id.clone().unwrap_or_else(|| "1".to_string());
+        self.recorder.start_with_settings_and_display(frame_rate, quality, display_id)?;
 
-        // Start click recording
-        self.click_detector.start_recording(start_time);
+        // Start click recording with display_id
+        self.click_detector.start_recording(start_time, recording_display_id);
 
         // TODO: Start audio recording (tauri-plugin)
 
@@ -95,6 +96,17 @@ impl SessionManager {
         let json = serde_json::to_string_pretty(&clicks)?;
         std::fs::write(&clicks_path, json)?;
 
+        // Save session info
+        let session_info = serde_json::json!({
+            "session_id": session_id.0,
+            "recording_display_id": recording_result.display_id,
+            "recording_display_width": recording_result.display_width,
+            "recording_display_height": recording_result.display_height,
+        });
+        let session_json_path = flowscriber_dir.join("session.json");
+        let session_json = serde_json::to_string_pretty(&session_info)?;
+        std::fs::write(&session_json_path, session_json)?;
+
         // Reset start time
         self.recording_start_time = None;
 
@@ -104,6 +116,10 @@ impl SessionManager {
             clicks_path,
             audio_path: None, // TODO
             click_count: clicks.len(),
+            display_id: recording_result.display_id.clone(),
+            recording_display_id: recording_result.display_id,
+            recording_display_width: recording_result.display_width,
+            recording_display_height: recording_result.display_height,
         })
     }
 

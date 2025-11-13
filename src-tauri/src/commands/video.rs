@@ -2,12 +2,14 @@ use crate::core::video_processor::VideoProcessor;
 use crate::models::{click::ClickEvent, edit::{FrameEdit, SessionEdits}, frame::SessionFramesResult};
 use crate::AppState;
 use std::path::PathBuf;
-use tauri::State;
+use tauri::{State, AppHandle};
+use tauri_plugin_store::StoreExt;
 
 #[tauri::command]
 pub async fn process_session_frames(
     session_id: String,
     state: State<'_, AppState>,
+    app: AppHandle,
 ) -> Result<SessionFramesResult, String> {
     println!("=== Starting process_session_frames ===");
     println!("Session ID: {}", session_id);
@@ -32,10 +34,44 @@ pub async fn process_session_frames(
     
     let clicks_json = std::fs::read_to_string(&clicks_path)
         .map_err(|e| format!("Failed to read clicks.json: {}", e))?;
-    let clicks: Vec<ClickEvent> = serde_json::from_str(&clicks_json)
+    let mut clicks: Vec<ClickEvent> = serde_json::from_str(&clicks_json)
         .map_err(|e| format!("Failed to parse clicks.json: {}", e))?;
     
     println!("Loaded {} clicks", clicks.len());
+
+    // Load session.json to get recording display info
+    let session_path = session_dir.join("flowscriber").join("session.json");
+    let recording_display_id = if session_path.exists() {
+        let session_json = std::fs::read_to_string(&session_path)
+            .map_err(|e| format!("Failed to read session.json: {}", e))?;
+        let session: serde_json::Value = serde_json::from_str(&session_json)
+            .map_err(|e| format!("Failed to parse session.json: {}", e))?;
+        session.get("recording_display_id")
+            .and_then(|v| v.as_str())
+            .map(|s| s.to_string())
+    } else {
+        None
+    };
+
+    // Filter clicks based on recording display (if setting is disabled)
+    if let Some(ref rec_display_id) = recording_display_id {
+        // Load includeExternalClicks setting from store
+        let store = app.store("settings.json")
+            .map_err(|e| format!("Failed to load store: {}", e))?;
+        let include_external = store.get("includeExternalClicks")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        
+        if !include_external {
+            let original_count = clicks.len();
+            clicks.retain(|click| &click.display_id == rec_display_id);
+            let filtered_count = original_count - clicks.len();
+            if filtered_count > 0 {
+                println!("Filtered out {} clicks from external displays (recording display: {})", 
+                    filtered_count, rec_display_id);
+            }
+        }
+    }
 
     // Generate frames from clicks
     let processor = VideoProcessor::new(session_dir.clone());

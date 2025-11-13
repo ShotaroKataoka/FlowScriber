@@ -13,4 +13,7 @@ pub enum RecordingState {
 pub struct RecordingResult {
     pub file_path: PathBuf,
     pub duration_ms: u64,
+    pub display_id: Option<String>,
+    pub display_width: Option<u32>,
+    pub display_height: Option<u32>,
 }

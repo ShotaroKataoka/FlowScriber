@@ -5,6 +5,9 @@ import Toast from '@/shared/components/ui/Toast';
 import { useSession } from '@/features/recording/hooks/useSession';
 import { useProjects } from '@/features/projects/hooks/useProjects';
 import ProjectCard from '@/features/projects/components/ProjectCard';
+import { DisplaySelector } from '@/features/display-selection/components/DisplaySelector';
+import { useDisplays } from '@/features/display-selection/hooks/useDisplays';
+import { getSetting } from '@/shared/utils/store';
 
 interface EmptyStateProps {
   onRecordingStarted: () => void;
@@ -15,6 +18,7 @@ interface EmptyStateProps {
 
 export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefreshProjects, onViewAllProjects }: EmptyStateProps) {
   const { startSession, error } = useSession();
+  const { reload: reloadDisplays } = useDisplays();
   const [searchQuery, setSearchQuery] = useState('');
   const {
     projects,
@@ -36,6 +40,11 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
   useEffect(() => {
   }, [totalProjects]);
 
+  // Reload displays when EmptyState is shown
+  useEffect(() => {
+    reloadDisplays();
+  }, []);
+
   // Expose refresh function to parent
   useEffect(() => {
     if (onRefreshProjects) {
@@ -46,7 +55,19 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
   const handleStartRecording = async () => {
     try {
       setIsStarting(true);
-      await startSession();
+      
+      // Get settings directly from store to ensure latest values
+      const frameRate = await getSetting('frameRate');
+      const quality = await getSetting('quality');
+      const displayId = await getSetting('selectedDisplayId');
+      
+      // Start session with settings and selected display
+      await startSession({
+        frameRate,
+        quality,
+        displayId: displayId || null,
+      });
+      
       onRecordingStarted();
     } catch (err) {
       console.error('Failed to start recording:', err);
@@ -180,28 +201,32 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
           Screen recordings → PowerPoint, instantly.
         </p>
 
-        <button
-          onClick={handleStartRecording}
-          disabled={isStarting}
-          className="
-            px-8 py-3
-            bg-white hover:bg-white/90
-            text-gray-900 font-medium
-            rounded-lg
-            shadow-md hover:shadow-lg
-            transition-all duration-[250ms]
-            hover:-translate-y-1
-            active:scale-98
-            disabled:opacity-50 disabled:cursor-not-allowed
-            animate-fade-in
-          "
-          style={{ animationDelay: '200ms' } as React.CSSProperties}
-        >
-          <div className="flex items-center gap-2">
-            <Circle className="w-4 h-4 fill-gray-900" />
-            <span>{isStarting ? 'Starting...' : 'Start Recording'}</span>
-          </div>
-        </button>
+        <div className="flex flex-col items-center gap-4">
+          <DisplaySelector />
+          
+          <button
+            onClick={handleStartRecording}
+            disabled={isStarting}
+            className="
+              px-8 py-3
+              bg-white hover:bg-white/90
+              text-gray-900 font-medium
+              rounded-lg
+              shadow-md hover:shadow-lg
+              transition-all duration-[250ms]
+              hover:-translate-y-1
+              active:scale-98
+              disabled:opacity-50 disabled:cursor-not-allowed
+              animate-fade-in
+            "
+            style={{ animationDelay: '200ms' } as React.CSSProperties}
+          >
+            <div className="flex items-center gap-2">
+              <Circle className="w-4 h-4 fill-gray-900" />
+              <span>{isStarting ? 'Starting...' : 'Start Recording'}</span>
+            </div>
+          </button>
+        </div>
 
         {showError && error && (
           <Toast
@@ -221,26 +246,30 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
       <div className="flex-[6] px-8 flex flex-col items-center justify-center border-b border-white/5">
         <h1 className="text-4xl font-bold text-text-primary mb-8">FlowScriber</h1>
         
-        <button
-          onClick={handleStartRecording}
-          disabled={isStarting}
-          className="
-            px-12 py-4 text-lg
-            bg-white hover:bg-white/90
-            text-gray-900 font-semibold
-            rounded-lg
-            shadow-lg hover:shadow-xl
-            transition-all duration-[250ms]
-            hover:-translate-y-1
-            active:scale-98
-            disabled:opacity-50 disabled:cursor-not-allowed
-          "
-        >
-          <div className="flex items-center gap-3">
-            <Circle className="w-5 h-5 fill-gray-900" />
-            <span>{isStarting ? 'Starting...' : 'Start Recording'}</span>
-          </div>
-        </button>
+        <div className="flex flex-col items-center gap-4">
+          <DisplaySelector />
+          
+          <button
+            onClick={handleStartRecording}
+            disabled={isStarting}
+            className="
+              px-12 py-4 text-lg
+              bg-white hover:bg-white/90
+              text-gray-900 font-semibold
+              rounded-lg
+              shadow-lg hover:shadow-xl
+              transition-all duration-[250ms]
+              hover:-translate-y-1
+              active:scale-98
+              disabled:opacity-50 disabled:cursor-not-allowed
+            "
+          >
+            <div className="flex items-center gap-3">
+              <Circle className="w-5 h-5 fill-gray-900" />
+              <span>{isStarting ? 'Starting...' : 'Start Recording'}</span>
+            </div>
+          </button>
+        </div>
       </div>
 
       {/* Project Carousel - 40% */}
@@ -332,7 +361,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
           {/* Horizontal Scroll Carousel */}
           <div 
             ref={carouselRef}
-            className="overflow-x-auto scroll-smooth scrollbar-hide"
+            className="overflow-x-auto scroll-smooth scrollbar-hide pt-2"
           >
             {projects.length === 0 ? (
               /* No search results */

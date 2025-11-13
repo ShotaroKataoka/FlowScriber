@@ -6,10 +6,12 @@ import { loadSettings, saveSettings as saveSettingsToStore } from '@/shared/util
 
 interface Settings {
   saveLocation: string;
+  includeExternalClicks: boolean;
 }
 
 const defaultSettings: Settings = {
   saveLocation: '~/Movies/FlowScriber',
+  includeExternalClicks: false,
 };
 
 interface SettingsModalProps {
@@ -29,6 +31,7 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved, onView
       loadSettings().then(stored => {
         setSettings({
           saveLocation: stored.saveLocation,
+          includeExternalClicks: stored.includeExternalClicks,
         });
       });
     }
@@ -162,6 +165,59 @@ export default function SettingsModal({ isOpen, onClose, onSettingsSaved, onView
 
           {/* Content */}
           <div className="p-8 overflow-y-auto space-y-8">
+            {/* Recording Section */}
+            <div>
+              <SectionHeader title="Recording" />
+              
+              <div className="space-y-3">
+                <div className="
+                  group
+                  flex items-center justify-between gap-4
+                  px-4 py-3
+                  bg-white/5
+                  border border-white/10
+                  rounded-xl
+                  hover:border-accent/30
+                  hover:bg-white/10
+                  transition-all duration-[var(--duration-fast)]
+                ">
+                  <div className="flex-1">
+                    <div className="text-sm font-medium text-text-primary">
+                      Include External Display Clicks
+                    </div>
+                    <div className="text-xs text-text-tertiary mt-1">
+                      Generate frames from clicks outside the recording display
+                    </div>
+                  </div>
+                  
+                  {/* Toggle Switch */}
+                  <button
+                    onClick={() => saveSettings({ ...settings, includeExternalClicks: !settings.includeExternalClicks })}
+                    className={`
+                      relative
+                      w-12 h-6
+                      rounded-full
+                      transition-all duration-300
+                      ${settings.includeExternalClicks 
+                        ? 'bg-accent shadow-[0_0_12px_rgba(255,153,0,0.4)]' 
+                        : 'bg-white/10'
+                      }
+                    `}
+                  >
+                    <div className={`
+                      absolute top-0.5 left-0.5
+                      w-5 h-5
+                      bg-white
+                      rounded-full
+                      transition-all duration-300
+                      shadow-lg
+                      ${settings.includeExternalClicks ? 'translate-x-6' : 'translate-x-0'}
+                    `} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
             {/* Storage Section */}
             <div>
               <SectionHeader title="Storage" />

@@ -1,18 +1,27 @@
 import { useEffect, useState } from 'react';
 
 export default function CommandPaletteHint() {
-  const [isToastVisible, setIsToastVisible] = useState(false);
+  const [toastOffset, setToastOffset] = useState(0);
 
   useEffect(() => {
-    const observer = new MutationObserver(() => {
+    const updateOffset = () => {
       const toast = document.querySelector('[data-toast]');
-      setIsToastVisible(!!toast);
-    });
+      if (toast) {
+        const rect = toast.getBoundingClientRect();
+        setToastOffset(rect.bottom + 16); // トーストの下端 + 16px gap
+      } else {
+        setToastOffset(0);
+      }
+    };
 
+    const observer = new MutationObserver(updateOffset);
     observer.observe(document.body, {
       childList: true,
       subtree: true,
     });
+
+    // 初回チェック
+    updateOffset();
 
     return () => observer.disconnect();
   }, []);
@@ -25,9 +34,10 @@ export default function CommandPaletteHint() {
     <button
       onClick={handleClick}
       aria-label="Open command palette"
+      style={toastOffset > 0 ? { top: `${toastOffset}px` } : undefined}
       className={`
         fixed right-4
-        ${isToastVisible ? 'top-[88px]' : 'top-4'}
+        ${toastOffset === 0 ? 'top-4' : ''}
         px-3 py-2
         bg-surface-elevated/80 hover:bg-surface-elevated
         border border-border-subtle
