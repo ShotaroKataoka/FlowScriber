@@ -127,6 +127,30 @@
 - [ ] ディスプレイ一覧の再取得
 - [ ] ボタン表示/非表示の更新
 
+## Performance Tasks
+
+### Task 14: Preview Performance Optimization ✅
+- [x] ScreenCaptureKit `SCScreenshotManager.captureImage` 使用
+- [x] 直接160x90でキャプチャ（リサイズ不要）
+- [x] Swift bridge 実装（DisplayManagerBridge.swift）
+- [x] build.rs 更新
+- [x] display_manager.rs 更新
+
+**パフォーマンス改善結果**:
+- プレビュー生成: 数秒 → 数百ミリ秒
+- ボタン表示: 即座に表示
+- Slack/Teamsと同等の品質とスピード
+
+### Task 15: Display ID Format Fix ✅
+- [x] NSScreen displayID と ScreenCaptureKit displayID の一致
+- [x] "display-123" → "123" 形式に変更
+- [x] capture_display_preview_macos のパース処理簡略化
+
+### Task 16: Immediate Reflection Fix ✅
+- [x] DisplayPickerModal: onSelect を await してから閉じる
+- [x] EmptyState: 録画開始時に Store から直接読み込む
+- [x] React state の更新タイミング問題を解決
+
 ## Testing Tasks
 
 ### Task 12: Backend Testing
@@ -179,11 +203,14 @@
 ## Completion Checklist
 
 - [ ] 全てのタスクが完了
-- [x] マルチディスプレイ環境で正常に動作
-- [x] シングルディスプレイ環境で正常に動作
+- [x] マルチディスプレイ環境で正常に動作 ✅
+- [x] シングルディスプレイ環境で正常に動作 ✅
 - [ ] ディスプレイ接続/切断に対応
-- [x] 選択が永続化される
-- [x] アニメーションが滑らか（60fps）
+- [x] 選択が永続化される ✅
+- [x] アニメーションが滑らか（60fps）✅
+- [x] プレビュー表示が高速（ScreenCaptureKit）✅
+- [x] 選択したディスプレイで録画開始 ✅
+- [x] ディスプレイ選択が即時反映 ✅
 - [ ] アクセシビリティ対応
 - [ ] テストが全て通過
 - [ ] ドキュメント更新完了
@@ -192,6 +219,9 @@
 
 ### 優先度: 高
 - [x] Task 3: Recording Integration（選択したディスプレイで録画開始）✅
+- [x] プレビュー高速化（ScreenCaptureKit採用）✅
+- [x] ディスプレイID形式の修正 ✅
+- [x] 即時反映の修正 ✅
 - [ ] Task 11: EmptyState 表示時の再検出
 
 ### 優先度: 中
