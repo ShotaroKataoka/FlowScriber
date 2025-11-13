@@ -67,7 +67,8 @@ pub async fn process_session_frames(
             clicks.retain(|click| &click.display_id == rec_display_id);
             let filtered_count = original_count - clicks.len();
             if filtered_count > 0 {
-                println!("Filtered out {} clicks from external displays", filtered_count);
+                println!("Filtered out {} clicks from external displays (recording display: {})", 
+                    filtered_count, rec_display_id);
             }
         }
     }

@@ -67,7 +67,16 @@ public func swift_get_display_at_point(
     y: Double,
     callback: @escaping @convention(c) (UnsafePointer<CChar>?) -> Void
 ) {
-    let point = NSPoint(x: x, y: y)
+    // Convert from CGEvent coordinate system to NSScreen coordinate system
+    // CGEvent uses bottom-left origin, NSScreen uses top-left origin
+    guard let mainScreen = NSScreen.main else {
+        "{}".withCString { ptr in callback(ptr) }
+        return
+    }
+    
+    let mainScreenHeight = mainScreen.frame.height
+    let flippedY = mainScreenHeight - y
+    let point = NSPoint(x: x, y: flippedY)
     
     guard let screen = NSScreen.screens.first(where: { screen in
         NSMouseInRect(point, screen.frame, false)
@@ -79,8 +88,8 @@ public func swift_get_display_at_point(
     let deviceDesc = screen.deviceDescription
     let screenNumber = deviceDesc[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID ?? 0
     
-    let relativeX = x - screen.frame.origin.x
-    let relativeY = y - screen.frame.origin.y
+    let relativeX = point.x - screen.frame.origin.x
+    let relativeY = point.y - screen.frame.origin.y
     
     let result: [String: Any] = [
         "id": String(screenNumber),
