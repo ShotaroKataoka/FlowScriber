@@ -114,7 +114,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
 
   const scrollCarousel = (direction: 'left' | 'right') => {
     if (!carouselRef.current) return;
-    const scrollAmount = 260; // Card width (240) + gap (16) + padding
+    const scrollAmount = 296; // Card width (280) + gap (16)
     const newScrollLeft = carouselRef.current.scrollLeft + (direction === 'right' ? scrollAmount : -scrollAmount);
     carouselRef.current.scrollTo({ left: newScrollLeft, behavior: 'smooth' });
   };
@@ -345,7 +345,7 @@ export default function EmptyState({ onRecordingStarted, onProjectSelect, onRefr
             ) : (
               <div className="flex gap-4 pb-2">
                 {projects.filter(p => !deletedProjects.has(p.sessionId)).map((project, index) => (
-                  <div key={project.sessionId} className="flex-shrink-0 w-[240px]">
+                  <div key={project.sessionId} className="flex-shrink-0 w-[280px]">
                     <ProjectCard
                       project={project}
                       index={index}
