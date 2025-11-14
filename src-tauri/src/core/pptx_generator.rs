@@ -104,13 +104,22 @@ impl PowerPointGenerator {
     }
 
     fn find_closest_click(clicks: &[ClickEvent], timestamp: f64) -> Option<&ClickEvent> {
-        clicks.iter()
+        let result = clicks.iter()
             .min_by(|a, b| {
                 let diff_a = (a.relative_time - timestamp).abs();
                 let diff_b = (b.relative_time - timestamp).abs();
                 diff_a.partial_cmp(&diff_b).unwrap()
             })
-            .filter(|click| (click.relative_time - timestamp).abs() < 0.1) // 100ms tolerance
+            .filter(|click| (click.relative_time - timestamp).abs() < 0.1); // 100ms tolerance
+        
+        if let Some(click) = result {
+            println!("  → Found click at {:.3}s ({:.1}, {:.1}) for timestamp {:.3}s (diff: {:.3}s)", 
+                click.relative_time, click.x, click.y, timestamp, (click.relative_time - timestamp).abs());
+        } else {
+            println!("  → No click found for timestamp {:.3}s", timestamp);
+        }
+        
+        result
     }
 
     fn generate_marker_xml(&self, click: &ClickEvent, settings: &MarkerSettings, id: u32, slide_offset_x: i64, slide_offset_y: i64, image_width_emu: i64, image_height_emu: i64, scaled_width: i64, scaled_height: i64) -> String {
@@ -278,7 +287,11 @@ impl PowerPointGenerator {
             // Find closest click for this frame
             let marker_xml = if marker_settings.enabled {
                 if let Some(frame) = frame {
-                    if let Some(click) = Self::find_closest_click(clicks, frame.adjusted_timestamp) {
+                    // Use original_timestamp if available, otherwise use adjusted_timestamp
+                    let search_timestamp = frame.original_timestamp.unwrap_or(frame.adjusted_timestamp);
+                    println!("Frame {}: original={:?}, adjusted={:.3}, search={:.3}", 
+                        i + 1, frame.original_timestamp, frame.adjusted_timestamp, search_timestamp);
+                    if let Some(click) = Self::find_closest_click(clicks, search_timestamp) {
                         self.generate_marker_xml(click, marker_settings, 3, offset_x, offset_y, image_width_emu, image_height_emu, scaled_width, scaled_height)
                     } else {
                         String::new()
@@ -330,7 +343,7 @@ impl PowerPointGenerator {
             let slide_rels = format!(
                 r#"<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout8.xml"/>
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout7.xml"/>
 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image{}.png"/>
 </Relationships>"#,
                 slide_num
@@ -407,6 +420,16 @@ impl PowerPointGenerator {
         // Read original Content_Types.xml
         let original = fs::read_to_string(temp_dir.join("[Content_Types].xml"))?;
 
+        // Add PNG definition if not exists
+        let with_png = if !original.contains("image/png") {
+            original.replace(
+                "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">",
+                "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"png\" ContentType=\"image/png\"/>"
+            )
+        } else {
+            original
+        };
+
         // Generate slide overrides
         let slide_overrides: Vec<String> = (0..slide_count)
             .map(|i| {
@@ -418,7 +441,7 @@ impl PowerPointGenerator {
             .collect();
 
         // Insert before closing </Types>
-        let updated = original.replace("</Types>", &format!("{}</Types>", slide_overrides.join("")));
+        let updated = with_png.replace("</Types>", &format!("{}</Types>", slide_overrides.join("")));
 
         fs::write(temp_dir.join("[Content_Types].xml"), updated)?;
         Ok(())

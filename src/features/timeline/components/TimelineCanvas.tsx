@@ -132,7 +132,7 @@ export default function TimelineCanvas({
     }, 100);
     
     return () => clearTimeout(timer);
-  }, [markersEnabled, markerShape, markerColor, markerLineWidth, markerSize, selectedFrames, markerSettingsLoaded]);
+  }, [markersEnabled, markerShape, markerColor, markerLineWidth, markerSize, markerSettingsLoaded]);
 
   // Close marker settings popover when clicking outside
   useEffect(() => {
@@ -545,10 +545,14 @@ export default function TimelineCanvas({
           videoRef.current.currentTime = newTimestamp;
         }
         
+        // Check if timestamp matches original (within 0.001s tolerance)
+        const isBackToOriginal = Math.abs(newTimestamp - originalTimestamp) < 0.001;
+        
         return {
           ...f,
           timestamp: newTimestamp,
-          originalTimestamp
+          originalTimestamp,
+          isAdjusting: !isBackToOriginal
         };
       }
       return f;
@@ -600,6 +604,11 @@ export default function TimelineCanvas({
     // Preserve original timestamp before clearing
     const originalTimestamp = frame.originalTimestamp;
     
+    console.log('=== Apply Adjustment ===');
+    console.log('Frame ID:', frameId);
+    console.log('Original timestamp:', originalTimestamp);
+    console.log('Current timestamp:', frame.timestamp);
+    
     try {
       // 1. Regenerate thumbnail with new timestamp
       // @ts-ignore
@@ -615,6 +624,7 @@ export default function TimelineCanvas({
           return {
             ...f,
             originalTimestamp: undefined,
+            isAdjusting: undefined,
             thumbnail: getMediaUrl(sessionId!, 'thumbnail', filename),
           };
         }
@@ -635,6 +645,11 @@ export default function TimelineCanvas({
         })),
       };
       
+      console.log('=== Saving edits.json ===');
+      console.log('Frame ID:', frameId);
+      console.log('Preserved originalTimestamp:', originalTimestamp);
+      console.log('Edits:', JSON.stringify(edits, null, 2));
+      
       await saveEdits(sessionId, edits);
       setToast({ message: 'Adjustment applied', type: 'success' });
     } catch (error) {
@@ -653,7 +668,8 @@ export default function TimelineCanvas({
         return {
           ...f,
           timestamp: f.originalTimestamp,
-          originalTimestamp: undefined
+          originalTimestamp: undefined,
+          isAdjusting: undefined
         };
       }
       return f;
@@ -1104,7 +1120,7 @@ export default function TimelineCanvas({
                       ? 'bg-status-success/20 border-2 border-status-success shadow-[0_0_30px_rgba(0,217,163,0.4)] scale-105'
                       : isClosest 
                         ? 'bg-accent/20 border-2 border-accent shadow-[0_0_12px_rgba(255,153,0,0.2)]' 
-                        : frame.originalTimestamp !== undefined
+                        : frame.isAdjusting
                           ? 'bg-white/5 border-2 border-white/40'
                           : 'bg-white/5 hover:bg-white/10 border-2 border-transparent hover:border-white/20'
                   }`}
@@ -1158,7 +1174,7 @@ export default function TimelineCanvas({
                 
                 {/* Adjustment controls - bottom, show on hover or when adjusted */}
                 <div className={`absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform] ${
-                  frame.originalTimestamp !== undefined 
+                  frame.isAdjusting
                     ? 'opacity-100 pointer-events-auto' 
                     : 'opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto'
                 }`}>
@@ -1214,12 +1230,12 @@ export default function TimelineCanvas({
                     mx-1.5 min-w-[3rem] text-center
                     px-2 py-1 rounded-md
                     transition-all duration-[var(--duration-fast)]
-                    ${frame.originalTimestamp !== undefined 
+                    ${frame.isAdjusting
                       ? 'opacity-100 bg-accent/20 text-accent border border-accent/30' 
                       : 'opacity-0'
                     }
                   `}>
-                    {frame.originalTimestamp !== undefined && (() => {
+                    {frame.isAdjusting && frame.originalTimestamp !== undefined && (() => {
                       const delta = frame.timestamp - frame.originalTimestamp;
                       return delta > 0 ? `+${delta.toFixed(1)}s` : `${delta.toFixed(1)}s`;
                     })()}
@@ -1229,7 +1245,7 @@ export default function TimelineCanvas({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (frame.originalTimestamp !== undefined) {
+                      if (frame.isAdjusting) {
                         cancelAdjustment(frame.id);
                       }
                     }}
@@ -1239,7 +1255,7 @@ export default function TimelineCanvas({
                       flex items-center justify-center
                       transition-all duration-150
                       will-change-transform
-                      ${frame.originalTimestamp !== undefined
+                      ${frame.isAdjusting
                         ? 'bg-white/10 hover:bg-status-error/20 backdrop-blur-md border border-white/20 hover:border-status-error hover:scale-110 active:scale-95 opacity-100'
                         : 'opacity-0 pointer-events-none'
                       }
@@ -1253,7 +1269,7 @@ export default function TimelineCanvas({
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (frame.originalTimestamp !== undefined) {
+                      if (frame.isAdjusting) {
                         applyAdjustment(frame.id);
                       }
                     }}
@@ -1263,7 +1279,7 @@ export default function TimelineCanvas({
                       flex items-center justify-center
                       transition-all duration-150
                       will-change-transform
-                      ${frame.originalTimestamp !== undefined
+                      ${frame.isAdjusting
                         ? 'bg-white/10 hover:bg-status-success/20 backdrop-blur-md border border-white/20 hover:border-status-success hover:scale-110 active:scale-95 opacity-100'
                         : 'opacity-0 pointer-events-none'
                       }

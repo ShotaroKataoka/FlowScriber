@@ -8,6 +8,7 @@ export interface Frame {
   id: string;
   timestamp: number;
   originalTimestamp?: number;
+  isAdjusting?: boolean;
   thumbnail: string;
 }
 
@@ -57,6 +58,7 @@ export function useFrames(sessionId: string | null) {
         return {
           id: `frame-${index}`,
           timestamp: frame.timestamp,
+          originalTimestamp: frame.timestamp, // Set original timestamp for thumbnail/marker lookup
           thumbnail: getMediaUrl(sessionId, 'thumbnail', filename),
         };
       });

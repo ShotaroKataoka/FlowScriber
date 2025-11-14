@@ -9,6 +9,10 @@ pub async fn save_session_edits(
     edits: SessionEdits,
     state: State<'_, AppState>,
 ) -> Result<(), String> {
+    println!("=== Rust: save_session_edits ===");
+    println!("Session ID: {}", session_id);
+    println!("Edits: {}", serde_json::to_string_pretty(&edits).unwrap());
+    
     let manager = state.session_manager.lock().unwrap();
     let session_id = SessionId(session_id);
     

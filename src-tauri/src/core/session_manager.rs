@@ -90,8 +90,24 @@ impl SessionManager {
         let video_duration_sec = recording_result.duration_ms as f64 / 1000.0;
         clicks.retain(|click| click.relative_time <= video_duration_sec);
 
-        // Save clicks to flowscriber subdirectory
+        // ✅ Adjust click timestamps using frame_timestamps.json
         let flowscriber_dir = session_path.join("flowscriber");
+        let frame_timestamps_path = flowscriber_dir.join("frame_timestamps.json");
+        
+        if frame_timestamps_path.exists() {
+            match self.adjust_click_timestamps(&mut clicks, &frame_timestamps_path) {
+                Ok(offset) => {
+                    println!("Adjusted click timestamps by offset: {}s", offset);
+                }
+                Err(e) => {
+                    eprintln!("Warning: Failed to adjust click timestamps: {}", e);
+                }
+            }
+        } else {
+            eprintln!("Warning: frame_timestamps.json not found, skipping timestamp adjustment");
+        }
+
+        // Save clicks to flowscriber subdirectory
         let clicks_path = flowscriber_dir.join("clicks.json");
         let json = serde_json::to_string_pretty(&clicks)?;
         std::fs::write(&clicks_path, json)?;
@@ -161,5 +177,46 @@ impl SessionManager {
         let edits: SessionEdits = serde_json::from_str(&json)?;
         
         Ok(Some(edits))
+    }
+
+    /// クリックタイムスタンプを補正
+    fn adjust_click_timestamps(
+        &self,
+        clicks: &mut [crate::models::click::ClickEvent],
+        frame_timestamps_path: &PathBuf
+    ) -> Result<f64> {
+        use anyhow::Context;
+        
+        // frame_timestamps.jsonを読み込み
+        let json = std::fs::read_to_string(frame_timestamps_path)
+            .context("Failed to read frame_timestamps.json")?;
+        
+        let frame_timestamps: Vec<f64> = serde_json::from_str(&json)
+            .context("Failed to parse frame_timestamps.json")?;
+        
+        if frame_timestamps.is_empty() {
+            anyhow::bail!("frame_timestamps.json is empty");
+        }
+        
+        // 最初のフレーム時刻 = 録画開始遅延
+        let offset = frame_timestamps[0];
+        
+        // 異常値チェック
+        if offset < 0.0 || offset > 1.0 {
+            eprintln!("Warning: Unusual recording start delay: {}s", offset);
+        }
+        
+        // 全クリックのrelative_timeを補正
+        for click in clicks.iter_mut() {
+            click.relative_time -= offset;
+            
+            // 負の値にならないようにクランプ
+            if click.relative_time < 0.0 {
+                eprintln!("Warning: Click timestamp became negative after adjustment, clamping to 0.0");
+                click.relative_time = 0.0;
+            }
+        }
+        
+        Ok(offset)
     }
 }

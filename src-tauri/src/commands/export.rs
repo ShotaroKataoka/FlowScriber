@@ -37,6 +37,7 @@ pub async fn export_to_powerpoint(
         .iter()
         .filter(|f| !f.deleted)
         .map(|f| {
+            // Use adjusted_timestamp for thumbnail (reflects user adjustments)
             session_dir.join(format!(
                 "flowscriber/thumbnails/thumb_frame_{:.3}.png",
                 f.adjusted_timestamp
@@ -58,7 +59,7 @@ pub async fn export_to_powerpoint(
     // 4. Resolve template path (Tauri 2.x API)
     let template_path = app_handle
         .path()
-        .resolve("resources/template_dark.pptx", tauri::path::BaseDirectory::Resource)
+        .resolve("resources/template.pptx", tauri::path::BaseDirectory::Resource)
         .map_err(|e| format!("Failed to resolve template path: {}", e))?;
 
     if !template_path.exists() {

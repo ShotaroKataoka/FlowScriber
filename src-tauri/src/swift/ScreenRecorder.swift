@@ -11,10 +11,12 @@ class ScreenRecorder {
     private var isRecording = false
     private let outputPath: String
     private let displayId: String?
+    private let rustStartTime: Double
     
-    init(outputPath: String, width: Int, height: Int, fps: Int, bitrate: Int, displayId: String?) throws {
+    init(outputPath: String, width: Int, height: Int, fps: Int, bitrate: Int, displayId: String?, rustStartTime: Double) throws {
         self.outputPath = outputPath
         self.displayId = displayId
+        self.rustStartTime = rustStartTime
         let url = URL(fileURLWithPath: outputPath)
         
         // Auto-detect display size if width/height are 0
@@ -76,7 +78,7 @@ class ScreenRecorder {
         }
         assetWriter.add(videoInput)
         
-        streamOutput = StreamOutput(videoInput: videoInput)
+        streamOutput = StreamOutput(videoInput: videoInput, rustStartTime: rustStartTime)
     }
     
     func start() async throws {
@@ -182,10 +184,12 @@ private class StreamOutput: NSObject, SCStreamOutput {
     
     // ✅ Frame timestamps recording
     var frameTimestamps: [Double] = []
-    var recordingStartTime: Double = 0.0  // Recording start time
+    let rustStartTime: Double
+    var firstFrameTime: Double = 0.0
     
-    init(videoInput: AVAssetWriterInput) {
+    init(videoInput: AVAssetWriterInput, rustStartTime: Double) {
         self.videoInput = videoInput
+        self.rustStartTime = rustStartTime
     }
     
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
@@ -201,11 +205,17 @@ private class StreamOutput: NSObject, SCStreamOutput {
         
         // ✅ Record relative timestamp (seconds from recording start)
         let currentTime = Date().timeIntervalSince1970
-        if recordingStartTime == 0.0 {
-            recordingStartTime = currentTime
+        if firstFrameTime == 0.0 {
+            // First frame: record recording start delay
+            firstFrameTime = currentTime
+            let delay = currentTime - rustStartTime
+            frameTimestamps.append(delay)
+            print("Recording start delay: \(delay)s")
+        } else {
+            // Subsequent frames: relative time from first frame
+            let relativeTime = currentTime - firstFrameTime
+            frameTimestamps.append(relativeTime)
         }
-        let relativeTimestamp = currentTime - recordingStartTime
-        frameTimestamps.append(relativeTimestamp)
         
         if firstSampleTime == .zero {
             firstSampleTime = sampleBuffer.presentationTimeStamp
