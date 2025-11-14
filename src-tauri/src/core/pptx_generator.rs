@@ -64,7 +64,7 @@ impl PowerPointGenerator {
         Ok((width_emu, height_emu))
     }
 
-    fn load_clicks(&self, session_id: &str) -> Result<Vec<ClickEvent>> {
+    fn load_clicks(&self, session_id: &str) -> Result<(Vec<ClickEvent>, Option<(u32, u32)>)> {
         // Get base directory from environment or default
         let base_dir = std::env::var("FLOWSCRIBER_BASE_DIR")
             .unwrap_or_else(|_| {
@@ -80,7 +80,7 @@ impl PowerPointGenerator {
         
         if !clicks_path.exists() {
             println!("Warning: clicks.json not found, markers will be skipped");
-            return Ok(Vec::new());
+            return Ok((Vec::new(), None));
         }
         
         let content = fs::read_to_string(&clicks_path)
@@ -88,7 +88,9 @@ impl PowerPointGenerator {
         let mut clicks: Vec<ClickEvent> = serde_json::from_str(&content)
             .context("Failed to parse clicks.json")?;
         
-        // Load recording display ID from session.json
+        let mut recording_resolution = None;
+        
+        // Load recording display ID and resolution from session.json
         let session_json_path = session_dir.join("flowscriber/session.json");
         if let Ok(session_content) = fs::read_to_string(&session_json_path) {
             if let Ok(session_info) = serde_json::from_str::<serde_json::Value>(&session_content) {
@@ -97,10 +99,19 @@ impl PowerPointGenerator {
                     clicks.retain(|click| click.display_id == recording_display_id);
                     println!("Filtered clicks to recording display: {} ({} clicks)", recording_display_id, clicks.len());
                 }
+                
+                // Load recording display resolution
+                if let (Some(width), Some(height)) = (
+                    session_info.get("recording_display_width").and_then(|v| v.as_u64()),
+                    session_info.get("recording_display_height").and_then(|v| v.as_u64())
+                ) {
+                    recording_resolution = Some((width as u32, height as u32));
+                    println!("Loaded recording display resolution: {}x{}", width, height);
+                }
             }
         }
         
-        Ok(clicks)
+        Ok((clicks, recording_resolution))
     }
 
     fn find_closest_click(clicks: &[ClickEvent], timestamp: f64) -> Option<&ClickEvent> {
@@ -197,11 +208,11 @@ impl PowerPointGenerator {
         // 2. Load marker settings
         let marker_settings = edits.marker_settings.clone().unwrap_or_default();
         
-        // 3. Load clicks.json if markers are enabled
-        let clicks = if marker_settings.enabled {
+        // 3. Load clicks.json and recording resolution if markers are enabled
+        let (clicks, recording_resolution) = if marker_settings.enabled {
             self.load_clicks(session_id)?
         } else {
-            Vec::new()
+            (Vec::new(), None)
         };
 
         // 4. Get image dimensions from first image
@@ -211,7 +222,18 @@ impl PowerPointGenerator {
             (TEMPLATE_WIDTH_EMU, TEMPLATE_HEIGHT_EMU)
         };
 
-        // 5. Calculate display size to fit in template
+        // 5. Use recording resolution if available, otherwise fallback to image size
+        let (recording_width_emu, recording_height_emu) = if let Some((width, height)) = recording_resolution {
+            let width_emu = (width as i64) * 9525;
+            let height_emu = (height as i64) * 9525;
+            println!("Using recording display resolution: {}x{} pixels = {}x{} EMU", width, height, width_emu, height_emu);
+            (width_emu, height_emu)
+        } else {
+            println!("No recording resolution found, using image size as fallback");
+            (image_width_emu, image_height_emu)
+        };
+
+        // 6. Calculate display size to fit in template
         let (scaled_width, scaled_height, offset_x, offset_y) = 
             Self::calculate_image_size(image_width_emu, image_height_emu);
 
@@ -220,22 +242,22 @@ impl PowerPointGenerator {
         println!("Scaled size: {}x{} EMU", scaled_width, scaled_height);
         println!("Offset: ({}, {})", offset_x, offset_y);
 
-        // 6. Generate slides with markers
-        self.generate_slides(image_paths, edits, &clicks, &marker_settings, &temp_dir, image_width_emu, image_height_emu, scaled_width, scaled_height, offset_x, offset_y)?;
+        // 7. Generate slides with markers
+        self.generate_slides(image_paths, edits, &clicks, &marker_settings, &temp_dir, recording_width_emu, recording_height_emu, scaled_width, scaled_height, offset_x, offset_y)?;
 
-        // 7. Update presentation.xml
+        // 8. Update presentation.xml
         self.update_presentation(image_paths.len(), &temp_dir)?;
 
-        // 8. Update presentation.xml.rels
+        // 9. Update presentation.xml.rels
         self.update_presentation_rels(image_paths.len(), &temp_dir)?;
 
-        // 9. Update Content_Types.xml
+        // 10. Update Content_Types.xml
         self.update_content_types(image_paths.len(), &temp_dir)?;
 
-        // 8. Create PPTX
+        // 11. Create PPTX
         self.create_pptx(&temp_dir, output_path)?;
 
-        // 9. Cleanup
+        // 12. Cleanup
         fs::remove_dir_all(&temp_dir)?;
 
         Ok(())
