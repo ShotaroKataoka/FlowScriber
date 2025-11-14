@@ -8,7 +8,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 extern "C" {
     fn swift_recorder_create(output_path: *const i8, width: i32, height: i32, fps: i32, bitrate: i32) -> *mut c_void;
-    fn swift_recorder_create_with_display(output_path: *const i8, width: i32, height: i32, fps: i32, bitrate: i32, display_id: *const i8) -> *mut c_void;
+    fn swift_recorder_create_with_display(output_path: *const i8, width: i32, height: i32, fps: i32, bitrate: i32, display_id: *const i8, start_time: f64) -> *mut c_void;
     fn swift_recorder_start(handle: *mut c_void) -> bool;
     fn swift_recorder_stop(handle: *mut c_void) -> bool;
     fn swift_recorder_destroy(handle: *mut c_void);
@@ -97,6 +97,12 @@ impl ScreenRecorder for MacOSRecorder {
             .map(|s| s.as_ptr())
             .unwrap_or(std::ptr::null());
 
+        // Get recording start time
+        let start_time = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs_f64();
+
         unsafe {
             self.swift_handle = swift_recorder_create_with_display(
                 path_cstr.as_ptr(),
@@ -104,7 +110,8 @@ impl ScreenRecorder for MacOSRecorder {
                 0,  // Auto-detect display height
                 frame_rate as i32,
                 bitrate,
-                display_id_ptr
+                display_id_ptr,
+                start_time
             );
             
             if self.swift_handle.is_null() {

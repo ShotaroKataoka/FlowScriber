@@ -37,11 +37,10 @@ pub async fn export_to_powerpoint(
         .iter()
         .filter(|f| !f.deleted)
         .map(|f| {
-            // Use original_timestamp for thumbnail filename, fallback to adjusted_timestamp
-            let timestamp = f.original_timestamp.unwrap_or(f.adjusted_timestamp);
+            // Use adjusted_timestamp for thumbnail (reflects user adjustments)
             session_dir.join(format!(
                 "flowscriber/thumbnails/thumb_frame_{:.3}.png",
-                timestamp
+                f.adjusted_timestamp
             ))
         })
         .collect();
