@@ -11,11 +11,14 @@ fn main() {
         println!("cargo:rerun-if-changed=src/swift/VideoProcessor.swift");
         println!("cargo:rerun-if-changed=src/swift/VideoProcessorBridge.swift");
         println!("cargo:rerun-if-changed=src/swift/DisplayManagerBridge.swift");
+        println!("cargo:rerun-if-changed=src/swift/PermissionManager.swift");
+        println!("cargo:rerun-if-changed=src/swift/PermissionManagerBridge.swift");
 
         let out_dir = std::env::var("OUT_DIR").unwrap();
         let screenrecorder_lib = Path::new(&out_dir).join("libscreenrecorder.dylib");
         let videoprocessor_lib = Path::new(&out_dir).join("libvideoprocessor.dylib");
         let displaymanager_lib = Path::new(&out_dir).join("libdisplaymanager.dylib");
+        let permissionmanager_lib = Path::new(&out_dir).join("libpermissionmanager.dylib");
 
         // Compile ScreenRecorder Swift code
         let status = Command::new("swiftc")
@@ -67,11 +70,29 @@ fn main() {
             panic!("DisplayManager Swift compilation failed");
         }
 
+        // Compile PermissionManager Swift code
+        let status = Command::new("swiftc")
+            .args(&[
+                "-emit-library",
+                "-parse-as-library",
+                "-o", permissionmanager_lib.to_str().unwrap(),
+                "src/swift/PermissionManager.swift",
+                "src/swift/PermissionManagerBridge.swift",
+                "-module-name", "PermissionManager",
+            ])
+            .status()
+            .expect("Failed to compile PermissionManager Swift code");
+
+        if !status.success() {
+            panic!("PermissionManager Swift compilation failed");
+        }
+
         // Link settings
         println!("cargo:rustc-link-search=native={}", out_dir);
         println!("cargo:rustc-link-lib=dylib=screenrecorder");
         println!("cargo:rustc-link-lib=dylib=videoprocessor");
         println!("cargo:rustc-link-lib=dylib=displaymanager");
+        println!("cargo:rustc-link-lib=dylib=permissionmanager");
         
         // Add rpath for runtime
         println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path");
@@ -83,6 +104,7 @@ fn main() {
         println!("cargo:rustc-link-lib=framework=CoreMedia");
         println!("cargo:rustc-link-lib=framework=CoreVideo");
         println!("cargo:rustc-link-lib=framework=AppKit");
+        println!("cargo:rustc-link-lib=framework=ApplicationServices");
     }
 }
 
