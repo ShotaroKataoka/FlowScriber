@@ -48,5 +48,5 @@ image = "0.25.6"
 
 # Display detection (macOS)
 [target.'cfg(target_os = "macos")'.dependencies]
-cocoa = "0.25"
+cocoa = "0.26"
 objc = "0.2"
