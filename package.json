@@ -20,7 +20,7 @@
     "framer-motion": "^11.0.0",
     "fuse.js": "^7.0.0",
     "kbar": "^0.1.0-beta.48",
-    "lucide-react": "^0.553.0",
+    "lucide-react": "^0.554.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "tauri-plugin-mic-recorder-api": "^2.0.0"
