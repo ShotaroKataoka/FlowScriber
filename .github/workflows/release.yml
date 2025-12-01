@@ -36,7 +36,7 @@ jobs:
           ls -la src-tauri/target/release/bundle/dmg/ || echo "DMG directory not found"
         
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: src-tauri/target/release/bundle/dmg/*.dmg
           draft: false
